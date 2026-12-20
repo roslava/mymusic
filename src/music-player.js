@@ -7,13 +7,21 @@ export function shuffledTracks(tracks) {
   return shuffled
 }
 
-export function createMusicPlayer({ onChange, onEnded, onError }) {
+export function createMusicPlayer({ onChange, onEnded, onError, onStop }) {
   const audio = new Audio()
   let currentTrack = null
   let activeAudioUrl = null
   let mode = 'library'
   let albumTrackIds = []
   let radioTrackIds = []
+  let playingTrack = null
+
+  function finishPlayback() {
+    if (!playingTrack) return
+    const track = playingTrack
+    playingTrack = null
+    onStop(track)
+  }
 
   function notifyChange() {
     onChange()
@@ -21,9 +29,13 @@ export function createMusicPlayer({ onChange, onEnded, onError }) {
 
   audio.addEventListener('timeupdate', notifyChange)
   audio.addEventListener('durationchange', notifyChange)
-  audio.addEventListener('play', notifyChange)
+  audio.addEventListener('play', () => {
+    playingTrack = currentTrack
+    notifyChange()
+  })
   audio.addEventListener('pause', notifyChange)
   audio.addEventListener('ended', () => {
+    finishPlayback()
     notifyChange()
     onEnded()
   })
@@ -60,6 +72,7 @@ export function createMusicPlayer({ onChange, onEnded, onError }) {
     play: async track => {
       if (!track?.audio && !track?.audioUrl) throw new Error('This track has no audio file.')
       if (currentTrack?.id !== track.id) {
+        finishPlayback()
         if (activeAudioUrl) URL.revokeObjectURL(activeAudioUrl)
         activeAudioUrl = track.audio ? URL.createObjectURL(track.audio) : null
         currentTrack = track
@@ -69,9 +82,16 @@ export function createMusicPlayer({ onChange, onEnded, onError }) {
       await audio.play()
     },
 
-    pause: () => audio.pause(),
+    pause: () => {
+      finishPlayback()
+      audio.pause()
+    },
     resume: () => audio.play(),
-    toggle: () => audio.paused ? audio.play() : audio.pause(),
+    toggle: () => {
+      if (audio.paused) return audio.play()
+      finishPlayback()
+      return audio.pause()
+    },
     seek: time => {
       if (Number.isFinite(audio.duration)) audio.currentTime = time
     },
@@ -126,6 +146,7 @@ export function createMusicPlayer({ onChange, onEnded, onError }) {
       radioTrackIds = radioTrackIds.filter(trackId => trackId !== id)
     },
     clearCurrentTrack: () => {
+      finishPlayback()
       audio.pause()
       audio.removeAttribute('src')
       audio.load()

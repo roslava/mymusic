@@ -3,6 +3,7 @@ import './admin.css'
 import './playlist.css'
 import './track-details.css'
 import './app-message.css'
+import './track-actions.css'
 import {
   DEFAULT_FEATURED_ALBUM,
   deleteTrack,
@@ -18,6 +19,7 @@ import { createMusicAdmin } from './music-admin.js'
 import { createPlaylistPages } from './playlist-pages.js'
 import { createTrackDetails } from './track-details.js'
 import { loadPublicCatalog, removePublishedTrack } from './music-catalog.js'
+import { createTrackActions } from './track-actions.js'
 
 const icon = (name, size=20) => {
   const icons = {
@@ -310,6 +312,7 @@ const libraryPages = createLibraryPages({
   icon,
   onPlayTrack: playLibraryTrack,
   onToggleLike: toggleLikedTrack,
+  onError: message => showAdminMessage(message, true),
   onSelectAlbum: key => {
     selectedAlbumKey = key
     renderAlbumsPage()
@@ -380,20 +383,14 @@ function makeTrackRow(track) {
   const album = document.createElement('div')
   album.className = 'track-album'
   album.textContent = track.album || '—'
-  const remove = canManageMusic ? document.createElement('button') : null
-  if (remove) {
-    remove.className = 'track-more'
-    remove.type = 'button'
-    remove.textContent = '×'
-    remove.setAttribute('aria-label', `Remove ${track.title}`)
-    remove.addEventListener('click', () => removeLocalTrack(track))
-  }
+  const actions = createTrackActions(track, {
+    icon,
+    onError: message => showAdminMessage(message, true)
+  })
   const duration = document.createElement('div')
   duration.className = 'track-time'
   duration.textContent = formatTime(track.duration || 0)
-  row.append(play, name, album, liked)
-  if (remove) row.append(remove)
-  row.append(duration)
+  row.append(play, name, album, liked, actions, duration)
   return row
 }
 
@@ -642,7 +639,8 @@ const playlistPages = createPlaylistPages({
   onUpdate: updatePlaylist,
   onDelete: deletePlaylist,
   onPlay: playPlaylistTrack,
-  onToggleLike: toggleLikedTrack
+  onToggleLike: toggleLikedTrack,
+  onError: message => showAdminMessage(message, true)
 })
 
 function formatTime(seconds) {
@@ -742,7 +740,6 @@ async function playTrack(track) {
   try {
     await player.play(track)
     if (isNewTrack) renderQueue()
-    await recordRecentlyPlayed(track)
     updatePlayer()
   } catch (error) {
     showAdminMessage(`Couldn't play this audio file: ${error.message}`, true)
@@ -856,6 +853,9 @@ player = createMusicPlayer({
     updateRadioStatus()
   },
   onEnded: handleTrackEnded,
+  onStop: track => {
+    void recordRecentlyPlayed(track)
+  },
   onError: () => {
     showAdminMessage('The browser could not decode this audio format. Try MP3, WAV, or OGG.', true)
     if (adminBackdrop) adminBackdrop.hidden = false

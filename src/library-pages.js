@@ -1,3 +1,5 @@
+import { createTrackActions } from './track-actions.js'
+
 function createTrackRow(track, {
   className,
   albumTitle = track.album || '—',
@@ -5,7 +7,9 @@ function createTrackRow(track, {
   formatTime,
   onPlay,
   onToggleLike,
-  updateLikeButton
+  updateLikeButton,
+  icon,
+  onError
 }) {
   const row = document.createElement('div')
   row.className = `track-row ${className}`
@@ -38,11 +42,11 @@ function createTrackRow(track, {
   liked.addEventListener('click', onToggleLike)
   updateLikeButton(liked, track)
 
-  const spacer = document.createElement('span')
+  const actions = createTrackActions(track, { icon, onError })
   const duration = document.createElement('div')
   duration.className = 'track-time'
   duration.textContent = formatTime(track.duration || 0)
-  row.append(play, name, album, liked, spacer, duration)
+  row.append(play, name, album, liked, actions, duration)
   return row
 }
 
@@ -87,6 +91,7 @@ export function createLibraryPages({
   icon,
   onPlayTrack,
   onToggleLike,
+  onError,
   onSelectAlbum,
   onPlayAlbum
 }) {
@@ -109,7 +114,9 @@ export function createLibraryPages({
       formatTime,
       onPlay: () => onPlayTrack(track),
       onToggleLike: () => onToggleLike(track),
-      updateLikeButton
+      updateLikeButton,
+      icon,
+      onError
     })))
   }
 
@@ -134,7 +141,9 @@ export function createLibraryPages({
       formatTime,
       onPlay: () => onPlayTrack(track),
       onToggleLike: () => onToggleLike(track),
-      updateLikeButton
+      updateLikeButton,
+      icon,
+      onError
     }))
     homeList.replaceChildren(...makeRows())
     pageList.replaceChildren(...makeRows())
@@ -157,7 +166,9 @@ export function createLibraryPages({
       formatTime,
       onPlay: () => onPlayAlbum(album, track),
       onToggleLike: () => onToggleLike(track),
-      updateLikeButton
+      updateLikeButton,
+      icon,
+      onError
     })))
   }
 

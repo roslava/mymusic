@@ -1,3 +1,5 @@
+import { createTrackActions } from './track-actions.js'
+
 export function createPlaylistPages({
   getTracks,
   getLikedTrackIds,
@@ -9,7 +11,8 @@ export function createPlaylistPages({
   onUpdate,
   onDelete,
   onPlay,
-  onToggleLike
+  onToggleLike,
+  onError
 }) {
   const createForm = document.querySelector('#playlist-create-form')
   const createName = document.querySelector('#playlist-create-name')
@@ -76,20 +79,19 @@ export function createPlaylistPages({
     liked.innerHTML = icon('heart', 17)
     liked.addEventListener('click', () => onToggleLike(track))
 
-    const remove = document.createElement('button')
-    remove.type = 'button'
-    remove.className = 'track-more'
-    remove.textContent = '×'
-    remove.setAttribute('aria-label', `Remove ${track.title} from ${playlist.name}`)
-    remove.addEventListener('click', () => onUpdate({
-      ...playlist,
-      trackIds: playlist.trackIds.filter(id => id !== track.id)
-    }))
+    const actions = createTrackActions(track, {
+      icon,
+      onError,
+      onRemove: () => onUpdate({
+        ...playlist,
+        trackIds: playlist.trackIds.filter(id => id !== track.id)
+      })
+    })
 
     const duration = document.createElement('div')
     duration.className = 'track-time'
     duration.textContent = formatTime(track.duration || 0)
-    row.append(play, name, album, liked, remove, duration)
+    row.append(play, name, album, liked, actions, duration)
     return row
   }
 
