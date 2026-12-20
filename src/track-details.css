@@ -3,8 +3,11 @@
 .track-cover-button:disabled{cursor:default}
 .player-track .track-cover-button{width:48px;height:48px}
 .player-track .track-cover-button img{display:block}
-.now-playing .track-cover-button{width:100%;height:152px;margin:11px 0 13px;border-radius:8px}
-.now-playing .track-cover-button img{display:block}
+.now-playing .track-cover-button{width:100%;height:152px;margin:11px 0 13px;border-radius:8px;overflow:hidden}
+.now-playing .track-cover-button img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1);transform-origin:center;will-change:transform}
+.now-playing .track-cover-button.is-playing img{animation:now-playing-cover-zoom 8s ease-in-out infinite alternate}
+@keyframes now-playing-cover-zoom{from{transform:scale(1)}to{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.now-playing .track-cover-button.is-playing img{animation:none}}
 .track-details-backdrop{position:fixed;z-index:60;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(24,28,25,.58)}
 .track-details-backdrop[hidden]{display:none}
 .track-details-modal{position:relative;width:min(420px,100%);padding:30px;border-radius:16px;background:#fafaf7;box-shadow:0 20px 70px rgba(0,0,0,.28);text-align:center}

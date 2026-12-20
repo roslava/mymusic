@@ -5,17 +5,55 @@
     "artist": "Arden & The Echo",
     "trackIds": []
   },
-  "dailyMixes": [],
+  "dailyMixes": [
+    {
+      "id": "6f91f1f9-82e7-49a5-8961-ad4a9f54d4aa",
+      "title": "01",
+      "description": "гггггг",
+      "trackIds": [
+        "ab6d499b-9d21-4d32-9210-05e3f38ff6ca"
+      ],
+      "cover": "music/covers/e7ff2939-e072-4827-ab81-8ac7baa52b14.png"
+    },
+    {
+      "id": "6532f596-7a53-435c-a1dd-4cbff007bdbc",
+      "title": "02",
+      "description": "",
+      "trackIds": [
+        "150e1d60-3e84-476f-88a1-c946476554a7"
+      ],
+      "cover": "music/covers/d3f17d7e-6aad-4a30-b4fc-2d7f735a2fc0.png"
+    },
+    {
+      "id": "6c6105ac-ee4a-40c7-98ee-0bec61a59645",
+      "title": "03",
+      "description": "",
+      "trackIds": [
+        "ab6d499b-9d21-4d32-9210-05e3f38ff6ca"
+      ],
+      "cover": "music/covers/fcc77bcc-74c0-44af-8d90-bed3552ec316.png"
+    }
+  ],
   "tracks": [
     {
-      "id": "3ff0046e-0711-4d7b-9af5-ae4dc0f3b6c8",
+      "id": "ab6d499b-9d21-4d32-9210-05e3f38ff6ca",
       "title": "All My Stars For You",
-      "artist": "456",
-      "album": "567",
-      "audio": "music/tracks/3ff0046e-0711-4d7b-9af5-ae4dc0f3b6c8.mp3",
-      "cover": "music/covers/3ff0046e-0711-4d7b-9af5-ae4dc0f3b6c8.png",
+      "artist": "ке",
+      "album": "кен",
+      "audio": "music/tracks/ab6d499b-9d21-4d32-9210-05e3f38ff6ca.mp3",
+      "cover": "music/covers/ab6d499b-9d21-4d32-9210-05e3f38ff6ca.jpg",
       "duration": 181.2,
-      "addedAt": 1797790748533
+      "addedAt": 1797790964193
+    },
+    {
+      "id": "150e1d60-3e84-476f-88a1-c946476554a7",
+      "title": "Кассиопея на балконе",
+      "artist": "кен",
+      "album": "кен",
+      "audio": "music/tracks/150e1d60-3e84-476f-88a1-c946476554a7.mp3",
+      "cover": "music/covers/150e1d60-3e84-476f-88a1-c946476554a7.jpg",
+      "duration": 276.36,
+      "addedAt": 1797791424787
     }
   ]
 }

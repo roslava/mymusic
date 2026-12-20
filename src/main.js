@@ -34,6 +34,7 @@ const icon = (name, size=20) => {
     shuffle:`<path d="M3 7h3c4 0 4 10 8 10h7M18 14l3 3-3 3M3 17h3c1.5 0 2.5-1.3 3.5-3M18 4l3 3-3 3M14 7h7"/>`,
     previous:`<path d="M6 5v14M18 5l-9 7 9 7V5Z"/>`,
     next:`<path d="M18 5v14M6 5l9 7-9 7V5Z"/>`,
+    pause:`<path d="M8 5v14M16 5v14"/>`,
     list:`<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>`,
     volume:`<path d="M11 5 6 9H3v6h3l5 4V5ZM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>`,
     more:`<circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/>`,
@@ -107,6 +108,7 @@ document.querySelector('#app').innerHTML = `
       <p class="recent-page-intro">Pick up where you left off.</p>
       <div class="recent-page-summary"><div class="liked-page-icon">${icon('clock',28)}</div><div><strong>Recently played</strong><span id="recent-track-count">0 tracks</span></div></div>
       <div class="track-table recent-page-track-list" id="recent-page-track-list"></div>
+      <p class="recent-message" id="recent-message" role="status"></p>
       <p id="recent-page-empty" class="search-page-empty"></p>
     </section>
 
@@ -200,12 +202,7 @@ document.querySelector('#app').innerHTML = `
       <p class="daily-mixes-empty" id="daily-mixes-empty"></p>
     </section>
 
-    <section class="section recent-section"><div class="section-head"><div><h2>Recently played</h2></div></div>
-      <p class="library-empty" id="recent-empty">Your played tracks will appear here.</p>
-      <div class="track-table" id="recent-track-list"></div>
-      <p class="recent-message" id="recent-message" role="status"></p>
-    </section>
-    <section class="section library-section"><div class="section-head"><div><h2>Your tracks</h2></div></div><p class="library-empty" id="library-empty">${canManageMusic ? 'Add audio files using Manage music to see and play them here.' : 'No tracks have been published yet.'}</p><div class="local-track-list" id="local-track-list"></div></section>
+    <section class="section library-section"><div class="section-head"><div><h2>All tracks</h2></div></div><p class="library-empty" id="library-empty">${canManageMusic ? 'Add audio files using Manage music to see and play them here.' : 'No tracks have been published yet.'}</p><div class="local-track-list" id="local-track-list"></div></section>
     </div>
   </main>
 
@@ -296,6 +293,7 @@ let playlists = []
 let selectedPlaylistId = null
 let featuredAlbum = DEFAULT_FEATURED_ALBUM
 let dailyMixes = []
+let activeDailyMixId = null
 let selectedAlbumKey = null
 const coverUrls = new Map()
 const playButton = document.querySelector('.main-play')
@@ -361,7 +359,11 @@ function makeTrackRow(track) {
   const image = document.createElement('img')
   image.src = coverFor(track)
   image.alt = ''
-  play.append(image)
+  const overlay = document.createElement('span')
+  overlay.className = 'track-play-overlay'
+  overlay.setAttribute('aria-hidden', 'true')
+  overlay.innerHTML = '<i></i><i></i>'
+  play.append(image, overlay)
   play.addEventListener('click', () => {
     playLibraryTrack(track)
   })
@@ -376,6 +378,13 @@ function makeTrackRow(track) {
   name.className = 'track-name'
   const title = document.createElement('h3')
   title.textContent = track.title
+  const visualizer = document.createElement('div')
+  visualizer.className = 'track-visualizer'
+  const spectrum = document.createElement('span')
+  spectrum.className = 'audio-spectrum'
+  spectrum.setAttribute('aria-hidden', 'true')
+  spectrum.innerHTML = '<i></i>'.repeat(16)
+  visualizer.append(spectrum)
   const artist = document.createElement('p')
   artist.textContent = track.artist
   name.append(title, artist)
@@ -390,7 +399,7 @@ function makeTrackRow(track) {
   const duration = document.createElement('div')
   duration.className = 'track-time'
   duration.textContent = formatTime(track.duration || 0)
-  row.append(play, name, album, liked, actions, duration)
+  row.append(play, name, visualizer, album, liked, actions, duration)
   return row
 }
 
@@ -459,13 +468,23 @@ function renderDailyMixCards() {
     const image = document.createElement('img')
     image.src = mix.coverUrl || coverFor(mix.tracks[0])
     image.alt = mix.title
+    const nowPlaying = document.createElement('div')
+    nowPlaying.className = 'mix-now-playing'
+    nowPlaying.setAttribute('aria-hidden', 'true')
+    const equalizer = document.createElement('span')
+    equalizer.className = 'mix-equalizer'
+    equalizer.innerHTML = '<i></i><i></i><i></i><i></i>'
+    const currentTrackTitle = document.createElement('span')
+    currentTrackTitle.className = 'mix-current-track'
+    nowPlaying.append(equalizer, currentTrackTitle)
     const play = document.createElement('button')
     play.type = 'button'
     play.className = 'cover-play'
     play.dataset.mixId = mix.id
     play.setAttribute('aria-label', `Play ${mix.title}`)
     play.innerHTML = icon('previous', 18)
-    cover.append(image, play)
+    play.addEventListener('click', () => playDailyMix(mix.id))
+    cover.append(image, nowPlaying, play)
     const title = document.createElement('h3')
     title.textContent = mix.title
     const description = document.createElement('p')
@@ -480,6 +499,27 @@ function renderDailyMixCards() {
       ? 'Create a mix in Manage music to feature your curated tracks here.'
       : 'No mixes have been published yet.'
   updatePlayer()
+}
+
+async function playDailyMix(mixId) {
+  const mix = dailyMixes.find(item => item.id === mixId)
+  const tracks = mix?.trackIds.map(id => localTracks.find(track => track.id === id)).filter(Boolean) || []
+  if (!tracks.length) {
+    showAdminMessage('This mix has no available tracks.', true)
+    return
+  }
+  if (activeDailyMixId === mix.id && player.currentTrack) {
+    try {
+      await player.toggle()
+    } catch (error) {
+      showAdminMessage(`Couldn't toggle this mix: ${error.message}`, true)
+    }
+    return
+  }
+  activeDailyMixId = mix.id
+  player.startAlbum(tracks)
+  renderQueue()
+  await playTrack(tracks[0], { restart: true })
 }
 
 function renderRecentTracks() {
@@ -511,9 +551,17 @@ function renderAlbumsPage() {
 }
 
 function startAlbumPlayback(album, startTrack) {
+  if (pauseIfCurrentTrack(startTrack)) return
+  activeDailyMixId = null
   player.startAlbum(album.tracks)
   renderQueue()
   playTrack(startTrack)
+}
+
+function pauseIfCurrentTrack(track) {
+  if (player.currentTrack?.id !== track?.id || !player.isPlaying) return false
+  player.pause()
+  return true
 }
 
 function renderLikedTracks() {
@@ -530,6 +578,28 @@ function updatePlayerLikeButton() {
     ? `${liked ? 'Remove from' : 'Add to'} Liked songs: ${activeTrack.title}`
     : 'No track to like')
   button.setAttribute('aria-pressed', String(liked))
+}
+
+const coverSettleTimers = new WeakMap()
+
+function clearCoverSettle(image) {
+  const timer = coverSettleTimers.get(image)
+  if (timer) clearTimeout(timer)
+  coverSettleTimers.delete(image)
+  image.style.removeProperty('animation')
+  image.style.removeProperty('transition')
+  image.style.removeProperty('transform')
+}
+
+function settleTrackCover(image, angle) {
+  clearCoverSettle(image)
+  image.style.animation = 'none'
+  image.style.transition = 'none'
+  image.style.transform = `rotate(${angle}deg)`
+  void image.offsetWidth
+  image.style.transition = 'transform 700ms cubic-bezier(.2,.7,.25,1)'
+  image.style.transform = 'rotate(0deg)'
+  coverSettleTimers.set(image, setTimeout(() => clearCoverSettle(image), 750))
 }
 
 async function recordRecentlyPlayed(track) {
@@ -577,6 +647,7 @@ function tuneRadio(firstTrack = null) {
     return
   }
   const first = firstTrack || localTracks[Math.floor(Math.random() * localTracks.length)]
+  activeDailyMixId = null
   player.startRadio(first, localTracks)
   const shuffleButton = document.querySelector('.shuffle-button')
   shuffleButton.classList.remove('enabled')
@@ -662,6 +733,7 @@ function updatePlayer() {
   document.querySelector('.player-track img').src = track ? coverFor(track) : recent[0].img
   document.querySelector('.now-playing .small-cover img').src = track ? coverFor(track) : recent[0].img
   document.querySelector('.now-playing .small-cover img').alt = track?.title || 'No track playing'
+  nowPlayingCoverButton.classList.toggle('is-playing', isPlaying)
   document.querySelector('.now-playing h3').textContent = track?.title || 'Nothing playing'
   document.querySelector('.now-playing p').textContent = track?.artist ||
     (canManageMusic ? 'Add music to your library' : 'Choose a track from the library')
@@ -681,15 +753,77 @@ function updatePlayer() {
     const rowTrack = localTracks.find(item => item.id === row.dataset.trackId)
     if (!rowTrack) return
     const playing = row.dataset.trackId === track?.id && isPlaying
-    row.classList.toggle('is-playing', playing)
+    const current = row.dataset.trackId === track?.id
+    const wasPlaying = row.classList.contains('is-playing')
     const play = row.querySelector('.track-play')
+    let image = play.querySelector('img')
+    let stopAngle = 0
+    if (wasPlaying && !playing && image) {
+      const transform = new DOMMatrixReadOnly(getComputedStyle(image).transform)
+      stopAngle = Math.atan2(transform.b, transform.a) * 180 / Math.PI
+    }
+    row.classList.toggle('is-current-track', current)
+    row.classList.toggle('is-playing', playing)
     play.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${rowTrack.title}`)
-    play.innerHTML = playing
-      ? '<span class="bars"><i></i><i></i><i></i></span>'
-      : `<img src="${coverFor(rowTrack)}" alt="">`
+    if (!image) {
+      image = document.createElement('img')
+      image.alt = ''
+      play.prepend(image)
+    }
+    image.src = coverFor(rowTrack)
+    play.querySelector('.track-play-overlay')?.classList.toggle('is-playing', playing)
+    if (playing) clearCoverSettle(image)
+    else if (wasPlaying) settleTrackCover(image, stopAngle)
+  })
+  document.querySelectorAll('.mix-card').forEach(card => {
+    const button = card.querySelector('.cover-play[data-mix-id]')
+    if (!button) return
+    const mix = dailyMixes.find(item => item.id === button.dataset.mixId)
+    const isCurrentMix = activeDailyMixId === mix?.id &&
+      Boolean(track && mix.trackIds.includes(track.id))
+    const playing = isCurrentMix && isPlaying
+    card.classList.toggle('is-current-mix', isCurrentMix)
+    card.classList.toggle('is-playing-mix', playing)
+    const title = card.querySelector('.mix-current-track')
+    if (title && title.textContent !== (isCurrentMix ? track.title : '')) {
+      title.textContent = isCurrentMix ? track.title : ''
+    }
+    button.classList.toggle('is-playing', playing)
+    button.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${mix?.title || 'mix'}`)
+    button.innerHTML = playing ? icon('pause', 18) : icon('previous', 18)
   })
   updatePlayerLikeButton()
   trackDetails.render()
+}
+
+let trackVisualizerFrame = 0
+
+function updateTrackVisualizer() {
+  trackVisualizerFrame = 0
+  if (!player?.isPlaying) return
+
+  const frequencyData = player.getFrequencyData()
+  if (frequencyData) {
+    document.querySelectorAll('.track-row.is-playing .track-visualizer .audio-spectrum').forEach(spectrum => {
+      const bars = spectrum.children
+      for (let index = 0; index < bars.length; index++) {
+        const frequencyIndex = Math.min(
+          frequencyData.length - 1,
+          Math.floor(((index + 1) / bars.length) ** 2 * frequencyData.length * 0.75)
+        )
+        const level = frequencyData[frequencyIndex] / 255
+        bars[index].style.transform = `scaleY(${0.12 + level * 0.88})`
+      }
+    })
+  }
+
+  trackVisualizerFrame = requestAnimationFrame(updateTrackVisualizer)
+}
+
+function scheduleTrackVisualizer() {
+  if (player?.isPlaying && !trackVisualizerFrame) {
+    trackVisualizerFrame = requestAnimationFrame(updateTrackVisualizer)
+  }
 }
 
 function renderQueue() {
@@ -728,7 +862,7 @@ function renderQueue() {
   }
 }
 
-async function playTrack(track) {
+async function playTrack(track, options) {
   if (!track?.audio && !track?.audioUrl) {
     showAdminMessage(canManageMusic
       ? 'This sample track has no audio file. Add your own audio in Manage music.'
@@ -738,7 +872,7 @@ async function playTrack(track) {
   }
   const isNewTrack = player.currentTrack?.id !== track.id
   try {
-    await player.play(track)
+    await player.play(track, options)
     if (isNewTrack) renderQueue()
     updatePlayer()
   } catch (error) {
@@ -748,6 +882,8 @@ async function playTrack(track) {
 }
 
 function playLibraryTrack(track) {
+  if (pauseIfCurrentTrack(track)) return
+  activeDailyMixId = null
   player.setLibraryMode()
   renderQueue()
   return playTrack(track)
@@ -851,6 +987,7 @@ player = createMusicPlayer({
   onChange: () => {
     updatePlayer()
     updateRadioStatus()
+    scheduleTrackVisualizer()
   },
   onEnded: handleTrackEnded,
   onStop: track => {
@@ -859,6 +996,9 @@ player = createMusicPlayer({
   onError: () => {
     showAdminMessage('The browser could not decode this audio format. Try MP3, WAV, or OGG.', true)
     if (adminBackdrop) adminBackdrop.hidden = false
+  },
+  onVisualizerError: () => {
+    showAdminMessage('The audio visualizer is unavailable in this browser; playback will continue.', true)
   }
 })
 player.setVolume(Number(document.querySelector('.volume-slider').value))
@@ -981,9 +1121,11 @@ async function deletePlaylist(id) {
 }
 
 function playPlaylistTrack(playlist, startTrack) {
+  if (pauseIfCurrentTrack(startTrack)) return
   const trackById = new Map(localTracks.map(track => [track.id, track]))
   const tracks = playlist.trackIds.map(id => trackById.get(id)).filter(Boolean)
   if (!tracks.length) return
+  activeDailyMixId = null
   player.startAlbum(tracks)
   renderQueue()
   playTrack(startTrack)
@@ -1069,19 +1211,6 @@ function showHomePage() {
 document.querySelector('.player-heart').addEventListener('click', () => {
   if (player.currentTrack) toggleLikedTrack(player.currentTrack)
 })
-document.querySelector('.mix-grid').addEventListener('click', async event => {
-  const button = event.target.closest('.cover-play[data-mix-id]')
-  if (!button) return
-  const mix = dailyMixes.find(item => item.id === button.dataset.mixId)
-  const tracks = mix?.trackIds.map(id => localTracks.find(track => track.id === id)).filter(Boolean) || []
-  if (!tracks.length) {
-    showAdminMessage('This mix has no available tracks.', true)
-    return
-  }
-  player.startAlbum(tracks)
-  renderQueue()
-  await playTrack(tracks[0])
-})
 document.querySelectorAll('.track-row[data-track] .track-play').forEach(button => button.addEventListener('click', () => {
   const track = localTracks.find(item => item.title === button.closest('[data-track]')?.dataset.track)
   if (track) {
@@ -1104,6 +1233,7 @@ document.querySelector('#play-featured-album').addEventListener('click', async (
     if (adminBackdrop) adminBackdrop.hidden = false
     return
   }
+  activeDailyMixId = null
   player.startAlbum(tracks)
   renderQueue()
   await playTrack(tracks[0])

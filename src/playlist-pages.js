@@ -55,13 +55,24 @@ export function createPlaylistPages({
     const cover = document.createElement('img')
     cover.src = coverFor(track)
     cover.alt = ''
-    play.append(cover)
+    const overlay = document.createElement('span')
+    overlay.className = 'track-play-overlay'
+    overlay.setAttribute('aria-hidden', 'true')
+    overlay.innerHTML = '<i></i><i></i>'
+    play.append(cover, overlay)
     play.addEventListener('click', () => onPlay(playlist, track))
 
     const name = document.createElement('div')
     name.className = 'track-name'
     const title = document.createElement('h3')
     title.textContent = track.title
+    const visualizer = document.createElement('div')
+    visualizer.className = 'track-visualizer'
+    const spectrum = document.createElement('span')
+    spectrum.className = 'audio-spectrum'
+    spectrum.setAttribute('aria-hidden', 'true')
+    spectrum.innerHTML = '<i></i>'.repeat(16)
+    visualizer.append(spectrum)
     const artist = document.createElement('p')
     artist.textContent = track.artist
     name.append(title, artist)
@@ -91,7 +102,7 @@ export function createPlaylistPages({
     const duration = document.createElement('div')
     duration.className = 'track-time'
     duration.textContent = formatTime(track.duration || 0)
-    row.append(play, name, album, liked, actions, duration)
+    row.append(play, name, visualizer, album, liked, actions, duration)
     return row
   }
 

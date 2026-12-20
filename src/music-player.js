@@ -7,14 +7,19 @@ export function shuffledTracks(tracks) {
   return shuffled
 }
 
-export function createMusicPlayer({ onChange, onEnded, onError, onStop }) {
+export function createMusicPlayer({ onChange, onEnded, onError, onStop, onVisualizerError }) {
   const audio = new Audio()
   let currentTrack = null
   let activeAudioUrl = null
+  let audioContext = null
+  let analyser = null
+  let frequencyData = null
+  let visualizerErrorReported = false
   let mode = 'library'
   let albumTrackIds = []
   let radioTrackIds = []
   let playingTrack = null
+  let playRequestId = 0
 
   function finishPlayback() {
     if (!playingTrack) return
@@ -25,6 +30,38 @@ export function createMusicPlayer({ onChange, onEnded, onError, onStop }) {
 
   function notifyChange() {
     onChange()
+  }
+
+  function reportVisualizerError(error) {
+    if (visualizerErrorReported) return
+    visualizerErrorReported = true
+    onVisualizerError?.(error)
+  }
+
+  function connectAnalyser() {
+    if (analyser) return true
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext
+    if (!AudioContextClass) {
+      reportVisualizerError(new Error('Web Audio API is not supported by this browser.'))
+      return false
+    }
+
+    try {
+      audioContext = new AudioContextClass()
+      analyser = audioContext.createAnalyser()
+      analyser.fftSize = 512
+      const source = audioContext.createMediaElementSource(audio)
+      source.connect(analyser)
+      analyser.connect(audioContext.destination)
+      frequencyData = new Uint8Array(analyser.frequencyBinCount)
+      return true
+    } catch (error) {
+      audioContext = null
+      analyser = null
+      frequencyData = null
+      reportVisualizerError(error)
+      return false
+    }
   }
 
   audio.addEventListener('timeupdate', notifyChange)
@@ -68,21 +105,45 @@ export function createMusicPlayer({ onChange, onEnded, onError, onStop }) {
     get isRadio() {
       return mode === 'radio'
     },
+    getFrequencyData() {
+      if (!analyser || !frequencyData) return null
+      analyser.getByteFrequencyData(frequencyData)
+      return frequencyData
+    },
 
-    play: async track => {
+    play: async (track, { restart = false } = {}) => {
       if (!track?.audio && !track?.audioUrl) throw new Error('This track has no audio file.')
+      const requestId = ++playRequestId
+      if (connectAnalyser() && audioContext.state === 'suspended') {
+        try {
+          await audioContext.resume()
+        } catch (error) {
+          reportVisualizerError(error)
+        }
+      }
+      if (requestId !== playRequestId) return
       if (currentTrack?.id !== track.id) {
         finishPlayback()
+        audio.pause()
         if (activeAudioUrl) URL.revokeObjectURL(activeAudioUrl)
         activeAudioUrl = track.audio ? URL.createObjectURL(track.audio) : null
         currentTrack = track
         audio.src = activeAudioUrl || track.audioUrl
+        audio.load()
         notifyChange()
+      } else if (restart) {
+        audio.currentTime = 0
       }
-      await audio.play()
+      try {
+        await audio.play()
+      } catch (error) {
+        if (requestId !== playRequestId) return
+        throw error
+      }
     },
 
     pause: () => {
+      playRequestId++
       finishPlayback()
       audio.pause()
     },

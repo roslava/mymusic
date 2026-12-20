@@ -22,13 +22,24 @@ function createTrackRow(track, {
   const image = document.createElement('img')
   image.src = coverFor(track)
   image.alt = ''
-  play.append(image)
+  const overlay = document.createElement('span')
+  overlay.className = 'track-play-overlay'
+  overlay.setAttribute('aria-hidden', 'true')
+  overlay.innerHTML = '<i></i><i></i>'
+  play.append(image, overlay)
   play.addEventListener('click', onPlay)
 
   const name = document.createElement('div')
   name.className = 'track-name'
   const title = document.createElement('h3')
   title.textContent = track.title
+  const visualizer = document.createElement('div')
+  visualizer.className = 'track-visualizer'
+  const spectrum = document.createElement('span')
+  spectrum.className = 'audio-spectrum'
+  spectrum.setAttribute('aria-hidden', 'true')
+  spectrum.innerHTML = '<i></i>'.repeat(16)
+  visualizer.append(spectrum)
   const artist = document.createElement('p')
   artist.textContent = track.artist
   name.append(title, artist)
@@ -46,7 +57,7 @@ function createTrackRow(track, {
   const duration = document.createElement('div')
   duration.className = 'track-time'
   duration.textContent = formatTime(track.duration || 0)
-  row.append(play, name, album, liked, actions, duration)
+  row.append(play, name, visualizer, album, liked, actions, duration)
   return row
 }
 
@@ -123,13 +134,10 @@ export function createLibraryPages({
   function renderRecent() {
     const tracksById = new Map(getTracks().map(track => [track.id, track]))
     const tracks = getRecentTrackIds().map(id => tracksById.get(id)).filter(Boolean)
-    const homeList = document.querySelector('#recent-track-list')
     const pageList = document.querySelector('#recent-page-track-list')
-    const homeEmpty = document.querySelector('#recent-empty')
     const pageEmpty = document.querySelector('#recent-page-empty')
     const message = document.querySelector('#recent-message')
 
-    homeEmpty.hidden = tracks.length > 0
     pageEmpty.textContent = tracks.length
       ? ''
       : 'No listening history yet. Play a track from your library and it will appear here.'
@@ -145,7 +153,6 @@ export function createLibraryPages({
       icon,
       onError
     }))
-    homeList.replaceChildren(...makeRows())
     pageList.replaceChildren(...makeRows())
     message.textContent = ''
   }

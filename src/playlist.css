@@ -38,7 +38,6 @@
 .playlist-detail-copy h1{margin:0;overflow-wrap:anywhere}
 .playlist-detail-copy>#playlist-detail-count{font-size:11px;color:#92968f}
 .playlist-detail-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:8px}
-.playlist-track-list .track-row{grid-template-columns:36px minmax(120px,1.4fr) minmax(70px,1fr) 30px 34px 48px}
 .playlist-track-picker{margin:18px 0 24px;padding:18px;border:1px solid #e8e8e1;border-radius:10px;background:#fff}
 .playlist-track-picker h2{margin:0 0 12px;font:700 15px 'Manrope'}
 #playlist-track-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:250px;overflow:auto}
@@ -61,6 +60,6 @@
   .playlist-detail-head{align-items:center;gap:16px}
   .playlist-detail-art{width:38%;max-width:170px}
   .playlist-detail-copy h1{font-size:25px}
-  .playlist-track-list .track-row{grid-template-columns:36px minmax(100px,1fr) 28px 34px 42px}
+  .playlist-track-list .track-row>.track-visualizer{flex-basis:48px}
   .playlist-track-list .track-album,.playlist-track-list .track-row>span{display:none}
 }
