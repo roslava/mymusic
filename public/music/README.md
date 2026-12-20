@@ -1,14 +1,16 @@
-# Adding music
+# Music catalog
 
-1. Run `npm run dev` and open the local site.
-2. Choose **Manage music**, select the audio file, enter its details, and add it.
-3. Optionally select tracks for **Album of the week** and save.
-4. Create mixes in the **Create a mix** section. Choose a name, description,
-   optional cover, and select tracks from the project library. Add new tracks
-   using the audio form above the mix form.
-5. Run `npm run build`, then deploy the updated `dist/` folder as usual.
+This directory contains the static music catalog and its assets:
 
-Manage music saves audio, covers, and the catalog directly into this project.
-Removing a track in the local admin removes it from the project catalog as well.
-The deployed site is read-only; likes, listening history, and playlists remain
-local to each visitor's browser.
+- `library.json` — published tracks, featured album, and daily mixes
+- `tracks/` — audio files
+- `covers/` — track, album, and mix covers
+
+Manage these files through **Manage music** while running `npm run dev`. The
+local development server writes uploaded files and catalog changes into this
+directory. The deployed site only reads the catalog; it cannot publish or
+change music.
+
+After changing music, run `npm run build`, verify the result with
+`npm run preview`, then deploy the contents of `dist/` to the static host. See
+the project-root README for setup and deployment instructions.
