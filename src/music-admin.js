@@ -23,40 +23,75 @@ export function createMusicAdmin({
   let featuredAlbumCoverUrl = null
   let editingMixId = null
 
-  function renderFeaturedTrackOptions() {
-    const options = document.querySelector('#featured-track-options')
-    options.replaceChildren()
-    const tracks = getTracks()
-    if (!tracks.length) {
-      const empty = document.createElement('p')
-      empty.className = 'album-picker-empty'
-      empty.textContent = 'Add tracks above first, then select which belong to this album.'
-      options.append(empty)
-      return
+  function getFeaturedAlbumOptions() {
+    const groups = new Map()
+    const singles = []
+    for (const track of getTracks().filter(item => item.audioUrl)) {
+      const album = (track.album || '').trim()
+      if (!album) {
+        singles.push({
+          value: `single:${track.id}`,
+          title: `Single — ${track.title}`,
+          artist: track.artist,
+          tracks: [track]
+        })
+        continue
+      }
+
+      const key = album.toLocaleLowerCase()
+      if (!groups.has(key)) {
+        groups.set(key, { value: `album:${key}`, title: album, tracks: [] })
+      }
+      groups.get(key).tracks.push(track)
     }
 
-    for (const track of tracks) {
-      const label = document.createElement('label')
-      label.className = 'album-track-option'
-      const checkbox = document.createElement('input')
-      checkbox.type = 'checkbox'
-      checkbox.value = track.id
-      checkbox.checked = getFeaturedAlbum().trackIds.includes(track.id)
-      const title = document.createElement('span')
-      title.textContent = track.title
-      const artist = document.createElement('small')
-      artist.textContent = track.artist
-      label.append(checkbox, title, artist)
-      options.append(label)
+    const albums = [...groups.values()].map(group => {
+      const artists = [...new Set(group.tracks.map(track => track.artist))]
+      return {
+        ...group,
+        artist: artists.length === 1 ? artists[0] : 'Various Artists'
+      }
+    })
+    return [...albums, ...singles]
+  }
+
+  function renderFeaturedAlbumOptions() {
+    const select = document.querySelector('#featured-album-select')
+    const previousValue = select.value
+    const options = getFeaturedAlbumOptions()
+    const featuredAlbum = getFeaturedAlbum()
+    const featuredIds = new Set(featuredAlbum.trackIds)
+    const selectedOption = options.find(option =>
+      option.tracks.length === featuredIds.size &&
+      option.tracks.every(track => featuredIds.has(track.id))
+    ) || options.find(option =>
+      option.tracks.some(track => featuredIds.has(track.id))
+    ) || options.find(option =>
+      option.title.toLocaleLowerCase() === featuredAlbum.title.toLocaleLowerCase()
+    )
+    select.replaceChildren()
+    const placeholder = document.createElement('option')
+    placeholder.value = ''
+    placeholder.textContent = options.length ? 'Select an album or single' : 'Add tracks to choose an album'
+    placeholder.disabled = true
+    select.append(placeholder)
+
+    for (const option of options) {
+      const item = document.createElement('option')
+      item.value = option.value
+      item.textContent = `${option.title} · ${option.artist}`
+      select.append(item)
     }
+    select.value = options.some(option => option.value === previousValue)
+      ? previousValue
+      : selectedOption?.value || ''
   }
 
   function renderFeaturedAlbum() {
     const album = getFeaturedAlbum()
     document.querySelector('#featured-album-title').textContent = album.title
     document.querySelector('#featured-album-artist').textContent = album.artist
-    document.querySelector('#featured-title').value = album.title
-    document.querySelector('#featured-artist').value = album.artist
+    renderFeaturedAlbumOptions()
     if (featuredAlbumCoverUrl) URL.revokeObjectURL(featuredAlbumCoverUrl)
     featuredAlbumCoverUrl = album.cover && typeof album.cover !== 'string'
       ? URL.createObjectURL(album.cover)
@@ -67,7 +102,6 @@ export function createMusicAdmin({
       ? `linear-gradient(90deg, rgba(20, 28, 23, .12), rgba(20, 28, 23, .08)), url("${coverUrl}")`
       : ''
     art.classList.toggle('has-custom-cover', Boolean(coverUrl))
-    renderFeaturedTrackOptions()
   }
 
   function renderTracks() {
@@ -94,6 +128,7 @@ export function createMusicAdmin({
     }))
     document.querySelector('#track-count').textContent =
       `${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'}`
+    renderFeaturedAlbumOptions()
     renderMixTrackOptions()
     renderDailyMixes()
   }
@@ -202,6 +237,7 @@ export function createMusicAdmin({
 
   function open() {
     backdrop.hidden = false
+    selectAdminTab('tracks')
     if (window.matchMedia('(min-width: 761px)').matches) {
       document.querySelector('#audio-file').focus()
     }
@@ -210,6 +246,37 @@ export function createMusicAdmin({
   function close() {
     backdrop.hidden = true
   }
+
+  function selectAdminTab(name, { focus = false } = {}) {
+    const tabs = [...document.querySelectorAll('[data-admin-tab]')]
+    for (const tab of tabs) {
+      const selected = tab.dataset.adminTab === name
+      tab.setAttribute('aria-selected', String(selected))
+      tab.tabIndex = selected ? 0 : -1
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected
+    }
+    if (focus) {
+      tabs.find(tab => tab.dataset.adminTab === name)?.focus()
+    }
+  }
+
+  document.querySelector('.admin-tabs').addEventListener('click', event => {
+    const tab = event.target.closest('[data-admin-tab]')
+    if (tab) selectAdminTab(tab.dataset.adminTab)
+  })
+
+  document.querySelector('.admin-tabs').addEventListener('keydown', event => {
+    const tabs = [...document.querySelectorAll('[data-admin-tab]')]
+    const currentIndex = tabs.indexOf(event.target)
+    if (currentIndex < 0 || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+    event.preventDefault()
+    const nextIndex = event.key === 'Home'
+      ? 0
+      : event.key === 'End'
+        ? tabs.length - 1
+        : (currentIndex + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length
+    selectAdminTab(tabs[nextIndex].dataset.adminTab, { focus: true })
+  })
 
   document.querySelector('#open-admin').addEventListener('click', open)
   document.querySelector('#open-admin-header').addEventListener('click', open)
@@ -318,30 +385,24 @@ export function createMusicAdmin({
 
   document.querySelector('#album-form').addEventListener('submit', async event => {
     event.preventDefault()
-    const title = document.querySelector('#featured-title').value.trim()
-    const artist = document.querySelector('#featured-artist').value.trim()
+    const selectedAlbum = getFeaturedAlbumOptions().find(option =>
+      option.value === document.querySelector('#featured-album-select').value
+    )
     const coverFile = document.querySelector('#featured-cover').files[0]
-    const trackIds = [...document.querySelectorAll('#featured-track-options input:checked')]
-      .map(input => input.value)
-    if (!title || !artist) {
-      showAlbumMessage('Album title and artist are required.', true)
+    if (!selectedAlbum) {
+      showAlbumMessage('Choose an album or single from your library.', true)
       return
     }
     if (coverFile && !coverFile.type.startsWith('image/')) {
       showAlbumMessage('Choose a valid image for the album cover.', true)
       return
     }
-    if (!trackIds.length) {
-      showAlbumMessage('Select at least one track for this album.', true)
-      return
-    }
-
     const previousAlbum = getFeaturedAlbum()
     try {
       const album = await saveFeaturedAlbumToCatalog({
-        title,
-        artist,
-        trackIds,
+        title: selectedAlbum.title,
+        artist: selectedAlbum.artist,
+        trackIds: selectedAlbum.tracks.map(track => track.id),
         coverFile: coverFile || null,
         coverPath: previousAlbum.coverPath
       })
@@ -375,7 +436,7 @@ export function createMusicAdmin({
     close,
     loadAlbum,
     renderFeaturedAlbum,
-    renderFeaturedTrackOptions,
+    renderFeaturedAlbumOptions,
     renderTracks,
     renderDailyMixes
   }

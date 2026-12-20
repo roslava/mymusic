@@ -119,11 +119,17 @@
 .admin-close{position:absolute;right:22px;top:17px;font-size:26px;color:#8e928d}
 .admin-panel h2{font:800 27px 'Manrope';letter-spacing:-.7px;margin:5px 0}
 .admin-intro{font-size:13px;line-height:1.55;color:#828780;margin:8px 0 22px;max-width:480px}
+.admin-tabs{display:flex;gap:4px;overflow-x:auto;margin:0 0 18px;padding:0 0 5px;border-bottom:1px solid #e8e8e2}
+.admin-tab{flex:none;padding:9px 12px;border-radius:7px 7px 0 0;color:#7e837d;font-size:11px;font-weight:700;white-space:nowrap;transition:background .15s ease,color .15s ease}
+.admin-tab[aria-selected=true]{background:#fce9e5;color:#d94f3b}
+.admin-tab:focus-visible{outline:2px solid #ef5b45;outline-offset:1px}
+.admin-tab-panel[hidden]{display:none}
 .track-form{border:1px solid #e8e8e2;border-radius:10px;padding:16px}
 .track-form label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:700;color:#686d68}
 .track-form input{width:100%;min-width:0;border:1px solid #e5e6df;border-radius:6px;padding:10px;font-size:12px;color:#333;background:white}
 .track-form input[type=file]{padding:7px}
 .album-form{border:1px solid #e8e8e2;border-radius:10px;padding:0 16px 14px;margin-top:14px}
+.album-form select{width:100%;min-width:0;border:1px solid #e5e6df;border-radius:6px;padding:10px;font-size:12px;color:#333;background:white}
 .mix-form{border:1px solid #e8e8e2;border-radius:10px;padding:0 16px 14px;margin-top:14px}
 .album-form .admin-library-head{margin:14px 0 0}
 .mix-form .admin-library-head{margin:14px 0 0}
@@ -131,7 +137,6 @@
 .album-cover-field{grid-column:1/-1}
 .album-track-picker{margin-top:14px}
 .picker-label{display:block;font-size:11px;font-weight:700;color:#686d68;margin-bottom:7px}
-#featured-track-options{max-height:150px;overflow:auto;border:1px solid #e5e6df;border-radius:6px;background:white}
 #mix-track-options{max-height:150px;overflow:auto;border:1px solid #e5e6df;border-radius:6px;background:white}
 .album-track-option{display:grid!important;grid-template-columns:16px 1fr auto;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #f0f0eb}
 .album-track-option:last-child{border-bottom:0}

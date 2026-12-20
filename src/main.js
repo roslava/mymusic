@@ -236,29 +236,39 @@ document.querySelector('#app').innerHTML = `
       <span class="section-kicker">LOCAL LIBRARY</span>
       <h2 id="admin-title">Manage music</h2>
       <p class="admin-intro">Add music here to save it directly into the project. When you are ready, build and deploy the site to publish your changes.</p>
+      <div class="admin-tabs" role="tablist" aria-label="Music management sections">
+        <button id="admin-tab-tracks" class="admin-tab" type="button" role="tab" aria-selected="true" aria-controls="admin-panel-tracks" tabindex="0" data-admin-tab="tracks">Tracks</button>
+        <button id="admin-tab-album" class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-album" tabindex="-1" data-admin-tab="album">Album of the week</button>
+        <button id="admin-tab-mixes" class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-mixes" tabindex="-1" data-admin-tab="mixes">Daily mixes</button>
+      </div>
+      <div id="admin-panel-tracks" class="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-tracks">
       <form id="track-form" class="track-form">
         <label>Audio file <input id="audio-file" type="file" accept="audio/*" required></label>
         <div class="admin-fields">
           <label>Track title <input id="track-title" name="title" type="text" maxlength="120" required placeholder="e.g. Blue Hour"></label>
           <label>Artist <input id="track-artist" name="artist" type="text" maxlength="120" required placeholder="Artist name"></label>
-          <label>Album <input id="track-album" name="album" type="text" maxlength="120" placeholder="Optional"></label>
+          <label>Album <input id="track-album" name="album" type="text" maxlength="120" placeholder="Leave empty for a single"></label>
           <label>Cover image <input id="cover-file" type="file" accept="image/*"></label>
         </div>
         <button class="admin-submit" type="submit">Add track to project</button>
         <p id="admin-message" class="admin-message" role="status"></p>
       </form>
+      <div class="admin-library-head"><h3>Your tracks</h3><span id="track-count">0 tracks</span></div>
+      <div id="admin-track-list" class="admin-track-list"></div>
+      </div>
+      <div id="admin-panel-album" class="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-album" hidden>
       <form id="album-form" class="album-form">
         <div class="admin-library-head"><h3>Album of the week</h3></div>
-        <p class="album-form-intro">Choose the album shown on the home page and the tracks played by its Play now button.</p>
+        <p class="album-form-intro">Choose an album from your track metadata. Tracks with no album are available as individual singles.</p>
         <div class="admin-fields">
-          <label>Album title <input id="featured-title" maxlength="120" required></label>
-          <label>Artist <input id="featured-artist" maxlength="120" required></label>
+          <label class="album-cover-field">Featured album <select id="featured-album-select" required></select></label>
           <label class="album-cover-field">Album cover <input id="featured-cover" type="file" accept="image/*"></label>
         </div>
-        <div class="album-track-picker"><span class="picker-label">Tracks on this album</span><div id="featured-track-options"></div></div>
         <div class="album-form-actions"><button class="admin-submit" type="submit">Save album of the week</button><button class="album-reset" id="reset-featured-album" type="button">Restore default</button></div>
         <p id="album-message" class="admin-message" role="status"></p>
       </form>
+      </div>
+      <div id="admin-panel-mixes" class="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-mixes" hidden>
       <form id="mix-form" class="mix-form">
         <div class="admin-library-head"><h3 id="mix-form-title">Create a mix</h3></div>
         <p class="album-form-intro">Choose a name and select tracks from your library. Add new tracks using the form above.</p>
@@ -273,8 +283,7 @@ document.querySelector('#app').innerHTML = `
       </form>
       <div class="admin-library-head"><h3>Your mixes</h3><span id="mix-count">0 mixes</span></div>
       <div id="admin-mix-list" class="admin-track-list"></div>
-      <div class="admin-library-head"><h3>Your tracks</h3><span id="track-count">0 tracks</span></div>
-      <div id="admin-track-list" class="admin-track-list"></div>
+      </div>
     </section>
   </div>` : ''}
 `
@@ -448,7 +457,6 @@ function renderLocalTracks() {
   renderSearchResults()
   renderSearchPage()
   renderRecentTracks()
-  musicAdmin?.renderFeaturedTrackOptions()
   playlistPages.render(playlists, selectedPlaylistId)
   renderQueue()
 }
