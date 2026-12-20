@@ -1,0 +1,382 @@
+import { DEFAULT_FEATURED_ALBUM } from './music-storage.js'
+import {
+  deleteDailyMixFromCatalog,
+  publishTrack,
+  saveDailyMixToCatalog,
+  saveFeaturedAlbumToCatalog
+} from './music-catalog.js'
+
+export function createMusicAdmin({
+  getTracks,
+  getFeaturedAlbum,
+  setFeaturedAlbum,
+  coverFor,
+  formatTime,
+  onTrackAdded,
+  onRemoveTrack,
+  getDailyMixes,
+  onDailyMixesChanged,
+  showAdminMessage,
+  showAlbumMessage
+}) {
+  const backdrop = document.querySelector('#admin-backdrop')
+  let featuredAlbumCoverUrl = null
+  let editingMixId = null
+
+  function renderFeaturedTrackOptions() {
+    const options = document.querySelector('#featured-track-options')
+    options.replaceChildren()
+    const tracks = getTracks()
+    if (!tracks.length) {
+      const empty = document.createElement('p')
+      empty.className = 'album-picker-empty'
+      empty.textContent = 'Add tracks above first, then select which belong to this album.'
+      options.append(empty)
+      return
+    }
+
+    for (const track of tracks) {
+      const label = document.createElement('label')
+      label.className = 'album-track-option'
+      const checkbox = document.createElement('input')
+      checkbox.type = 'checkbox'
+      checkbox.value = track.id
+      checkbox.checked = getFeaturedAlbum().trackIds.includes(track.id)
+      const title = document.createElement('span')
+      title.textContent = track.title
+      const artist = document.createElement('small')
+      artist.textContent = track.artist
+      label.append(checkbox, title, artist)
+      options.append(label)
+    }
+  }
+
+  function renderFeaturedAlbum() {
+    const album = getFeaturedAlbum()
+    document.querySelector('#featured-album-title').textContent = album.title
+    document.querySelector('#featured-album-artist').textContent = album.artist
+    document.querySelector('#featured-title').value = album.title
+    document.querySelector('#featured-artist').value = album.artist
+    if (featuredAlbumCoverUrl) URL.revokeObjectURL(featuredAlbumCoverUrl)
+    featuredAlbumCoverUrl = album.cover && typeof album.cover !== 'string'
+      ? URL.createObjectURL(album.cover)
+      : null
+    const coverUrl = album.coverUrl || (typeof album.cover === 'string' ? album.cover : featuredAlbumCoverUrl)
+    const art = document.querySelector('.hero-art')
+    art.style.backgroundImage = coverUrl
+      ? `linear-gradient(90deg, rgba(20, 28, 23, .12), rgba(20, 28, 23, .08)), url("${coverUrl}")`
+      : ''
+    art.classList.toggle('has-custom-cover', Boolean(coverUrl))
+    renderFeaturedTrackOptions()
+  }
+
+  function renderTracks() {
+    const list = document.querySelector('#admin-track-list')
+    const tracks = getTracks()
+    list.replaceChildren(...tracks.map(track => {
+      const row = document.createElement('div')
+      row.className = 'admin-track'
+      const image = document.createElement('img')
+      image.src = coverFor(track)
+      image.alt = ''
+      const info = document.createElement('div')
+      const title = document.createElement('strong')
+      title.textContent = track.title
+      const artist = document.createElement('span')
+      artist.textContent = track.artist
+      info.append(title, artist)
+      const remove = document.createElement('button')
+      remove.type = 'button'
+      remove.textContent = 'Remove'
+      remove.addEventListener('click', () => onRemoveTrack(track))
+      row.append(image, info, remove)
+      return row
+    }))
+    document.querySelector('#track-count').textContent =
+      `${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'}`
+    renderMixTrackOptions()
+    renderDailyMixes()
+  }
+
+  function renderMixTrackOptions(selectedTrackIds = null) {
+    const options = document.querySelector('#mix-track-options')
+    options.replaceChildren()
+    const tracks = getTracks().filter(track => track.audioUrl)
+    if (!tracks.length) {
+      const empty = document.createElement('p')
+      empty.className = 'album-picker-empty'
+      empty.textContent = 'Add tracks using the form above, then select them here.'
+      options.append(empty)
+      return
+    }
+
+    const selected = selectedTrackIds || getDailyMixes().find(mix => mix.id === editingMixId)?.trackIds || []
+    for (const track of tracks) {
+      const label = document.createElement('label')
+      label.className = 'album-track-option'
+      const checkbox = document.createElement('input')
+      checkbox.type = 'checkbox'
+      checkbox.value = track.id
+      checkbox.checked = selected.includes(track.id)
+      const title = document.createElement('span')
+      title.textContent = track.title
+      const artist = document.createElement('small')
+      artist.textContent = track.artist
+      label.append(checkbox, title, artist)
+      options.append(label)
+    }
+  }
+
+  function resetMixForm() {
+    editingMixId = null
+    document.querySelector('#mix-form').reset()
+    document.querySelector('#mix-form-title').textContent = 'Create a mix'
+    document.querySelector('#mix-form button[type="submit"]').textContent = 'Save mix'
+    document.querySelector('#cancel-mix-edit').hidden = true
+    document.querySelector('#mix-message').textContent = ''
+    renderMixTrackOptions([])
+  }
+
+  function editMix(mix) {
+    editingMixId = mix.id
+    document.querySelector('#mix-title').value = mix.title
+    document.querySelector('#mix-description').value = mix.description
+    document.querySelector('#mix-cover').value = ''
+    document.querySelector('#mix-form-title').textContent = 'Edit mix'
+    document.querySelector('#mix-form button[type="submit"]').textContent = 'Save changes'
+    document.querySelector('#cancel-mix-edit').hidden = false
+    document.querySelector('#mix-message').textContent = ''
+    renderMixTrackOptions(mix.trackIds)
+    document.querySelector('#mix-title').focus()
+  }
+
+  function renderDailyMixes() {
+    const list = document.querySelector('#admin-mix-list')
+    const mixes = getDailyMixes()
+    list.replaceChildren(...mixes.map(mix => {
+      const firstTrack = getTracks().find(track => mix.trackIds.includes(track.id))
+      const row = document.createElement('div')
+      row.className = 'admin-track'
+      const image = document.createElement('img')
+      image.src = firstTrack ? coverFor(firstTrack) : ''
+      image.alt = ''
+      const info = document.createElement('div')
+      const title = document.createElement('strong')
+      title.textContent = mix.title
+      const description = document.createElement('span')
+      description.textContent = `${mix.trackIds.length} ${mix.trackIds.length === 1 ? 'track' : 'tracks'}`
+      info.append(title, description)
+      const actions = document.createElement('div')
+      actions.className = 'admin-mix-actions'
+      const edit = document.createElement('button')
+      edit.type = 'button'
+      edit.textContent = 'Edit'
+      edit.addEventListener('click', () => editMix(mix))
+      const remove = document.createElement('button')
+      remove.type = 'button'
+      remove.textContent = 'Remove'
+      remove.addEventListener('click', async () => {
+        try {
+          await deleteDailyMixFromCatalog(mix.id)
+          onDailyMixesChanged(mixes.filter(item => item.id !== mix.id))
+          if (editingMixId === mix.id) resetMixForm()
+          renderDailyMixes()
+          document.querySelector('#mix-message').textContent = 'Mix removed from the project.'
+        } catch (error) {
+          document.querySelector('#mix-message').textContent = `Couldn't remove mix: ${error.message}`
+          document.querySelector('#mix-message').classList.add('error')
+        }
+      })
+      actions.append(edit, remove)
+      row.append(image, info, actions)
+      return row
+    }))
+    document.querySelector('#mix-count').textContent =
+      `${mixes.length} ${mixes.length === 1 ? 'mix' : 'mixes'}`
+  }
+
+  async function loadAlbum(album) {
+    setFeaturedAlbum(album || DEFAULT_FEATURED_ALBUM)
+    renderFeaturedAlbum()
+  }
+
+  function open() {
+    backdrop.hidden = false
+    if (window.matchMedia('(min-width: 761px)').matches) {
+      document.querySelector('#audio-file').focus()
+    }
+  }
+
+  function close() {
+    backdrop.hidden = true
+  }
+
+  document.querySelector('#open-admin').addEventListener('click', open)
+  document.querySelector('#open-admin-header').addEventListener('click', open)
+  document.querySelector('#close-admin').addEventListener('click', close)
+  backdrop.addEventListener('click', event => {
+    if (event.target === backdrop) close()
+  })
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') close()
+  })
+
+  document.querySelector('#audio-file').addEventListener('change', event => {
+    const file = event.target.files[0]
+    const title = document.querySelector('#track-title')
+    if (file && !title.value) title.value = file.name.replace(/\.[^.]+$/, '')
+  })
+
+  document.querySelector('#track-form').addEventListener('submit', async event => {
+    event.preventDefault()
+    const audioFile = document.querySelector('#audio-file').files[0]
+    const coverFile = document.querySelector('#cover-file').files[0]
+    if (!audioFile || !audioFile.type.startsWith('audio/')) {
+      showAdminMessage('Choose a valid audio file.', true)
+      return
+    }
+    if (coverFile && !coverFile.type.startsWith('image/')) {
+      showAdminMessage('Choose a valid image for the cover.', true)
+      return
+    }
+    const title = document.querySelector('#track-title').value.trim()
+    const artist = document.querySelector('#track-artist').value.trim()
+    const album = document.querySelector('#track-album').value.trim()
+    if (!title || !artist) {
+      showAdminMessage('Track title and artist are required.', true)
+      return
+    }
+
+    let temporaryUrl
+    try {
+      temporaryUrl = URL.createObjectURL(audioFile)
+      const probe = new Audio(temporaryUrl)
+      await new Promise(resolve => {
+        probe.addEventListener('loadedmetadata', resolve, { once: true })
+        probe.addEventListener('error', resolve, { once: true })
+      })
+      const track = await publishTrack({
+        title,
+        artist,
+        album,
+        audioFile,
+        coverFile: coverFile || null,
+        duration: probe.duration || 0
+      })
+      await onTrackAdded(track)
+      event.target.reset()
+      showAdminMessage('Track added to the project. Build and deploy to publish it.')
+    } catch (error) {
+      showAdminMessage(`Couldn't add track to the project: ${error.message}`, true)
+    } finally {
+      if (temporaryUrl) URL.revokeObjectURL(temporaryUrl)
+    }
+  })
+
+  document.querySelector('#mix-form').addEventListener('submit', async event => {
+    event.preventDefault()
+    const title = document.querySelector('#mix-title').value.trim()
+    const description = document.querySelector('#mix-description').value.trim()
+    const coverFile = document.querySelector('#mix-cover').files[0] || null
+    const trackIds = [...document.querySelectorAll('#mix-track-options input:checked')]
+      .map(input => input.value)
+    const message = document.querySelector('#mix-message')
+    message.classList.remove('error')
+    if (!title || !trackIds.length) {
+      message.textContent = 'Enter a name and select at least one track.'
+      message.classList.add('error')
+      return
+    }
+    if (coverFile && !coverFile.type.startsWith('image/')) {
+      message.textContent = 'Choose a valid image for the mix cover.'
+      message.classList.add('error')
+      return
+    }
+    const previousMix = getDailyMixes().find(mix => mix.id === editingMixId)
+    const mix = {
+      id: editingMixId || crypto.randomUUID(),
+      title,
+      description,
+      trackIds,
+      coverFile,
+      coverPath: previousMix?.coverPath || null
+    }
+    try {
+      const savedMix = await saveDailyMixToCatalog(mix)
+      const mixes = getDailyMixes().filter(item => item.id !== savedMix.id)
+      onDailyMixesChanged([...mixes, savedMix])
+      renderDailyMixes()
+      resetMixForm()
+      message.textContent = 'Mix saved to the project.'
+    } catch (error) {
+      message.textContent = `Couldn't save mix: ${error.message}`
+      message.classList.add('error')
+    }
+  })
+
+  document.querySelector('#cancel-mix-edit').addEventListener('click', resetMixForm)
+
+  document.querySelector('#album-form').addEventListener('submit', async event => {
+    event.preventDefault()
+    const title = document.querySelector('#featured-title').value.trim()
+    const artist = document.querySelector('#featured-artist').value.trim()
+    const coverFile = document.querySelector('#featured-cover').files[0]
+    const trackIds = [...document.querySelectorAll('#featured-track-options input:checked')]
+      .map(input => input.value)
+    if (!title || !artist) {
+      showAlbumMessage('Album title and artist are required.', true)
+      return
+    }
+    if (coverFile && !coverFile.type.startsWith('image/')) {
+      showAlbumMessage('Choose a valid image for the album cover.', true)
+      return
+    }
+    if (!trackIds.length) {
+      showAlbumMessage('Select at least one track for this album.', true)
+      return
+    }
+
+    const previousAlbum = getFeaturedAlbum()
+    try {
+      const album = await saveFeaturedAlbumToCatalog({
+        title,
+        artist,
+        trackIds,
+        coverFile: coverFile || null,
+        coverPath: previousAlbum.coverPath
+      })
+      setFeaturedAlbum(album)
+      renderFeaturedAlbum()
+      showAlbumMessage('Album of the week saved to the project.')
+    } catch (error) {
+      setFeaturedAlbum(previousAlbum)
+      renderFeaturedAlbum()
+      showAlbumMessage(`Couldn't save album of the week to the project: ${error.message}`, true)
+    }
+  })
+
+  document.querySelector('#reset-featured-album').addEventListener('click', async () => {
+    const previousAlbum = getFeaturedAlbum()
+    try {
+      const album = await saveFeaturedAlbumToCatalog(DEFAULT_FEATURED_ALBUM)
+      setFeaturedAlbum(album)
+      renderFeaturedAlbum()
+      document.querySelector('#featured-cover').value = ''
+      showAlbumMessage('Default album saved to the project.')
+    } catch (error) {
+      setFeaturedAlbum(previousAlbum)
+      renderFeaturedAlbum()
+      showAlbumMessage(`Couldn't restore the default album: ${error.message}`, true)
+    }
+  })
+
+  return {
+    open,
+    close,
+    loadAlbum,
+    renderFeaturedAlbum,
+    renderFeaturedTrackOptions,
+    renderTracks,
+    renderDailyMixes
+  }
+}

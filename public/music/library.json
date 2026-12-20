@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "featuredAlbum": {
+    "title": "Afterglow",
+    "artist": "Arden & The Echo",
+    "trackIds": []
+  },
+  "dailyMixes": [],
+  "tracks": [
+    {
+      "id": "3ff0046e-0711-4d7b-9af5-ae4dc0f3b6c8",
+      "title": "All My Stars For You",
+      "artist": "456",
+      "album": "567",
+      "audio": "music/tracks/3ff0046e-0711-4d7b-9af5-ae4dc0f3b6c8.mp3",
+      "cover": "music/covers/3ff0046e-0711-4d7b-9af5-ae4dc0f3b6c8.png",
+      "duration": 181.2,
+      "addedAt": 1797790748533
+    }
+  ]
+}

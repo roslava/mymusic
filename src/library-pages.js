@@ -1,0 +1,204 @@
+function createTrackRow(track, {
+  className,
+  albumTitle = track.album || '—',
+  coverFor,
+  formatTime,
+  onPlay,
+  onToggleLike,
+  updateLikeButton
+}) {
+  const row = document.createElement('div')
+  row.className = `track-row ${className}`
+  row.dataset.trackId = track.id
+
+  const play = document.createElement('button')
+  play.className = 'track-play'
+  play.type = 'button'
+  play.setAttribute('aria-label', `Play ${track.title}`)
+  const image = document.createElement('img')
+  image.src = coverFor(track)
+  image.alt = ''
+  play.append(image)
+  play.addEventListener('click', onPlay)
+
+  const name = document.createElement('div')
+  name.className = 'track-name'
+  const title = document.createElement('h3')
+  title.textContent = track.title
+  const artist = document.createElement('p')
+  artist.textContent = track.artist
+  name.append(title, artist)
+
+  const album = document.createElement('div')
+  album.className = 'track-album'
+  album.textContent = albumTitle
+  const liked = document.createElement('button')
+  liked.className = 'track-like'
+  liked.type = 'button'
+  liked.addEventListener('click', onToggleLike)
+  updateLikeButton(liked, track)
+
+  const spacer = document.createElement('span')
+  const duration = document.createElement('div')
+  duration.className = 'track-time'
+  duration.textContent = formatTime(track.duration || 0)
+  row.append(play, name, album, liked, spacer, duration)
+  return row
+}
+
+function makeLikeButtonUpdater(getLikedTrackIds, icon) {
+  return (button, track) => {
+    const liked = getLikedTrackIds().includes(track.id)
+    button.classList.toggle('liked', liked)
+    button.setAttribute('aria-label', `${liked ? 'Remove from' : 'Add to'} Liked songs: ${track.title}`)
+    button.setAttribute('aria-pressed', String(liked))
+    button.innerHTML = icon('heart', 17)
+  }
+}
+
+function groupAlbums(tracks) {
+  const albums = new Map()
+  for (const track of tracks) {
+    const title = track.album?.trim() || 'Singles'
+    const artist = track.artist?.trim() || 'Unknown artist'
+    const key = JSON.stringify([title.toLocaleLowerCase(), artist.toLocaleLowerCase()])
+    if (!albums.has(key)) albums.set(key, { key, title, artist, tracks: [] })
+    albums.get(key).tracks.push(track)
+  }
+  return [...albums.values()].sort((a, b) =>
+    a.title.localeCompare(b.title) || a.artist.localeCompare(b.artist)
+  )
+}
+
+export function updateTrackLikeButton(button, track, likedTrackIds, icon) {
+  const liked = likedTrackIds.includes(track.id)
+  button.classList.toggle('liked', liked)
+  button.setAttribute('aria-label', `${liked ? 'Remove from' : 'Add to'} Liked songs: ${track.title}`)
+  button.setAttribute('aria-pressed', String(liked))
+  button.innerHTML = icon('heart', 17)
+}
+
+export function createLibraryPages({
+  getTracks,
+  getLikedTrackIds,
+  getRecentTrackIds,
+  coverFor,
+  formatTime,
+  icon,
+  onPlayTrack,
+  onToggleLike,
+  onSelectAlbum,
+  onPlayAlbum
+}) {
+  const updateLikeButton = (button, track) =>
+    updateTrackLikeButton(button, track, getLikedTrackIds(), icon)
+
+  function renderLiked() {
+    const tracksById = new Map(getTracks().map(track => [track.id, track]))
+    const tracks = getLikedTrackIds().map(id => tracksById.get(id)).filter(Boolean)
+    const list = document.querySelector('#liked-track-list')
+    const empty = document.querySelector('#liked-empty')
+    document.querySelector('#liked-track-count').textContent =
+      `${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'}`
+    empty.textContent = tracks.length ? '' : getTracks().length
+      ? 'No liked songs yet. Tap the heart beside a track to add it here.'
+      : 'Your library is empty. Add music in Manage music, then save your favorites here.'
+    list.replaceChildren(...tracks.map(track => createTrackRow(track, {
+      className: 'liked-track-row',
+      coverFor,
+      formatTime,
+      onPlay: () => onPlayTrack(track),
+      onToggleLike: () => onToggleLike(track),
+      updateLikeButton
+    })))
+  }
+
+  function renderRecent() {
+    const tracksById = new Map(getTracks().map(track => [track.id, track]))
+    const tracks = getRecentTrackIds().map(id => tracksById.get(id)).filter(Boolean)
+    const homeList = document.querySelector('#recent-track-list')
+    const pageList = document.querySelector('#recent-page-track-list')
+    const homeEmpty = document.querySelector('#recent-empty')
+    const pageEmpty = document.querySelector('#recent-page-empty')
+    const message = document.querySelector('#recent-message')
+
+    homeEmpty.hidden = tracks.length > 0
+    pageEmpty.textContent = tracks.length
+      ? ''
+      : 'No listening history yet. Play a track from your library and it will appear here.'
+    document.querySelector('#recent-track-count').textContent =
+      `${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'}`
+    const makeRows = () => tracks.map(track => createTrackRow(track, {
+      className: 'recent-track-row',
+      coverFor,
+      formatTime,
+      onPlay: () => onPlayTrack(track),
+      onToggleLike: () => onToggleLike(track),
+      updateLikeButton
+    }))
+    homeList.replaceChildren(...makeRows())
+    pageList.replaceChildren(...makeRows())
+    message.textContent = ''
+  }
+
+  function renderAlbumDetail(album) {
+    document.querySelector('#album-detail-cover').src = coverFor(album.tracks[0])
+    document.querySelector('#album-detail-title').textContent = album.title
+    document.querySelector('#album-detail-artist').textContent = album.artist
+    document.querySelector('#album-detail-count').textContent =
+      `${album.tracks.length} ${album.tracks.length === 1 ? 'track' : 'tracks'}`
+    document.querySelector('#album-play').onclick = () => onPlayAlbum(album, album.tracks[0])
+
+    const list = document.querySelector('#album-track-list')
+    list.replaceChildren(...album.tracks.map(track => createTrackRow(track, {
+      className: 'album-track-row',
+      albumTitle: album.title,
+      coverFor,
+      formatTime,
+      onPlay: () => onPlayAlbum(album, track),
+      onToggleLike: () => onToggleLike(track),
+      updateLikeButton
+    })))
+  }
+
+  function renderAlbums(selectedAlbumKey) {
+    const albums = groupAlbums(getTracks())
+    const selectedAlbum = albums.find(album => album.key === selectedAlbumKey)
+    const grid = document.querySelector('#album-grid')
+    const empty = document.querySelector('#albums-empty')
+    document.querySelector('#albums-count').textContent =
+      `${albums.length} ${albums.length === 1 ? 'album' : 'albums'}`
+    empty.textContent = albums.length
+      ? ''
+      : 'Your library is empty. Add music in Manage music to see your albums here.'
+
+    grid.replaceChildren(...albums.map(album => {
+      const card = document.createElement('button')
+      card.className = 'album-card'
+      card.type = 'button'
+      card.setAttribute('aria-label', `Open ${album.title} by ${album.artist}`)
+      const cover = document.createElement('img')
+      cover.src = coverFor(album.tracks[0])
+      cover.alt = ''
+      const info = document.createElement('span')
+      info.className = 'album-card-info'
+      const title = document.createElement('strong')
+      title.textContent = album.title
+      const artist = document.createElement('span')
+      artist.textContent = album.artist
+      const count = document.createElement('small')
+      count.textContent = `${album.tracks.length} ${album.tracks.length === 1 ? 'track' : 'tracks'}`
+      info.append(title, artist, count)
+      card.append(cover, info)
+      card.addEventListener('click', () => onSelectAlbum(album.key))
+      return card
+    }))
+
+    document.querySelector('#albums-browser').hidden = Boolean(selectedAlbum)
+    document.querySelector('#album-detail').hidden = !selectedAlbum
+    if (selectedAlbum) renderAlbumDetail(selectedAlbum)
+    return selectedAlbum ? selectedAlbum.key : null
+  }
+
+  return { renderAlbums, renderLiked, renderRecent }
+}

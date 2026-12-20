@@ -1,0 +1,66 @@
+.main[data-page="playlists"] .home-view,
+.main[data-page="playlists"] .search-page,
+.main[data-page="playlists"] .liked-page,
+.main[data-page="playlists"] .recent-page,
+.main[data-page="playlists"] .albums-page,
+.main[data-page="playlists"] .radio-page{display:none}
+.playlists-page{display:none;max-width:980px;margin:36px auto;padding:0 12px}
+.main[data-page="playlists"] .playlists-page{display:block}
+.playlists-page h1{font:800 38px 'Manrope';letter-spacing:-1.5px;margin:4px 0}
+.playlists-page-intro{font-size:13px;color:#92968f;margin:6px 0 24px}
+.playlists-page-heading{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.playlist-action,.playlist-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 15px;border-radius:22px;font-size:12px;font-weight:700}
+.playlist-action{background:#ef5b45;color:white}
+.playlist-action:hover{background:#e34f39}
+.playlist-action:disabled{opacity:.5;cursor:not-allowed}
+.playlist-secondary{border:1px solid #e6e6df;color:#666}
+.playlist-secondary:hover{background:#f0f0eb}
+.playlist-cancel,.playlist-delete{color:#8b8d88;font-size:12px}
+.playlist-delete{margin-left:auto}
+.playlist-delete:hover,.playlist-cancel:hover{color:#ef5b45}
+.playlist-create-form{display:flex;align-items:center;gap:10px;margin:20px 0;padding:16px;border:1px solid #e6e6df;border-radius:9px;background:#fff}
+.playlist-create-form[hidden],.playlist-track-picker[hidden],.playlists-page [hidden]{display:none}
+.playlist-create-form label{font-size:12px;font-weight:600}
+.playlist-create-form input{flex:1;min-width:120px;height:38px;padding:0 11px;border:1px solid #e6e6df;border-radius:7px;outline:none}
+.playlist-create-form input:focus{border-color:#ef5b45}
+.playlist-message{font-size:12px;color:#92968f}
+.playlist-message.error{color:#c63d32}
+.playlist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}
+.playlist-card{display:flex;flex-direction:column;min-width:0;padding:0;text-align:left}
+.playlist-card>img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:linear-gradient(135deg,#405447,#e8ba84);box-shadow:0 5px 16px rgba(29,34,30,.1);transition:transform .18s ease,box-shadow .18s ease}
+.playlist-card:hover>img{transform:translateY(-3px);box-shadow:0 10px 24px rgba(29,34,30,.16)}
+.playlist-card-copy{display:flex;flex-direction:column;gap:5px;padding-top:10px}
+.playlist-card-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 13px 'Manrope'}
+.playlist-card-copy small{font-size:11px;color:#92968f}
+.playlist-detail-head{display:flex;align-items:flex-end;gap:24px;margin-bottom:26px}
+.playlist-detail-art{display:grid;place-items:center;width:clamp(150px,24vw,220px);aspect-ratio:1;border-radius:8px;background:linear-gradient(135deg,#334b3f,#dba078);color:#fff;box-shadow:0 8px 26px rgba(29,34,30,.18)}
+.playlist-detail-copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.playlist-detail-copy h1{margin:0;overflow-wrap:anywhere}
+.playlist-detail-copy>#playlist-detail-count{font-size:11px;color:#92968f}
+.playlist-detail-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:8px}
+.playlist-track-list .track-row{grid-template-columns:36px minmax(120px,1.4fr) minmax(70px,1fr) 30px 34px 48px}
+.playlist-track-picker{margin:18px 0 24px;padding:18px;border:1px solid #e8e8e1;border-radius:10px;background:#fff}
+.playlist-track-picker h2{margin:0 0 12px;font:700 15px 'Manrope'}
+#playlist-track-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:250px;overflow:auto}
+.playlist-track-option{display:flex;align-items:center;gap:10px;min-width:0;padding:8px;border-radius:7px;background:#fafaf7;cursor:pointer}
+.playlist-track-option>input{accent-color:#ef5b45}
+.playlist-track-option>img{width:38px;height:38px;flex:none;object-fit:cover;border-radius:5px}
+.playlist-track-option>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.playlist-track-option strong,.playlist-track-option small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.playlist-track-option strong{font-size:11px}
+.playlist-track-option small{font-size:10px;color:#92968f}
+#playlist-add-selected{margin-top:14px}
+.playlist-list button.active{color:#ef5b45}
+@media(max-width:760px){
+  .playlists-page{margin:24px auto;padding:0}
+  .playlists-page h1{font-size:32px}
+  .playlist-grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:18px 12px}
+  .playlist-create-form{align-items:stretch;flex-wrap:wrap}
+  .playlist-create-form label{width:100%}
+  .playlist-create-form input{flex-basis:100%}
+  .playlist-detail-head{align-items:center;gap:16px}
+  .playlist-detail-art{width:38%;max-width:170px}
+  .playlist-detail-copy h1{font-size:25px}
+  .playlist-track-list .track-row{grid-template-columns:36px minmax(100px,1fr) 28px 34px 42px}
+  .playlist-track-list .track-album,.playlist-track-list .track-row>span{display:none}
+}

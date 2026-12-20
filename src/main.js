@@ -1,0 +1,1115 @@
+import './style.css'
+import './admin.css'
+import './playlist.css'
+import './track-details.css'
+import './app-message.css'
+import {
+  DEFAULT_FEATURED_ALBUM,
+  deleteTrack,
+  loadLibraryData,
+  saveLikedTrackIds,
+  savePlaylists,
+  saveRecentTrackIds
+} from './music-storage.js'
+import { createMusicPlayer, shuffledTracks } from './music-player.js'
+import { createLibraryPages, updateTrackLikeButton } from './library-pages.js'
+import { createDiscoveryPages } from './discovery-pages.js'
+import { createMusicAdmin } from './music-admin.js'
+import { createPlaylistPages } from './playlist-pages.js'
+import { createTrackDetails } from './track-details.js'
+import { loadPublicCatalog, removePublishedTrack } from './music-catalog.js'
+
+const icon = (name, size=20) => {
+  const icons = {
+    home:`<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10M9 19.5v-6h6v6"/>`,
+    search:`<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>`,
+    radio:`<circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9 9 0 0 0 0 13M18.5 5.5a9 9 0 0 1 0 13"/>`,
+    heart:`<path d="M20.8 4.8a5.5 5.5 0 0 0-7.8 0L12 5.9l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.4 1-1a5.5 5.5 0 0 0 0-7.8Z"/>`,
+    album:`<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="1"/>`,
+    clock:`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`,
+    plus:`<path d="M12 5v14M5 12h14"/>`,
+    bell:`<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/>`,
+    shuffle:`<path d="M3 7h3c4 0 4 10 8 10h7M18 14l3 3-3 3M3 17h3c1.5 0 2.5-1.3 3.5-3M18 4l3 3-3 3M14 7h7"/>`,
+    previous:`<path d="M6 5v14M18 5l-9 7 9 7V5Z"/>`,
+    next:`<path d="M18 5v14M6 5l9 7-9 7V5Z"/>`,
+    list:`<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>`,
+    volume:`<path d="M11 5 6 9H3v6h3l5 4V5ZM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>`,
+    more:`<circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/>`,
+    chevron:`<path d="m9 18 6-6-6-6"/>`
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]||''}</svg>`
+}
+
+const recent = [
+  {title:'Neon Skyline',artist:'Arden & The Echo',album:'Afterglow',time:'3:42',img:'https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=300&auto=format&fit=crop'},
+  {title:'Soft Landing',artist:'Mira Vale',album:'Room for Two',time:'4:08',img:'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&auto=format&fit=crop'},
+  {title:'Terracotta',artist:'Hollow Coast',album:'Slow Cinema',time:'3:26',img:'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=300&auto=format&fit=crop'},
+  {title:'Velvet Moon',artist:'Sora',album:'Blue Room',time:'5:12',img:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=300&auto=format&fit=crop'}
+]
+
+const navItems = [
+  ['home','Home'],['search','Search'],['radio','Radio']
+]
+const library = [
+  ['heart','Liked songs'],['album','Albums'],['clock','Recently played']
+]
+const canManageMusic = import.meta.env.DEV
+
+document.querySelector('#app').innerHTML = `
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><span>tempo</span></div>
+    <nav>
+      ${navItems.map((x,i)=>`<button class="nav-item ${i===0?'active':''}" data-nav="${x[1]}">${icon(x[0])}<span>${x[1]}</span></button>`).join('')}
+    </nav>
+    <div class="nav-label">YOUR LIBRARY</div>
+    <nav>
+      ${library.map(x=>`<button class="nav-item" data-nav="${x[1]}">${icon(x[0])}<span>${x[1]}</span></button>`).join('')}
+    </nav>
+    <div class="nav-label playlists-label">PLAYLISTS</div>
+    <button class="create-playlist" id="create-playlist">${icon('plus',17)}<span>Create playlist</span></button>
+    ${canManageMusic ? `<button class="nav-item admin-entry" id="open-admin">${icon('album')}<span>Manage music</span></button>` : ''}
+    <div class="playlist-list" id="playlist-list"></div>
+  </aside>
+
+  <main class="main" data-page="home">
+    <header>
+      <div class="top-search-wrap">
+        <div class="top-search">${icon('search',18)}<input id="music-search" type="search" role="combobox" aria-label="Search songs, artists, and albums" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" placeholder="Search for songs, artists, albums..." /></div>
+        <div class="search-results" id="search-results" role="listbox" aria-label="Music search results" hidden></div>
+      </div>
+      <div class="header-actions">${canManageMusic ? `<button class="admin-shortcut" id="open-admin-header" aria-label="Manage music">${icon('album',17)}<span>Manage music</span></button>` : ''}<button class="bell" aria-label="Notifications">${icon('bell',20)}<i></i></button><button class="avatar"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&auto=format&fit=crop" alt="Profile"></button></div>
+    </header>
+
+    <section class="search-page" id="search-page" aria-labelledby="search-page-title">
+      <span class="section-kicker">YOUR LIBRARY</span>
+      <h1 id="search-page-title">Search</h1>
+      <p class="search-page-intro">Find songs, artists, and albums in your local music library.</p>
+      <label class="search-page-input">${icon('search',20)}<input id="search-page-input" type="search" aria-label="Search your music library" placeholder="What do you want to listen to?" autocomplete="off"></label>
+      <div class="search-page-results-head"><h2 id="search-page-results-title">Your music</h2><span id="search-page-count"></span></div>
+      <div class="search-page-results" id="search-page-results"></div>
+      <p class="search-page-empty" id="search-page-empty"></p>
+    </section>
+
+    <section class="liked-page" id="liked-page" aria-labelledby="liked-page-title">
+      <span class="section-kicker">YOUR LIBRARY</span>
+      <h1 id="liked-page-title">Liked songs</h1>
+      <p class="liked-page-intro">The songs you want to keep close.</p>
+      <div class="liked-page-summary"><div class="liked-page-icon">${icon('heart',28)}</div><div><strong>Liked songs</strong><span id="liked-track-count">0 tracks</span></div></div>
+      <div class="track-table liked-track-list" id="liked-track-list"></div>
+      <p id="liked-empty" class="search-page-empty"></p>
+    </section>
+
+    <section class="recent-page" id="recent-page" aria-labelledby="recent-page-title">
+      <span class="section-kicker">YOUR LIBRARY</span>
+      <h1 id="recent-page-title">Recently played</h1>
+      <p class="recent-page-intro">Pick up where you left off.</p>
+      <div class="recent-page-summary"><div class="liked-page-icon">${icon('clock',28)}</div><div><strong>Recently played</strong><span id="recent-track-count">0 tracks</span></div></div>
+      <div class="track-table recent-page-track-list" id="recent-page-track-list"></div>
+      <p id="recent-page-empty" class="search-page-empty"></p>
+    </section>
+
+    <section class="albums-page" id="albums-page" aria-labelledby="albums-page-title">
+      <div id="albums-browser">
+        <span class="section-kicker">YOUR LIBRARY</span>
+        <h1 id="albums-page-title">Albums</h1>
+        <p class="albums-page-intro">Browse albums from your local music library.</p>
+        <div class="albums-list-head"><h2>Your albums</h2><span id="albums-count"></span></div>
+        <div class="album-grid" id="album-grid"></div>
+        <p id="albums-empty" class="search-page-empty"></p>
+      </div>
+      <div id="album-detail" hidden>
+        <button class="albums-back" id="albums-back" type="button">All albums</button>
+        <div class="album-detail-head">
+          <img id="album-detail-cover" alt="">
+          <div class="album-detail-copy">
+            <span class="section-kicker">ALBUM</span>
+            <h1 id="album-detail-title"></h1>
+            <p id="album-detail-artist"></p>
+            <span id="album-detail-count"></span>
+            <button class="album-play-button" id="album-play" type="button">${icon('previous',16)}<span>Play album</span></button>
+          </div>
+        </div>
+        <div class="track-table album-track-list" id="album-track-list"></div>
+      </div>
+    </section>
+
+    <section class="radio-page" id="radio-page" aria-labelledby="radio-page-title">
+      <span class="section-kicker">MADE FROM YOUR MUSIC</span>
+      <h1 id="radio-page-title">Radio</h1>
+      <p class="radio-page-intro">A continuous, shuffled station made from the Tempo library. Tracks play without repeating until the station cycles through the music.</p>
+      <article class="radio-station-card">
+        <div class="radio-station-art" aria-hidden="true"><div class="radio-orbit orbit-one"></div><div class="radio-orbit orbit-two"></div><div class="radio-station-disc">${icon('radio',40)}</div></div>
+        <div class="radio-station-copy"><span class="eyebrow">YOUR PERSONAL STATION</span><h2>Tempo Radio</h2><p id="radio-station-summary">A new random mix from your library every time.</p><div class="radio-station-actions"><button class="radio-start" id="radio-start">${icon('radio',18)}<span>Start radio</span></button><span id="radio-status" role="status">Ready when you are</span></div></div>
+      </article>
+      <div class="radio-library-head"><h2>In your station</h2><span id="radio-track-count">0 tracks</span></div>
+      <div id="radio-track-list" class="radio-track-list"></div>
+      <p id="radio-empty" class="search-page-empty"></p>
+    </section>
+
+    <section class="playlists-page" id="playlists-page" aria-labelledby="playlists-page-title">
+      <div id="playlists-browser">
+        <span class="section-kicker">YOUR COLLECTION</span>
+        <div class="playlists-page-heading"><div><h1 id="playlists-page-title">Playlists</h1><p class="playlists-page-intro">Collect the music you want to hear together.</p></div><button id="playlist-create-page" class="playlist-action">${icon('plus',17)}<span>Create playlist</span></button></div>
+        <form id="playlist-create-form" class="playlist-create-form" hidden>
+          <label for="playlist-create-name">Playlist name</label>
+          <input id="playlist-create-name" maxlength="80" required placeholder="e.g. Sunday morning">
+          <button type="submit" class="playlist-action">Create</button>
+          <button type="button" id="playlist-create-cancel" class="playlist-cancel">Cancel</button>
+        </form>
+        <p id="playlist-message" class="playlist-message" role="status"></p>
+        <div class="albums-list-head"><h2>Your playlists</h2><span id="playlist-count"></span></div>
+        <div id="playlist-grid" class="playlist-grid"></div>
+        <p id="playlists-empty" class="search-page-empty"></p>
+      </div>
+      <div id="playlist-detail" hidden>
+        <button id="playlist-back" class="albums-back" type="button">All playlists</button>
+        <div class="playlist-detail-head">
+          <div class="playlist-detail-art">${icon('list',36)}</div>
+          <div class="playlist-detail-copy">
+            <span class="section-kicker">PLAYLIST</span>
+            <h1 id="playlist-detail-title"></h1>
+            <span id="playlist-detail-count"></span>
+            <div class="playlist-detail-actions">
+              <button id="playlist-play" class="playlist-action" type="button">${icon('previous',16)}<span>Play playlist</span></button>
+              <button id="playlist-add-tracks" class="playlist-secondary" type="button">${icon('plus',16)}<span>Add tracks</span></button>
+              <button id="playlist-delete" class="playlist-delete" type="button">Delete playlist</button>
+            </div>
+          </div>
+        </div>
+        <div id="playlist-track-picker" class="playlist-track-picker" hidden>
+          <h2>Add tracks from your library</h2>
+          <div id="playlist-track-options"></div>
+          <p id="playlist-picker-empty" class="search-page-empty"></p>
+          <button id="playlist-add-selected" class="playlist-action" type="button">Add selected tracks</button>
+        </div>
+        <div id="playlist-track-list" class="track-table playlist-track-list"></div>
+        <p id="playlist-detail-empty" class="search-page-empty"></p>
+      </div>
+    </section>
+
+    <div class="home-view" id="home-view">
+    <section class="hero">
+      <div class="hero-copy"><span class="eyebrow">ALBUM OF THE WEEK</span><h1 id="featured-album-title">Afterglow</h1><p id="featured-album-artist">Arden &amp; The Echo</p><div class="hero-actions"><button class="play-hero" id="play-featured-album"><b>${icon('previous',16)}</b><span>Play now</span></button><button class="hero-heart" aria-label="Save album">${icon('heart',19)}</button></div></div>
+      <div class="hero-art"><div class="sun"></div><div class="landscape l1"></div><div class="landscape l2"></div><div class="vinyl"></div><div class="hero-album-text">ARDEN<br>&amp; THE ECHO</div></div>
+    </section>
+
+    <section class="section"><div class="section-head"><div><span class="section-kicker">MADE FOR YOU</span><h2>Your daily mixes</h2></div><button class="show-all">Show all ${icon('chevron',15)}</button></div>
+      <div class="mix-grid" id="daily-mixes-grid"></div>
+      <p class="daily-mixes-empty" id="daily-mixes-empty"></p>
+    </section>
+
+    <section class="section recent-section"><div class="section-head"><div><h2>Recently played</h2></div></div>
+      <p class="library-empty" id="recent-empty">Your played tracks will appear here.</p>
+      <div class="track-table" id="recent-track-list"></div>
+      <p class="recent-message" id="recent-message" role="status"></p>
+    </section>
+    <section class="section library-section"><div class="section-head"><div><h2>Your tracks</h2></div></div><p class="library-empty" id="library-empty">${canManageMusic ? 'Add audio files using Manage music to see and play them here.' : 'No tracks have been published yet.'}</p><div class="local-track-list" id="local-track-list"></div></section>
+    </div>
+  </main>
+
+  <aside class="queue">
+    <div class="queue-head"><h2>Up next</h2><button aria-label="More options">${icon('more',20)}</button></div>
+    <div class="now-playing"><span class="eyebrow">NOW PLAYING</span><button class="small-cover track-cover-button" id="now-playing-cover" type="button" aria-label="Track details"><img src="${recent[0].img}" alt=""><div class="equalizer"><i></i><i></i><i></i><i></i></div></button><h3>Neon Skyline</h3><p>Arden &amp; The Echo</p></div>
+    <div class="queue-list"></div>
+  </aside>
+
+  <footer class="player">
+    <div class="player-track"><button class="track-cover-button" id="player-track-cover" type="button" aria-label="Track details"><img src="${recent[0].img}" alt=""></button><div><h3>Neon Skyline</h3><p>Arden &amp; The Echo</p></div><button class="player-heart">${icon('heart',18)}</button></div>
+    <div class="player-center"><div class="controls"><button class="shuffle-button" aria-label="Shuffle">${icon('shuffle',17)}</button><button class="previous-button" aria-label="Previous track">${icon('previous',18)}</button><button class="main-play" aria-label="Play"><span class="play-triangle"></span></button><button class="next-button" aria-label="Next track">${icon('next',18)}</button><button aria-label="Queue">${icon('list',18)}</button></div><div class="progress"><span>0:00</span><input class="seek-slider" type="range" min="0" max="1000" value="0" aria-label="Seek"><span>0:00</span></div></div>
+    <div class="player-volume"><button class="mute-button" aria-label="Mute">${icon('volume',18)}</button><input class="volume-slider" type="range" min="0" max="1" step="0.01" value="0.68" aria-label="Volume"></div>
+  </footer>
+
+  <div class="track-details-backdrop" id="track-details-backdrop" hidden>
+    <section class="track-details-modal" role="dialog" aria-modal="true" aria-labelledby="track-details-title">
+      <button class="track-details-close" id="close-track-details" type="button" aria-label="Close">×</button>
+      <span class="section-kicker" id="track-details-status">Now playing</span>
+      <img class="track-details-cover" id="track-details-cover" alt="">
+      <h2 id="track-details-title"></h2>
+      <p class="track-details-artist" id="track-details-artist"></p>
+      <div class="track-details-meta"><span id="track-details-album"></span><span id="track-details-duration"></span></div>
+      <button class="track-details-like" id="track-details-like" type="button"></button>
+    </section>
+  </div>
+
+  ${canManageMusic ? `<div class="admin-backdrop" id="admin-backdrop" hidden>
+    <section class="admin-panel" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+      <button class="admin-close" id="close-admin" aria-label="Close">×</button>
+      <span class="section-kicker">LOCAL LIBRARY</span>
+      <h2 id="admin-title">Manage music</h2>
+      <p class="admin-intro">Add music here to save it directly into the project. When you are ready, build and deploy the site to publish your changes.</p>
+      <form id="track-form" class="track-form">
+        <label>Audio file <input id="audio-file" type="file" accept="audio/*" required></label>
+        <div class="admin-fields">
+          <label>Track title <input id="track-title" name="title" type="text" maxlength="120" required placeholder="e.g. Blue Hour"></label>
+          <label>Artist <input id="track-artist" name="artist" type="text" maxlength="120" required placeholder="Artist name"></label>
+          <label>Album <input id="track-album" name="album" type="text" maxlength="120" placeholder="Optional"></label>
+          <label>Cover image <input id="cover-file" type="file" accept="image/*"></label>
+        </div>
+        <button class="admin-submit" type="submit">Add track to project</button>
+        <p id="admin-message" class="admin-message" role="status"></p>
+      </form>
+      <form id="album-form" class="album-form">
+        <div class="admin-library-head"><h3>Album of the week</h3></div>
+        <p class="album-form-intro">Choose the album shown on the home page and the tracks played by its Play now button.</p>
+        <div class="admin-fields">
+          <label>Album title <input id="featured-title" maxlength="120" required></label>
+          <label>Artist <input id="featured-artist" maxlength="120" required></label>
+          <label class="album-cover-field">Album cover <input id="featured-cover" type="file" accept="image/*"></label>
+        </div>
+        <div class="album-track-picker"><span class="picker-label">Tracks on this album</span><div id="featured-track-options"></div></div>
+        <div class="album-form-actions"><button class="admin-submit" type="submit">Save album of the week</button><button class="album-reset" id="reset-featured-album" type="button">Restore default</button></div>
+        <p id="album-message" class="admin-message" role="status"></p>
+      </form>
+      <form id="mix-form" class="mix-form">
+        <div class="admin-library-head"><h3 id="mix-form-title">Create a mix</h3></div>
+        <p class="album-form-intro">Choose a name and select tracks from your library. Add new tracks using the form above.</p>
+        <div class="admin-fields">
+          <label>Mix name <input id="mix-title" maxlength="120" required placeholder="e.g. Night Drive"></label>
+          <label>Description <input id="mix-description" maxlength="180" placeholder="Optional"></label>
+          <label class="album-cover-field">Cover image <input id="mix-cover" type="file" accept="image/*"></label>
+        </div>
+        <div class="album-track-picker"><span class="picker-label">Tracks in this mix</span><div id="mix-track-options"></div></div>
+        <div class="album-form-actions"><button class="admin-submit" type="submit">Save mix</button><button class="album-reset" id="cancel-mix-edit" type="button" hidden>Cancel editing</button></div>
+        <p id="mix-message" class="admin-message" role="status"></p>
+      </form>
+      <div class="admin-library-head"><h3>Your mixes</h3><span id="mix-count">0 mixes</span></div>
+      <div id="admin-mix-list" class="admin-track-list"></div>
+      <div class="admin-library-head"><h3>Your tracks</h3><span id="track-count">0 tracks</span></div>
+      <div id="admin-track-list" class="admin-track-list"></div>
+    </section>
+  </div>` : ''}
+`
+
+const appMessage = document.createElement('p')
+appMessage.id = 'app-message'
+appMessage.setAttribute('role', 'status')
+appMessage.setAttribute('aria-live', 'polite')
+document.querySelector('#app').append(appMessage)
+
+const RECENT_TRACK_LIMIT = 20
+let localTracks = []
+let recentTrackIds = []
+let likedTrackIds = []
+let playlists = []
+let selectedPlaylistId = null
+let featuredAlbum = DEFAULT_FEATURED_ALBUM
+let dailyMixes = []
+let selectedAlbumKey = null
+const coverUrls = new Map()
+const playButton = document.querySelector('.main-play')
+const adminBackdrop = document.querySelector('#admin-backdrop')
+const adminMessage = document.querySelector('#admin-message')
+let appMessageTimer = null
+let player
+const libraryPages = createLibraryPages({
+  getTracks: () => localTracks,
+  getLikedTrackIds: () => likedTrackIds,
+  getRecentTrackIds: () => recentTrackIds,
+  coverFor,
+  formatTime,
+  icon,
+  onPlayTrack: playLibraryTrack,
+  onToggleLike: toggleLikedTrack,
+  onSelectAlbum: key => {
+    selectedAlbumKey = key
+    renderAlbumsPage()
+    document.querySelector('.main').scrollTop = 0
+  },
+  onPlayAlbum: startAlbumPlayback
+})
+
+async function loadStoredTracks() {
+  const catalog = await loadPublicCatalog()
+  const libraryData = await loadLibraryData({
+    includeStoredTracks: canManageMusic,
+    catalogTracks: catalog.tracks
+  })
+  localTracks = canManageMusic
+    ? [...libraryData.tracks, ...catalog.tracks.filter(track =>
+      !libraryData.tracks.some(storedTrack => storedTrack.id === track.id)
+    )]
+    : catalog.tracks
+  recentTrackIds = libraryData.recentTrackIds
+  likedTrackIds = libraryData.likedTrackIds
+  playlists = libraryData.playlists
+  dailyMixes = catalog.dailyMixes
+  if (canManageMusic) await musicAdmin.loadAlbum(catalog.featuredAlbum)
+  else featuredAlbum = catalog.featuredAlbum
+  renderFeaturedAlbum()
+  renderLocalTracks()
+  renderDailyMixCards()
+}
+
+function coverFor(track) {
+  if (track.coverUrl) return track.coverUrl
+  if (!track.cover) return recent[0].img
+  if (!coverUrls.has(track.id)) coverUrls.set(track.id, URL.createObjectURL(track.cover))
+  return coverUrls.get(track.id)
+}
+
+function makeTrackRow(track) {
+  const row = document.createElement('div')
+  row.className = 'track-row local-track-row'
+  row.dataset.trackId = track.id
+  const play = document.createElement('button')
+  play.className = 'track-play'
+  play.type = 'button'
+  play.setAttribute('aria-label', `Play ${track.title}`)
+  const image = document.createElement('img')
+  image.src = coverFor(track)
+  image.alt = ''
+  play.append(image)
+  play.addEventListener('click', () => {
+    playLibraryTrack(track)
+  })
+
+  const liked = document.createElement('button')
+  liked.className = 'track-like'
+  liked.type = 'button'
+  liked.addEventListener('click', () => toggleLikedTrack(track))
+  updateTrackLikeButton(liked, track, likedTrackIds, icon)
+
+  const name = document.createElement('div')
+  name.className = 'track-name'
+  const title = document.createElement('h3')
+  title.textContent = track.title
+  const artist = document.createElement('p')
+  artist.textContent = track.artist
+  name.append(title, artist)
+
+  const album = document.createElement('div')
+  album.className = 'track-album'
+  album.textContent = track.album || '—'
+  const remove = canManageMusic ? document.createElement('button') : null
+  if (remove) {
+    remove.className = 'track-more'
+    remove.type = 'button'
+    remove.textContent = '×'
+    remove.setAttribute('aria-label', `Remove ${track.title}`)
+    remove.addEventListener('click', () => removeLocalTrack(track))
+  }
+  const duration = document.createElement('div')
+  duration.className = 'track-time'
+  duration.textContent = formatTime(track.duration || 0)
+  row.append(play, name, album, liked)
+  if (remove) row.append(remove)
+  row.append(duration)
+  return row
+}
+
+async function removeLocalTrack(track) {
+  try {
+    if (track.audioUrl) {
+      await removePublishedTrack(track.id)
+      if (player.currentTrack?.id === track.id) player.clearCurrentTrack()
+      player.removeFromQueues(track.id)
+      await loadStoredTracks()
+      showAdminMessage('Track removed from the project.')
+      return
+    }
+
+    await deleteTrack(track.id)
+    if (player.currentTrack?.id === track.id) player.clearCurrentTrack()
+    if (coverUrls.has(track.id)) URL.revokeObjectURL(coverUrls.get(track.id))
+    coverUrls.delete(track.id)
+    localTracks = localTracks.filter(item => item.id !== track.id)
+    likedTrackIds = likedTrackIds.filter(id => id !== track.id)
+    await saveLikedTrackIds(likedTrackIds)
+    player.removeFromQueues(track.id)
+    recentTrackIds = recentTrackIds.filter(id => id !== track.id)
+    await saveRecentTrackIds(recentTrackIds)
+    playlists = playlists.map(playlist => ({
+      ...playlist,
+      trackIds: playlist.trackIds.filter(id => id !== track.id)
+    }))
+    await savePlaylists(playlists)
+    featuredAlbum = { ...featuredAlbum, trackIds: featuredAlbum.trackIds.filter(id => id !== track.id) }
+    renderFeaturedAlbum()
+    renderLocalTracks()
+  } catch (error) {
+    showAdminMessage(`Couldn't remove track: ${error.message}`, true)
+  }
+}
+
+function renderLocalTracks() {
+  const list = document.querySelector('#local-track-list')
+  document.querySelector('#library-empty').hidden = localTracks.length > 0
+  list.replaceChildren(...localTracks.map(makeTrackRow))
+  musicAdmin?.renderTracks()
+  renderAlbumsPage()
+  renderLikedTracks()
+  renderRadioPage()
+  renderSearchResults()
+  renderSearchPage()
+  renderRecentTracks()
+  musicAdmin?.renderFeaturedTrackOptions()
+  playlistPages.render(playlists, selectedPlaylistId)
+  renderQueue()
+}
+
+function renderDailyMixCards() {
+  const grid = document.querySelector('#daily-mixes-grid')
+  const empty = document.querySelector('#daily-mixes-empty')
+  const availableMixes = dailyMixes
+    .map(mix => ({ ...mix, tracks: mix.trackIds.map(id => localTracks.find(track => track.id === id)).filter(Boolean) }))
+    .filter(mix => mix.tracks.length)
+
+  grid.replaceChildren(...availableMixes.map(mix => {
+    const card = document.createElement('article')
+    card.className = 'mix-card'
+    const cover = document.createElement('div')
+    cover.className = 'cover'
+    const image = document.createElement('img')
+    image.src = mix.coverUrl || coverFor(mix.tracks[0])
+    image.alt = mix.title
+    const play = document.createElement('button')
+    play.type = 'button'
+    play.className = 'cover-play'
+    play.dataset.mixId = mix.id
+    play.setAttribute('aria-label', `Play ${mix.title}`)
+    play.innerHTML = icon('previous', 18)
+    cover.append(image, play)
+    const title = document.createElement('h3')
+    title.textContent = mix.title
+    const description = document.createElement('p')
+    description.textContent = mix.description || `${mix.tracks.length} ${mix.tracks.length === 1 ? 'track' : 'tracks'}`
+    card.append(cover, title, description)
+    return card
+  }))
+
+  empty.textContent = availableMixes.length
+    ? ''
+    : canManageMusic
+      ? 'Create a mix in Manage music to feature your curated tracks here.'
+      : 'No mixes have been published yet.'
+  updatePlayer()
+}
+
+function renderRecentTracks() {
+  libraryPages.renderRecent()
+}
+
+async function toggleLikedTrack(track) {
+  const previousLikedTrackIds = [...likedTrackIds]
+  const wasLiked = likedTrackIds.includes(track.id)
+  likedTrackIds = wasLiked
+    ? likedTrackIds.filter(id => id !== track.id)
+    : [track.id, ...likedTrackIds]
+  libraryPages.renderLiked()
+  renderLocalTracks()
+  updatePlayerLikeButton()
+  try {
+    await saveLikedTrackIds(likedTrackIds)
+  } catch (error) {
+    likedTrackIds = previousLikedTrackIds
+    libraryPages.renderLiked()
+    renderLocalTracks()
+    updatePlayerLikeButton()
+    showAdminMessage(`Couldn't update liked songs: ${error.message}`, true)
+  }
+}
+
+function renderAlbumsPage() {
+  selectedAlbumKey = libraryPages.renderAlbums(selectedAlbumKey)
+}
+
+function startAlbumPlayback(album, startTrack) {
+  player.startAlbum(album.tracks)
+  renderQueue()
+  playTrack(startTrack)
+}
+
+function renderLikedTracks() {
+  libraryPages.renderLiked()
+}
+
+function updatePlayerLikeButton() {
+  const button = document.querySelector('.player-heart')
+  const activeTrack = player.currentTrack
+  const liked = Boolean(activeTrack && likedTrackIds.includes(activeTrack.id))
+  button.classList.toggle('liked', liked)
+  button.disabled = !activeTrack
+  button.setAttribute('aria-label', activeTrack
+    ? `${liked ? 'Remove from' : 'Add to'} Liked songs: ${activeTrack.title}`
+    : 'No track to like')
+  button.setAttribute('aria-pressed', String(liked))
+}
+
+async function recordRecentlyPlayed(track) {
+  recentTrackIds = [track.id, ...recentTrackIds.filter(id => id !== track.id)].slice(0, RECENT_TRACK_LIMIT)
+  renderRecentTracks()
+  try {
+    await saveRecentTrackIds(recentTrackIds)
+    const message = document.querySelector('#recent-message')
+    message.textContent = ''
+    message.classList.remove('error')
+  } catch (error) {
+    const message = document.querySelector('#recent-message')
+    message.textContent = `Couldn't save play history: ${error.message}`
+    message.classList.add('error')
+  }
+}
+
+function renderFeaturedAlbum() {
+  if (musicAdmin) {
+    musicAdmin.renderFeaturedAlbum()
+    return
+  }
+  document.querySelector('#featured-album-title').textContent = featuredAlbum.title
+  document.querySelector('#featured-album-artist').textContent = featuredAlbum.artist
+  const art = document.querySelector('.hero-art')
+  art.style.backgroundImage = featuredAlbum.cover
+    ? `linear-gradient(90deg, rgba(20, 28, 23, .12), rgba(20, 28, 23, .08)), url("${featuredAlbum.cover}")`
+    : ''
+  art.classList.toggle('has-custom-cover', Boolean(featuredAlbum.cover))
+}
+
+function featuredAlbumTracks() {
+  return featuredAlbum.trackIds
+    .map(id => localTracks.find(track => track.id === id))
+    .filter(Boolean)
+}
+
+function activePlaylist() {
+  return player.playlist(localTracks, featuredAlbumTracks())
+}
+
+function tuneRadio(firstTrack = null) {
+  if (!localTracks.length) {
+    renderRadioPage()
+    return
+  }
+  const first = firstTrack || localTracks[Math.floor(Math.random() * localTracks.length)]
+  player.startRadio(first, localTracks)
+  const shuffleButton = document.querySelector('.shuffle-button')
+  shuffleButton.classList.remove('enabled')
+  shuffleButton.setAttribute('aria-pressed', 'false')
+  renderQueue()
+  renderRadioPage()
+  playTrack(first)
+}
+
+async function advanceRadio() {
+  const playlist = activePlaylist()
+  if (!playlist.length) return
+  const currentIndex = playlist.findIndex(track => track.id === player.currentTrack?.id)
+  if (currentIndex >= 0 && currentIndex < playlist.length - 1) {
+    await playTrack(playlist[currentIndex + 1])
+    return
+  }
+  const first = player.startNextRadioCycle(localTracks)
+  if (first) await playTrack(first)
+}
+
+function showAlbumMessage(message, isError = false) {
+  const element = document.querySelector('#album-message')
+  if (element) {
+    element.textContent = message
+    element.classList.toggle('error', isError)
+  } else {
+    showAdminMessage(message, isError)
+  }
+}
+
+const musicAdmin = canManageMusic ? createMusicAdmin({
+  getTracks: () => localTracks,
+  getFeaturedAlbum: () => featuredAlbum,
+  setFeaturedAlbum: album => { featuredAlbum = album },
+  coverFor,
+  formatTime,
+  onTrackAdded: async track => {
+    localTracks.unshift(track)
+    renderLocalTracks()
+  },
+  onRemoveTrack: removeLocalTrack,
+  getDailyMixes: () => dailyMixes,
+  onDailyMixesChanged: mixes => {
+    dailyMixes = mixes
+    renderDailyMixCards()
+  },
+  showAdminMessage,
+  showAlbumMessage
+}) : null
+
+const playlistPages = createPlaylistPages({
+  getTracks: () => localTracks,
+  getLikedTrackIds: () => likedTrackIds,
+  coverFor,
+  formatTime,
+  icon,
+  onSelect: showPlaylistsPage,
+  onCreate: createPlaylist,
+  onUpdate: updatePlaylist,
+  onDelete: deletePlaylist,
+  onPlay: playPlaylistTrack,
+  onToggleLike: toggleLikedTrack
+})
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return '0:00'
+  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
+}
+
+function updatePlayer() {
+  const track = player.currentTrack
+  const isPlaying = player.isPlaying
+  const playerCoverButton = document.querySelector('#player-track-cover')
+  const nowPlayingCoverButton = document.querySelector('#now-playing-cover')
+  playerCoverButton.disabled = !track
+  nowPlayingCoverButton.disabled = !track
+  playerCoverButton.setAttribute('aria-label', track ? `Track details: ${track.title}` : 'No track playing')
+  nowPlayingCoverButton.setAttribute('aria-label', track ? `Track details: ${track.title}` : 'No track playing')
+  document.querySelector('.player-track h3').textContent = track?.title || 'Nothing playing'
+  document.querySelector('.player-track p').textContent = track?.artist || 'Choose a track from your library'
+  document.querySelector('.player-track img').src = track ? coverFor(track) : recent[0].img
+  document.querySelector('.now-playing .small-cover img').src = track ? coverFor(track) : recent[0].img
+  document.querySelector('.now-playing .small-cover img').alt = track?.title || 'No track playing'
+  document.querySelector('.now-playing h3').textContent = track?.title || 'Nothing playing'
+  document.querySelector('.now-playing p').textContent = track?.artist ||
+    (canManageMusic ? 'Add music to your library' : 'Choose a track from the library')
+  document.querySelector('.now-playing .equalizer').classList.toggle('visible', isPlaying)
+  document.querySelector('.progress > span:first-child').textContent = formatTime(player.currentTime)
+  document.querySelector('.progress > span:last-child').textContent = formatTime(player.duration || track?.duration || 0)
+  const seekSlider = document.querySelector('.seek-slider')
+  seekSlider.value = player.duration ? String(Math.round(player.currentTime / player.duration * Number(seekSlider.max))) : '0'
+  seekSlider.disabled = !track || !Number.isFinite(player.duration)
+  document.querySelector('.previous-button').disabled = activePlaylist().length === 0
+  document.querySelector('.next-button').disabled = activePlaylist().length === 0
+  document.querySelector('.shuffle-button').disabled = player.isRadio || activePlaylist().length < 2
+  playButton.classList.toggle('paused', !player.paused)
+  playButton.setAttribute('aria-label', player.paused ? 'Play' : 'Pause')
+  playButton.innerHTML = player.paused ? '<span class="play-triangle"></span>' : '<span class="pause-bars"><i></i><i></i></span>'
+  document.querySelectorAll('.local-track-row,.recent-track-row,.liked-track-row,.album-track-row,.playlist-track-row').forEach(row => {
+    const rowTrack = localTracks.find(item => item.id === row.dataset.trackId)
+    if (!rowTrack) return
+    const playing = row.dataset.trackId === track?.id && isPlaying
+    row.classList.toggle('is-playing', playing)
+    const play = row.querySelector('.track-play')
+    play.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${rowTrack.title}`)
+    play.innerHTML = playing
+      ? '<span class="bars"><i></i><i></i><i></i></span>'
+      : `<img src="${coverFor(rowTrack)}" alt="">`
+  })
+  updatePlayerLikeButton()
+  trackDetails.render()
+}
+
+function renderQueue() {
+  const list = document.querySelector('.queue-list')
+  const nextTracks = activePlaylist().filter(track => track.id !== player.currentTrack?.id)
+  list.replaceChildren()
+  for (const [index, track] of nextTracks.entries()) {
+    const item = document.createElement('button')
+    item.className = 'queue-item local-queue-item'
+    item.type = 'button'
+    item.setAttribute('aria-label', `Play next: ${track.title}`)
+    const number = document.createElement('span')
+    number.className = 'queue-num'
+    number.textContent = String(index + 1)
+    const image = document.createElement('img')
+    image.src = coverFor(track)
+    image.alt = ''
+    const info = document.createElement('span')
+    const title = document.createElement('strong')
+    title.textContent = track.title
+    const artist = document.createElement('small')
+    artist.textContent = track.artist
+    info.append(title, artist)
+    item.append(number, image, info)
+    item.addEventListener('click', () => {
+      if (player.isRadio) tuneRadio(track)
+      else playTrack(track)
+    })
+    list.append(item)
+  }
+  if (!activePlaylist().length) {
+    const empty = document.createElement('p')
+    empty.className = 'queue-empty'
+    empty.textContent = 'Your local queue will appear here.'
+    list.append(empty)
+  }
+}
+
+async function playTrack(track) {
+  if (!track?.audio && !track?.audioUrl) {
+    showAdminMessage(canManageMusic
+      ? 'This sample track has no audio file. Add your own audio in Manage music.'
+      : 'This preview is not part of the published music library yet.', true)
+    if (adminBackdrop) adminBackdrop.hidden = false
+    return
+  }
+  const isNewTrack = player.currentTrack?.id !== track.id
+  try {
+    await player.play(track)
+    if (isNewTrack) renderQueue()
+    await recordRecentlyPlayed(track)
+    updatePlayer()
+  } catch (error) {
+    showAdminMessage(`Couldn't play this audio file: ${error.message}`, true)
+    if (adminBackdrop) adminBackdrop.hidden = false
+  }
+}
+
+function playLibraryTrack(track) {
+  player.setLibraryMode()
+  renderQueue()
+  return playTrack(track)
+}
+
+function showAdminMessage(message, isError = false) {
+  if (adminMessage) {
+    adminMessage.textContent = message
+    adminMessage.classList.toggle('error', isError)
+  }
+  appMessage.textContent = message
+  appMessage.classList.toggle('error', isError)
+  appMessage.classList.add('visible')
+  if (appMessageTimer) clearTimeout(appMessageTimer)
+  appMessageTimer = setTimeout(() => appMessage.classList.remove('visible'), 5000)
+}
+
+playButton.addEventListener('click', async () => {
+  if (!player.currentTrack) {
+    if (localTracks.length) await playTrack(localTracks[0])
+    else {
+      showAdminMessage(canManageMusic
+        ? 'Add an audio file to start listening.'
+        : 'No music has been published yet.', false)
+      if (adminBackdrop) adminBackdrop.hidden = false
+    }
+    return
+  }
+  await player.toggle()
+})
+
+document.querySelector('#radio-start').addEventListener('click', async () => {
+  if (player.isRadio && player.currentTrack) {
+    await player.toggle()
+    return
+  }
+  tuneRadio()
+})
+
+document.querySelector('.previous-button').addEventListener('click', async () => {
+  if (player.isRadio) {
+    const playlist = activePlaylist()
+    const currentIndex = playlist.findIndex(track => track.id === player.currentTrack?.id)
+    if (currentIndex > 0) await playTrack(playlist[currentIndex - 1])
+    else if (playlist.length > 1) await playTrack(playlist[playlist.length - 1])
+    return
+  }
+  const playlist = activePlaylist()
+  if (!playlist.length) return
+  const currentIndex = playlist.findIndex(track => track.id === player.currentTrack?.id)
+  const previous = playlist[currentIndex < 0 ? 0 : (currentIndex + playlist.length - 1) % playlist.length]
+  await playTrack(previous)
+})
+document.querySelector('.next-button').addEventListener('click', async () => {
+  if (player.isRadio) {
+    await advanceRadio()
+    return
+  }
+  const playlist = activePlaylist()
+  if (!playlist.length) return
+  const currentIndex = playlist.findIndex(track => track.id === player.currentTrack?.id)
+  const shuffled = document.querySelector('.shuffle-button').classList.contains('enabled')
+  const nextIndex = shuffled && playlist.length > 1
+    ? currentIndex < 0
+      ? Math.floor(Math.random() * playlist.length)
+      : (currentIndex + 1 + Math.floor(Math.random() * (playlist.length - 1))) % playlist.length
+    : currentIndex < 0 ? 0 : (currentIndex + 1) % playlist.length
+  const next = playlist[nextIndex]
+  await playTrack(next)
+})
+document.querySelector('.shuffle-button').addEventListener('click', event => {
+  event.currentTarget.classList.toggle('enabled')
+  event.currentTarget.setAttribute('aria-pressed', event.currentTarget.classList.contains('enabled'))
+})
+document.querySelector('.seek-slider').addEventListener('input', event => {
+  if (Number.isFinite(player.duration)) player.seek(player.duration * Number(event.currentTarget.value) / Number(event.currentTarget.max))
+})
+document.querySelector('.volume-slider').addEventListener('input', event => {
+  player.setVolume(Number(event.currentTarget.value))
+  document.querySelector('.mute-button').setAttribute('aria-label', 'Mute')
+})
+document.querySelector('.mute-button').addEventListener('click', event => {
+  event.currentTarget.setAttribute('aria-label', player.toggleMute() ? 'Unmute' : 'Mute')
+})
+
+async function handleTrackEnded() {
+  if (player.isRadio) {
+    advanceRadio()
+    return
+  }
+  const playlist = activePlaylist()
+  if (!playlist.length) return
+  const currentIndex = playlist.findIndex(track => track.id === player.currentTrack?.id)
+  const nextIndex = document.querySelector('.shuffle-button').classList.contains('enabled')
+    ? Math.floor(Math.random() * playlist.length)
+    : (currentIndex + 1) % playlist.length
+  if (currentIndex >= 0 && playlist.length > 1 && nextIndex !== currentIndex) await playTrack(playlist[nextIndex])
+}
+
+player = createMusicPlayer({
+  onChange: () => {
+    updatePlayer()
+    updateRadioStatus()
+  },
+  onEnded: handleTrackEnded,
+  onError: () => {
+    showAdminMessage('The browser could not decode this audio format. Try MP3, WAV, or OGG.', true)
+    if (adminBackdrop) adminBackdrop.hidden = false
+  }
+})
+player.setVolume(Number(document.querySelector('.volume-slider').value))
+const trackDetails = createTrackDetails({
+  getPlayer: () => player,
+  getLikedTrackIds: () => likedTrackIds,
+  coverFor,
+  formatTime,
+  icon,
+  onToggleLike: toggleLikedTrack
+})
+
+const discoveryPages = createDiscoveryPages({
+  getTracks: () => localTracks,
+  getPlayer: () => player,
+  getActivePlaylist: activePlaylist,
+  coverFor,
+  icon,
+  shuffledTracks,
+  onPlayTrack: playTrack,
+  onPlayLibraryTrack: playLibraryTrack,
+  onTuneRadio: tuneRadio,
+  onRenderQueue: renderQueue
+})
+const {
+  renderSearchResults,
+  renderSearchPage,
+  renderRadioPage,
+  updateRadioStatus
+} = discoveryPages
+
+const searchInput = document.querySelector('#music-search')
+searchInput.addEventListener('input', renderSearchResults)
+searchInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    openSearchPage(searchInput.value)
+  }
+  if (event.key === 'Escape') {
+    searchInput.value = ''
+    renderSearchResults()
+  }
+})
+const searchPageInput = document.querySelector('#search-page-input')
+searchPageInput.addEventListener('input', renderSearchPage)
+searchPageInput.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    searchPageInput.value = ''
+    renderSearchPage()
+  }
+})
+document.addEventListener('click', event => {
+  if (!event.target.closest('.top-search-wrap')) {
+    document.querySelector('#search-results').hidden = true
+    searchInput.setAttribute('aria-expanded', 'false')
+  }
+})
+
+document.querySelectorAll('.nav-item:not(.admin-entry)').forEach(button => button.addEventListener('click', () => {
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'))
+  button.classList.add('active')
+  if (button.dataset.nav === 'Search') openSearchPage()
+  if (button.dataset.nav === 'Home') showHomePage()
+  if (button.dataset.nav === 'Radio') showRadioPage()
+  if (button.dataset.nav === 'Liked songs') showLikedPage()
+  if (button.dataset.nav === 'Albums') showAlbumsPage()
+  if (button.dataset.nav === 'Recently played') showRecentlyPlayedPage()
+}))
+document.querySelector('#create-playlist').addEventListener('click', () => {
+  showPlaylistsPage(null, true)
+})
+
+async function savePlaylistChanges(nextPlaylists, nextSelectedId = selectedPlaylistId) {
+  const previousPlaylists = playlists
+  const previousSelectedId = selectedPlaylistId
+  playlists = nextPlaylists
+  selectedPlaylistId = nextSelectedId
+  playlistPages.render(playlists, selectedPlaylistId)
+  const message = document.querySelector('#playlist-message')
+  message.textContent = ''
+  message.classList.remove('error')
+  try {
+    await savePlaylists(playlists)
+    return true
+  } catch (error) {
+    playlists = previousPlaylists
+    selectedPlaylistId = previousSelectedId
+    playlistPages.render(playlists, selectedPlaylistId)
+    message.textContent = `Couldn't save playlists: ${error.message}`
+    message.classList.add('error')
+    return false
+  }
+}
+
+async function createPlaylist(name) {
+  const playlist = { id: crypto.randomUUID(), name, trackIds: [] }
+  if (await savePlaylistChanges([...playlists, playlist], playlist.id)) {
+    showPlaylistsPage(playlist.id)
+    return true
+  }
+  return false
+}
+
+async function updatePlaylist(updatedPlaylist) {
+  const next = playlists.map(playlist =>
+    playlist.id === updatedPlaylist.id ? updatedPlaylist : playlist
+  )
+  await savePlaylistChanges(next)
+}
+
+async function deletePlaylist(id) {
+  if (await savePlaylistChanges(
+    playlists.filter(playlist => playlist.id !== id),
+    selectedPlaylistId === id ? null : selectedPlaylistId
+  )) {
+    const message = document.querySelector('#playlist-message')
+    message.textContent = 'Playlist deleted.'
+    message.classList.remove('error')
+  }
+}
+
+function playPlaylistTrack(playlist, startTrack) {
+  const trackById = new Map(localTracks.map(track => [track.id, track]))
+  const tracks = playlist.trackIds.map(id => trackById.get(id)).filter(Boolean)
+  if (!tracks.length) return
+  player.startAlbum(tracks)
+  renderQueue()
+  playTrack(startTrack)
+}
+
+function showPlaylistsPage(playlistId = null, focusCreate = false) {
+  selectedPlaylistId = playlistId
+  const main = document.querySelector('.main')
+  main.dataset.page = 'playlists'
+  main.scrollTop = 0
+  playlistPages.render(playlists, selectedPlaylistId)
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'))
+  if (focusCreate) playlistPages.showCreateForm()
+}
+
+function showRadioPage() {
+  const main = document.querySelector('.main')
+  main.dataset.page = 'radio'
+  main.scrollTop = 0
+  renderRadioPage()
+  updateRadioStatus()
+}
+
+function showLikedPage() {
+  const main = document.querySelector('.main')
+  main.dataset.page = 'liked'
+  main.scrollTop = 0
+  renderLikedTracks()
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.nav === 'Liked songs')
+  })
+}
+
+function showAlbumsPage() {
+  const main = document.querySelector('.main')
+  main.dataset.page = 'albums'
+  main.scrollTop = 0
+  selectedAlbumKey = null
+  renderAlbumsPage()
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.nav === 'Albums')
+  })
+}
+
+function showRecentlyPlayedPage() {
+  const main = document.querySelector('.main')
+  main.dataset.page = 'recent'
+  main.scrollTop = 0
+  renderRecentTracks()
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.nav === 'Recently played')
+  })
+}
+
+document.querySelector('#albums-back').addEventListener('click', () => {
+  selectedAlbumKey = null
+  renderAlbumsPage()
+  document.querySelector('.main').scrollTop = 0
+})
+
+function openSearchPage(query = searchInput.value) {
+  const main = document.querySelector('.main')
+  main.dataset.page = 'search'
+  main.scrollTop = 0
+  searchPageInput.value = query
+  renderSearchPage()
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.nav === 'Search')
+  })
+  document.querySelector('#search-results').hidden = true
+  searchInput.setAttribute('aria-expanded', 'false')
+  searchPageInput.focus()
+}
+
+function showHomePage() {
+  const main = document.querySelector('.main')
+  main.dataset.page = 'home'
+  main.scrollTop = 0
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.nav === 'Home')
+  })
+}
+document.querySelector('.player-heart').addEventListener('click', () => {
+  if (player.currentTrack) toggleLikedTrack(player.currentTrack)
+})
+document.querySelector('.mix-grid').addEventListener('click', async event => {
+  const button = event.target.closest('.cover-play[data-mix-id]')
+  if (!button) return
+  const mix = dailyMixes.find(item => item.id === button.dataset.mixId)
+  const tracks = mix?.trackIds.map(id => localTracks.find(track => track.id === id)).filter(Boolean) || []
+  if (!tracks.length) {
+    showAdminMessage('This mix has no available tracks.', true)
+    return
+  }
+  player.startAlbum(tracks)
+  renderQueue()
+  await playTrack(tracks[0])
+})
+document.querySelectorAll('.track-row[data-track] .track-play').forEach(button => button.addEventListener('click', () => {
+  const track = localTracks.find(item => item.title === button.closest('[data-track]')?.dataset.track)
+  if (track) {
+    playLibraryTrack(track)
+  }
+  else {
+    showAdminMessage(canManageMusic
+      ? 'This sample track has no audio file. Add your own audio in Manage music.'
+      : 'This preview is not part of the published music library yet.', true)
+    if (adminBackdrop) adminBackdrop.hidden = false
+  }
+}))
+
+document.querySelector('#play-featured-album').addEventListener('click', async () => {
+  const tracks = featuredAlbumTracks()
+  if (!tracks.length) {
+    showAlbumMessage(canManageMusic
+      ? 'Add tracks in Manage music and select them for this album before playing.'
+      : 'No tracks have been added to Album of the Week yet.', true)
+    if (adminBackdrop) adminBackdrop.hidden = false
+    return
+  }
+  player.startAlbum(tracks)
+  renderQueue()
+  await playTrack(tracks[0])
+})
+
+loadStoredTracks().catch(error => {
+  showAdminMessage(`Couldn't load music library: ${error.message}`, true)
+  if (adminBackdrop) adminBackdrop.hidden = false
+})

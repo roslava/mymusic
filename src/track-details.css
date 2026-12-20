@@ -1,0 +1,20 @@
+.track-cover-button{display:block;position:relative;padding:0;overflow:hidden;border-radius:5px}
+.track-cover-button:focus-visible{outline:2px solid #ef5b45;outline-offset:3px}
+.track-cover-button:disabled{cursor:default}
+.player-track .track-cover-button{width:48px;height:48px}
+.player-track .track-cover-button img{display:block}
+.now-playing .track-cover-button{width:100%;height:152px;margin:11px 0 13px;border-radius:8px}
+.now-playing .track-cover-button img{display:block}
+.track-details-backdrop{position:fixed;z-index:60;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(24,28,25,.58)}
+.track-details-backdrop[hidden]{display:none}
+.track-details-modal{position:relative;width:min(420px,100%);padding:30px;border-radius:16px;background:#fafaf7;box-shadow:0 20px 70px rgba(0,0,0,.28);text-align:center}
+.track-details-close{position:absolute;top:12px;right:14px;width:34px;height:34px;border-radius:50%;font-size:25px;color:#777}
+.track-details-close:hover{background:#eee}
+.track-details-cover{display:block;width:min(260px,80%);aspect-ratio:1;margin:18px auto 20px;border-radius:10px;background:#ecece6;object-fit:cover;box-shadow:0 10px 28px rgba(29,34,30,.18)}
+.track-details-modal h2{margin:0;font:800 22px 'Manrope';letter-spacing:-.4px}
+.track-details-artist{margin:6px 0;color:#777b78;font-size:14px}
+.track-details-meta{display:flex;justify-content:center;gap:12px;margin:12px 0 18px;color:#92968f;font-size:11px}
+.track-details-like{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 16px;border-radius:22px;background:#ef5b45;color:white;font-size:12px;font-weight:700}
+.track-details-like:hover{background:#e34f39}
+.track-details-like.liked svg{fill:white}
+.track-details-like:disabled{opacity:.5}
