@@ -138,6 +138,15 @@ export async function deleteDailyMixFromCatalog(id) {
   await adminRequest(`mixes/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
 
+export async function saveNotificationsToCatalog(notifications) {
+  const result = await adminRequest('notifications', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ notifications })
+  })
+  return result.notifications
+}
+
 export async function loadPublicCatalog() {
   const baseUrl = new URL(import.meta.env.BASE_URL, window.location.origin)
   const catalogUrl = new URL('music/library.json', baseUrl)
@@ -203,9 +212,34 @@ export async function loadPublicCatalog() {
       coverUrl: mix.cover ? catalogAssetUrl(mix.cover, baseUrl) : null
     }
   })
+  const notificationIds = new Set()
+  const notifications = (Array.isArray(catalog.notifications) ? catalog.notifications : [])
+    .map((notification, index) => {
+      if (!notification || typeof notification.id !== 'string' || !notification.id.trim() ||
+        typeof notification.title !== 'string' || !notification.title.trim() ||
+        notification.title.trim().length > 120 ||
+        typeof notification.message !== 'string' || !notification.message.trim() ||
+        notification.message.trim().length > 1000 ||
+        !Number.isFinite(notification.createdAt) ||
+        !Number.isFinite(new Date(notification.createdAt).getTime())) {
+        throw new Error(`Music catalog notification ${index + 1} is invalid.`)
+      }
+      if (notificationIds.has(notification.id)) {
+        throw new Error(`Music catalog contains a duplicate notification id: ${notification.id}`)
+      }
+      notificationIds.add(notification.id)
+      return {
+        id: notification.id,
+        title: notification.title.trim(),
+        message: notification.message.trim(),
+        createdAt: notification.createdAt
+      }
+    })
+    .sort((left, right) => right.createdAt - left.createdAt)
   return {
     tracks,
     dailyMixes,
+    notifications,
     featuredAlbum: {
       ...DEFAULT_FEATURED_ALBUM,
       ...featured,

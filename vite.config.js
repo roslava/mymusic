@@ -369,6 +369,44 @@ function localMusicAdmin() {
             return
           }
 
+          if (request.method === 'PUT' && route === '/notifications') {
+            const body = await readJson(request)
+            if (!body || !Array.isArray(body.notifications) || body.notifications.length > 100) {
+              respond(response, 400, { error: 'At most 100 notifications are allowed.' })
+              return
+            }
+            const ids = new Set()
+            const notifications = []
+            for (const notification of body.notifications) {
+              if (!notification || !uuidPattern.test(notification.id || '') ||
+                typeof notification.title !== 'string' || !notification.title.trim() ||
+                notification.title.trim().length > 120 ||
+                typeof notification.message !== 'string' || !notification.message.trim() ||
+                notification.message.trim().length > 1000 ||
+                !Number.isFinite(notification.createdAt) ||
+                !Number.isFinite(new Date(notification.createdAt).getTime())) {
+                respond(response, 400, { error: 'Each notification needs a valid id, title, message, and date.' })
+                return
+              }
+              if (ids.has(notification.id)) {
+                respond(response, 400, { error: `Duplicate notification id: ${notification.id}` })
+                return
+              }
+              ids.add(notification.id)
+              notifications.push({
+                id: notification.id,
+                title: notification.title.trim(),
+                message: notification.message.trim(),
+                createdAt: notification.createdAt
+              })
+            }
+            const { catalogPath, catalog } = await readCatalog()
+            catalog.notifications = notifications
+            await writeCatalog(catalogPath, catalog)
+            respond(response, 200, { notifications })
+            return
+          }
+
           respond(response, 404, { error: 'Local music admin endpoint was not found.' })
         } catch (error) {
           console.error('[tempo music admin]', error)

@@ -1,9 +1,12 @@
 {
   "version": 1,
   "featuredAlbum": {
-    "title": "Afterglow",
-    "artist": "Arden & The Echo",
-    "trackIds": []
+    "title": "кен",
+    "artist": "Various Artists",
+    "trackIds": [
+      "ab6d499b-9d21-4d32-9210-05e3f38ff6ca",
+      "150e1d60-3e84-476f-88a1-c946476554a7"
+    ]
   },
   "dailyMixes": [
     {
@@ -54,6 +57,20 @@
       "cover": "music/covers/150e1d60-3e84-476f-88a1-c946476554a7.jpg",
       "duration": 276.36,
       "addedAt": 1797791424787
+    }
+  ],
+  "notifications": [
+    {
+      "id": "d0a05152-76fa-4658-b4e4-454eef1f3201",
+      "title": "тут",
+      "message": "вапва ава вава",
+      "createdAt": 1797869891303
+    },
+    {
+      "id": "fbc68dc9-6bc8-4bf8-a666-908bba9cf9cc",
+      "title": "new",
+      "message": "123 123",
+      "createdAt": 1797869757632
     }
   ]
 }

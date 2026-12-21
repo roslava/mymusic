@@ -176,7 +176,19 @@
 .mix-card.is-playing-mix .mix-equalizer i:nth-child(3){animation-delay:280ms}
 .mix-card.is-playing-mix .mix-equalizer i:nth-child(4){animation-delay:90ms}
 @keyframes mix-equalizer{from{transform:scaleY(.5)}to{transform:scaleY(2.5)}}
+.hero h1 button{padding:0;color:inherit;font:inherit;letter-spacing:inherit;text-align:left}
+.hero-art{cursor:pointer}
+.hero-art:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.play-hero b,.play-hero svg{pointer-events:none}
+.featured-now-playing{position:absolute;z-index:2;right:18px;bottom:18px;left:18px;display:flex;align-items:center;gap:9px;min-width:0;min-height:38px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(24,28,25,.72);color:#fff;opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
+.hero.is-current-featured .featured-now-playing{opacity:1;transform:translateY(0)}
+.featured-current-track{overflow:hidden;font-size:11px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.hero.is-playing-featured .mix-equalizer i{animation:mix-equalizer 650ms ease-in-out infinite alternate}
+.hero.is-playing-featured .mix-equalizer i:nth-child(2){animation-delay:140ms}
+.hero.is-playing-featured .mix-equalizer i:nth-child(3){animation-delay:280ms}
+.hero.is-playing-featured .mix-equalizer i:nth-child(4){animation-delay:90ms}
 @media(prefers-reduced-motion:reduce){.mix-now-playing{transition:none}.mix-card.is-playing-mix .mix-equalizer i{animation:none;height:9px}}
+@media(prefers-reduced-motion:reduce){.featured-now-playing{transition:none}.hero.is-playing-featured .mix-equalizer i{animation:none;height:9px}}
 .cover:after{pointer-events:none}
 .local-track-row .track-play{cursor:pointer}
 .track-row .track-play{position:relative;display:flex;align-items:center;justify-content:center;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;aspect-ratio:1;border-radius:50%}

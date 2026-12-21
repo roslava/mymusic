@@ -3,7 +3,8 @@ import {
   deleteDailyMixFromCatalog,
   publishTrack,
   saveDailyMixToCatalog,
-  saveFeaturedAlbumToCatalog
+  saveFeaturedAlbumToCatalog,
+  saveNotificationsToCatalog
 } from './music-catalog.js'
 
 export function createMusicAdmin({
@@ -16,6 +17,8 @@ export function createMusicAdmin({
   onRemoveTrack,
   getDailyMixes,
   onDailyMixesChanged,
+  getNotifications,
+  onNotificationsChanged,
   showAdminMessage,
   showAlbumMessage
 }) {
@@ -230,6 +233,48 @@ export function createMusicAdmin({
       `${mixes.length} ${mixes.length === 1 ? 'mix' : 'mixes'}`
   }
 
+  function renderNotifications() {
+    const list = document.querySelector('#admin-notification-list')
+    const notifications = getNotifications()
+    list.replaceChildren(...notifications.map(notification => {
+      const row = document.createElement('div')
+      row.className = 'admin-track admin-notification'
+      const info = document.createElement('div')
+      const title = document.createElement('strong')
+      title.textContent = notification.title
+      const message = document.createElement('span')
+      message.textContent = notification.message
+      const date = document.createElement('small')
+      date.textContent = new Intl.DateTimeFormat(undefined, {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      }).format(notification.createdAt)
+      info.append(title, message, date)
+      const remove = document.createElement('button')
+      remove.type = 'button'
+      remove.textContent = 'Remove'
+      remove.addEventListener('click', async () => {
+        const status = document.querySelector('#notification-message-status')
+        status.classList.remove('error')
+        try {
+          const updated = await saveNotificationsToCatalog(
+            notifications.filter(item => item.id !== notification.id)
+          )
+          onNotificationsChanged(updated)
+          renderNotifications()
+          status.textContent = 'Notification removed.'
+        } catch (error) {
+          status.textContent = `Couldn't remove notification: ${error.message}`
+          status.classList.add('error')
+        }
+      })
+      row.append(info, remove)
+      return row
+    }))
+    document.querySelector('#notification-count').textContent =
+      `${notifications.length} ${notifications.length === 1 ? 'notification' : 'notifications'}`
+  }
+
   async function loadAlbum(album) {
     setFeaturedAlbum(album || DEFAULT_FEATURED_ALBUM)
     renderFeaturedAlbum()
@@ -381,6 +426,39 @@ export function createMusicAdmin({
     }
   })
 
+  document.querySelector('#notification-form').addEventListener('submit', async event => {
+    event.preventDefault()
+    const title = document.querySelector('#notification-title').value.trim()
+    const message = document.querySelector('#notification-message').value.trim()
+    const status = document.querySelector('#notification-message-status')
+    status.classList.remove('error')
+    if (!title || !message) {
+      status.textContent = 'Enter a title and message.'
+      status.classList.add('error')
+      return
+    }
+    if (getNotifications().length >= 100) {
+      status.textContent = 'Remove an older notification before publishing another.'
+      status.classList.add('error')
+      return
+    }
+    try {
+      const updated = await saveNotificationsToCatalog([{
+        id: crypto.randomUUID(),
+        title,
+        message,
+        createdAt: Date.now()
+      }, ...getNotifications()])
+      onNotificationsChanged(updated)
+      renderNotifications()
+      event.target.reset()
+      status.textContent = 'Notification published to the project.'
+    } catch (error) {
+      status.textContent = `Couldn't publish notification: ${error.message}`
+      status.classList.add('error')
+    }
+  })
+
   document.querySelector('#cancel-mix-edit').addEventListener('click', resetMixForm)
 
   document.querySelector('#album-form').addEventListener('submit', async event => {
@@ -438,6 +516,7 @@ export function createMusicAdmin({
     renderFeaturedAlbum,
     renderFeaturedAlbumOptions,
     renderTracks,
+    renderNotifications,
     renderDailyMixes
   }
 }

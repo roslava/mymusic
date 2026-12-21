@@ -19,8 +19,10 @@ npm run dev
 
 Open the local URL printed by Vite (normally `http://localhost:5173/`). In
 development, **Manage music** is available from the header and lets you add
-tracks, choose the album of the week, and create daily mixes. Uploaded audio,
-covers, and catalog changes are written to this project under `public/music/`.
+tracks, choose the album of the week, create daily mixes, and publish
+notifications shown from the bell in the site header. Uploaded audio, covers,
+notifications, and catalog changes are written to this project under
+`public/music/`.
 The development server's publishing endpoint is local-only; **Manage music** is
 not available in a production build.
 
@@ -61,6 +63,11 @@ configure Vite's `base` for that prefix before building and deploy the output
 at the matching URL. Rebuild and redeploy after changing the music catalog or
 assets: the deployed site is read-only and its music comes from the files
 included in the build.
+
+Notifications created in **Manage music** are saved in
+`public/music/library.json`. Rebuild and redeploy after adding or removing
+notifications for visitors to see the changes; the production site is static
+and read-only.
 
 ## Project scripts
 

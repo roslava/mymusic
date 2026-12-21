@@ -218,5 +218,11 @@ export function createLibraryPages({
     return selectedAlbum ? selectedAlbum.key : null
   }
 
-  return { renderAlbums, renderLiked, renderRecent }
+  function findAlbumKeyForTrack(trackId) {
+    return groupAlbums(getTracks()).find(album =>
+      album.tracks.some(track => track.id === trackId)
+    )?.key || null
+  }
+
+  return { renderAlbums, renderLiked, renderRecent, findAlbumKeyForTrack }
 }

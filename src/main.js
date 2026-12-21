@@ -4,6 +4,7 @@ import './playlist.css'
 import './track-details.css'
 import './app-message.css'
 import './track-actions.css'
+import './notifications.css'
 import {
   DEFAULT_FEATURED_ALBUM,
   deleteTrack,
@@ -80,7 +81,7 @@ document.querySelector('#app').innerHTML = `
         <div class="top-search">${icon('search',18)}<input id="music-search" type="search" role="combobox" aria-label="Search songs, artists, and albums" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" placeholder="Search for songs, artists, albums..." /></div>
         <div class="search-results" id="search-results" role="listbox" aria-label="Music search results" hidden></div>
       </div>
-      <div class="header-actions">${canManageMusic ? `<button class="admin-shortcut" id="open-admin-header" aria-label="Manage music">${icon('album',17)}<span>Manage music</span></button>` : ''}<button class="bell" aria-label="Notifications">${icon('bell',20)}<i></i></button><button class="avatar"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&auto=format&fit=crop" alt="Profile"></button></div>
+      <div class="header-actions">${canManageMusic ? `<button class="admin-shortcut" id="open-admin-header" aria-label="Manage music">${icon('album',17)}<span>Manage music</span></button>` : ''}<div class="notifications-wrap"><button class="bell" id="notifications-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-panel">${icon('bell',20)}<i hidden></i></button><section class="notifications-panel" id="notifications-panel" aria-label="Notifications" hidden><h2>Notifications</h2><div id="notifications-list"></div></section></div><button class="avatar"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&auto=format&fit=crop" alt="Profile"></button></div>
     </header>
 
     <section class="search-page" id="search-page" aria-labelledby="search-page-title">
@@ -193,8 +194,8 @@ document.querySelector('#app').innerHTML = `
 
     <div class="home-view" id="home-view">
     <section class="hero">
-      <div class="hero-copy"><span class="eyebrow">ALBUM OF THE WEEK</span><h1 id="featured-album-title">Afterglow</h1><p id="featured-album-artist">Arden &amp; The Echo</p><div class="hero-actions"><button class="play-hero" id="play-featured-album"><b>${icon('previous',16)}</b><span>Play now</span></button><button class="hero-heart" aria-label="Save album">${icon('heart',19)}</button></div></div>
-      <div class="hero-art"><div class="sun"></div><div class="landscape l1"></div><div class="landscape l2"></div><div class="vinyl"></div><div class="hero-album-text">ARDEN<br>&amp; THE ECHO</div></div>
+      <div class="hero-copy"><span class="eyebrow">ALBUM OF THE WEEK</span><h1><button id="featured-album-title" type="button" aria-label="Open featured album">Afterglow</button></h1><p id="featured-album-artist">Arden &amp; The Echo</p><div class="hero-actions"><button class="play-hero" id="play-featured-album"><b>${icon('previous',16)}</b><span>Play now</span></button><button class="hero-heart" aria-label="Save album">${icon('heart',19)}</button></div></div>
+      <div class="hero-art" id="featured-album-art-link" role="link" tabindex="0" aria-label="Open featured album"><div class="sun"></div><div class="landscape l1"></div><div class="landscape l2"></div><div class="vinyl"></div><div class="hero-album-text">ARDEN<br>&amp; THE ECHO</div><div class="featured-now-playing" aria-hidden="true"><span class="mix-equalizer"><i></i><i></i><i></i><i></i></span><span class="featured-current-track"></span></div></div>
     </section>
 
     <section class="section"><div class="section-head"><div><span class="section-kicker">MADE FOR YOU</span><h2>Your daily mixes</h2></div><button class="show-all">Show all ${icon('chevron',15)}</button></div>
@@ -240,6 +241,7 @@ document.querySelector('#app').innerHTML = `
         <button id="admin-tab-tracks" class="admin-tab" type="button" role="tab" aria-selected="true" aria-controls="admin-panel-tracks" tabindex="0" data-admin-tab="tracks">Tracks</button>
         <button id="admin-tab-album" class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-album" tabindex="-1" data-admin-tab="album">Album of the week</button>
         <button id="admin-tab-mixes" class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-mixes" tabindex="-1" data-admin-tab="mixes">Daily mixes</button>
+        <button id="admin-tab-notifications" class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-notifications" tabindex="-1" data-admin-tab="notifications">Notifications</button>
       </div>
       <div id="admin-panel-tracks" class="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-tracks">
       <form id="track-form" class="track-form">
@@ -284,6 +286,18 @@ document.querySelector('#app').innerHTML = `
       <div class="admin-library-head"><h3>Your mixes</h3><span id="mix-count">0 mixes</span></div>
       <div id="admin-mix-list" class="admin-track-list"></div>
       </div>
+      <div id="admin-panel-notifications" class="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-notifications" hidden>
+      <form id="notification-form" class="notification-form">
+        <div class="admin-library-head"><h3>Publish an announcement</h3></div>
+        <p class="album-form-intro">Share a release announcement or other news in the site bell.</p>
+        <label>Title <input id="notification-title" maxlength="120" required placeholder="e.g. New release out now"></label>
+        <label>Message <textarea id="notification-message" maxlength="1000" required rows="4" placeholder="Write a short announcement"></textarea></label>
+        <button class="admin-submit" type="submit">Publish notification</button>
+        <p id="notification-message-status" class="admin-message" role="status"></p>
+      </form>
+      <div class="admin-library-head"><h3>Published notifications</h3><span id="notification-count">0 notifications</span></div>
+      <div id="admin-notification-list" class="admin-track-list"></div>
+      </div>
     </section>
   </div>` : ''}
 `
@@ -302,7 +316,10 @@ let playlists = []
 let selectedPlaylistId = null
 let featuredAlbum = DEFAULT_FEATURED_ALBUM
 let dailyMixes = []
+let notifications = []
+let readNotificationIds = new Set()
 let activeDailyMixId = null
+let isFeaturedAlbumActive = false
 let selectedAlbumKey = null
 const coverUrls = new Map()
 const playButton = document.querySelector('.main-play')
@@ -343,11 +360,94 @@ async function loadStoredTracks() {
   likedTrackIds = libraryData.likedTrackIds
   playlists = libraryData.playlists
   dailyMixes = catalog.dailyMixes
+  notifications = catalog.notifications
+  readNotificationIds = loadReadNotificationIds()
+  const activeNotificationIds = new Set(notifications.map(notification => notification.id))
+  readNotificationIds = new Set([...readNotificationIds].filter(id => activeNotificationIds.has(id)))
+  saveReadNotificationIds()
+  renderNotifications()
   if (canManageMusic) await musicAdmin.loadAlbum(catalog.featuredAlbum)
   else featuredAlbum = catalog.featuredAlbum
   renderFeaturedAlbum()
   renderLocalTracks()
   renderDailyMixCards()
+}
+
+function renderNotifications() {
+  const list = document.querySelector('#notifications-list')
+  const button = document.querySelector('#notifications-button')
+  if (!list || !button) return
+  const indicator = button.querySelector('i')
+  const unreadCount = notifications.filter(notification => !readNotificationIds.has(notification.id)).length
+  indicator.hidden = unreadCount === 0
+  button.setAttribute('aria-label', `Notifications${unreadCount ? `, ${unreadCount} unread` : ''}`)
+  if (canManageMusic) musicAdmin.renderNotifications()
+  if (!notifications.length) {
+    const empty = document.createElement('p')
+    empty.className = 'notifications-empty'
+    empty.textContent = 'No notifications yet.'
+    list.replaceChildren(empty)
+    return
+  }
+  list.replaceChildren(...notifications.map(notification => {
+    const item = document.createElement('article')
+    item.className = 'notification-item'
+    const title = document.createElement('strong')
+    title.textContent = notification.title
+    const message = document.createElement('p')
+    message.textContent = notification.message
+    const date = document.createElement('time')
+    date.dateTime = new Date(notification.createdAt).toISOString()
+    date.textContent = new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    }).format(notification.createdAt)
+    item.append(title, message, date)
+    return item
+  }))
+}
+
+const notificationsButton = document.querySelector('#notifications-button')
+const notificationsPanel = document.querySelector('#notifications-panel')
+notificationsButton.addEventListener('click', () => {
+  const isOpen = notificationsPanel.hidden
+  notificationsPanel.hidden = !isOpen
+  notificationsButton.setAttribute('aria-expanded', String(isOpen))
+  if (isOpen) {
+    for (const notification of notifications) readNotificationIds.add(notification.id)
+    saveReadNotificationIds()
+    renderNotifications()
+  }
+})
+document.addEventListener('click', event => {
+  if (!event.target.closest('.notifications-wrap')) {
+    notificationsPanel.hidden = true
+    notificationsButton.setAttribute('aria-expanded', 'false')
+  }
+})
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    notificationsPanel.hidden = true
+    notificationsButton.setAttribute('aria-expanded', 'false')
+  }
+})
+
+function loadReadNotificationIds() {
+  try {
+    const storedIds = JSON.parse(localStorage.getItem('tempo-read-notifications') || '[]')
+    return new Set(Array.isArray(storedIds) ? storedIds.filter(id => typeof id === 'string') : [])
+  } catch (error) {
+    showAdminMessage(`Couldn't load notification read status: ${error.message}`, true)
+    return new Set()
+  }
+}
+
+function saveReadNotificationIds() {
+  try {
+    localStorage.setItem('tempo-read-notifications', JSON.stringify([...readNotificationIds]))
+  } catch (error) {
+    showAdminMessage(`Couldn't save notification read status: ${error.message}`, true)
+  }
 }
 
 function coverFor(track) {
@@ -524,6 +624,7 @@ async function playDailyMix(mixId) {
     }
     return
   }
+  isFeaturedAlbumActive = false
   activeDailyMixId = mix.id
   player.startAlbum(tracks)
   renderQueue()
@@ -560,6 +661,7 @@ function renderAlbumsPage() {
 
 function startAlbumPlayback(album, startTrack) {
   if (pauseIfCurrentTrack(startTrack)) return
+  isFeaturedAlbumActive = false
   activeDailyMixId = null
   player.startAlbum(album.tracks)
   renderQueue()
@@ -655,6 +757,7 @@ function tuneRadio(firstTrack = null) {
     return
   }
   const first = firstTrack || localTracks[Math.floor(Math.random() * localTracks.length)]
+  isFeaturedAlbumActive = false
   activeDailyMixId = null
   player.startRadio(first, localTracks)
   const shuffleButton = document.querySelector('.shuffle-button')
@@ -703,6 +806,11 @@ const musicAdmin = canManageMusic ? createMusicAdmin({
     dailyMixes = mixes
     renderDailyMixCards()
   },
+  getNotifications: () => notifications,
+  onNotificationsChanged: nextNotifications => {
+    notifications = nextNotifications
+    renderNotifications()
+  },
   showAdminMessage,
   showAlbumMessage
 }) : null
@@ -730,6 +838,25 @@ function formatTime(seconds) {
 function updatePlayer() {
   const track = player.currentTrack
   const isPlaying = player.isPlaying
+  const isPlayingFeaturedAlbum = isFeaturedAlbumActive &&
+    Boolean(track && featuredAlbumTracks().some(item => item.id === track.id))
+  const featuredPlayButton = document.querySelector('#play-featured-album')
+  featuredPlayButton.setAttribute('aria-label', isPlayingFeaturedAlbum && isPlaying
+    ? 'Pause album of the week'
+    : 'Play album of the week')
+  featuredPlayButton.querySelector('b').innerHTML = icon(
+    isPlayingFeaturedAlbum && isPlaying ? 'pause' : 'previous',
+    16
+  )
+  featuredPlayButton.querySelector('span').textContent =
+    isPlayingFeaturedAlbum && isPlaying ? 'Pause' : 'Play now'
+  const featuredHero = document.querySelector('.hero')
+  featuredHero.classList.toggle('is-current-featured', isPlayingFeaturedAlbum)
+  featuredHero.classList.toggle('is-playing-featured', isPlayingFeaturedAlbum && isPlaying)
+  const featuredTrackTitle = featuredHero.querySelector('.featured-current-track')
+  if (featuredTrackTitle && featuredTrackTitle.textContent !== (isPlayingFeaturedAlbum ? track.title : '')) {
+    featuredTrackTitle.textContent = isPlayingFeaturedAlbum ? track.title : ''
+  }
   const playerCoverButton = document.querySelector('#player-track-cover')
   const nowPlayingCoverButton = document.querySelector('#now-playing-cover')
   playerCoverButton.disabled = !track
@@ -891,6 +1018,7 @@ async function playTrack(track, options) {
 
 function playLibraryTrack(track) {
   if (pauseIfCurrentTrack(track)) return
+  isFeaturedAlbumActive = false
   activeDailyMixId = null
   player.setLibraryMode()
   renderQueue()
@@ -1133,6 +1261,7 @@ function playPlaylistTrack(playlist, startTrack) {
   const trackById = new Map(localTracks.map(track => [track.id, track]))
   const tracks = playlist.trackIds.map(id => trackById.get(id)).filter(Boolean)
   if (!tracks.length) return
+  isFeaturedAlbumActive = false
   activeDailyMixId = null
   player.startAlbum(tracks)
   renderQueue()
@@ -1167,11 +1296,11 @@ function showLikedPage() {
   })
 }
 
-function showAlbumsPage() {
+function showAlbumsPage(trackId = null) {
   const main = document.querySelector('.main')
   main.dataset.page = 'albums'
   main.scrollTop = 0
-  selectedAlbumKey = null
+  selectedAlbumKey = trackId ? libraryPages.findAlbumKeyForTrack(trackId) : null
   renderAlbumsPage()
   document.querySelectorAll('.nav-item').forEach(item => {
     item.classList.toggle('active', item.dataset.nav === 'Albums')
@@ -1192,6 +1321,19 @@ document.querySelector('#albums-back').addEventListener('click', () => {
   selectedAlbumKey = null
   renderAlbumsPage()
   document.querySelector('.main').scrollTop = 0
+})
+
+function openFeaturedAlbumPage() {
+  const firstTrack = featuredAlbumTracks()[0]
+  if (firstTrack) showAlbumsPage(firstTrack.id)
+}
+
+document.querySelector('#featured-album-title').addEventListener('click', openFeaturedAlbumPage)
+document.querySelector('#featured-album-art-link').addEventListener('click', openFeaturedAlbumPage)
+document.querySelector('#featured-album-art-link').addEventListener('keydown', event => {
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  event.preventDefault()
+  openFeaturedAlbumPage()
 })
 
 function openSearchPage(query = searchInput.value) {
@@ -1241,10 +1383,20 @@ document.querySelector('#play-featured-album').addEventListener('click', async (
     if (adminBackdrop) adminBackdrop.hidden = false
     return
   }
+  if (isFeaturedAlbumActive && player.currentTrack &&
+    tracks.some(track => track.id === player.currentTrack.id)) {
+    try {
+      await player.toggle()
+    } catch (error) {
+      showAlbumMessage(`Couldn't toggle album playback: ${error.message}`, true)
+    }
+    return
+  }
+  isFeaturedAlbumActive = true
   activeDailyMixId = null
   player.startAlbum(tracks)
   renderQueue()
-  await playTrack(tracks[0])
+  await playTrack(tracks[0], { restart: true })
 })
 
 loadStoredTracks().catch(error => {
