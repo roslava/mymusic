@@ -14,7 +14,7 @@
 .track-details-close{position:absolute;top:12px;right:14px;width:34px;height:34px;border-radius:50%;font-size:25px;color:#777}
 .track-details-close:hover{background:#eee}
 .track-details-cover{display:block;width:min(260px,80%);aspect-ratio:1;margin:18px auto 20px;border-radius:10px;background:#ecece6;object-fit:cover;box-shadow:0 10px 28px rgba(29,34,30,.18)}
-.track-details-modal h2{margin:0;font:800 22px 'Manrope';letter-spacing:-.4px}
+.track-details-modal h2{margin:0;font:800 22px 'Inter';letter-spacing:-.4px}
 .track-details-artist{margin:6px 0;color:#777b78;font-size:14px}
 .track-details-meta{display:flex;justify-content:center;gap:12px;margin:12px 0 18px;color:#92968f;font-size:11px}
 .track-details-like{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 16px;border-radius:22px;background:#ef5b45;color:white;font-size:12px;font-weight:700}

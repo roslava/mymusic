@@ -5,6 +5,8 @@ import './track-details.css'
 import './app-message.css'
 import './track-actions.css'
 import './notifications.css'
+import './theme.css'
+import { getDateLocale, getLanguage, observeTranslations, setLanguage } from './i18n.js'
 import {
   DEFAULT_FEATURED_ALBUM,
   deleteTrack,
@@ -32,6 +34,8 @@ const icon = (name, size=20) => {
     clock:`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`,
     plus:`<path d="M12 5v14M5 12h14"/>`,
     bell:`<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/>`,
+    moon:`<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>`,
+    sun:`<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>`,
     shuffle:`<path d="M3 7h3c4 0 4 10 8 10h7M18 14l3 3-3 3M3 17h3c1.5 0 2.5-1.3 3.5-3M18 4l3 3-3 3M14 7h7"/>`,
     previous:`<path d="M6 5v14M18 5l-9 7 9 7V5Z"/>`,
     next:`<path d="M18 5v14M6 5l9 7-9 7V5Z"/>`,
@@ -58,10 +62,19 @@ const library = [
   ['heart','Liked songs'],['album','Albums'],['clock','Recently played']
 ]
 const canManageMusic = import.meta.env.DEV
+const themeStorageKey = 'tempo-theme'
+let currentTheme = 'light'
+try {
+  const savedTheme = localStorage.getItem(themeStorageKey)
+  if (savedTheme === 'light' || savedTheme === 'dark') currentTheme = savedTheme
+} catch (error) {
+  console.error("Couldn't load the saved theme preference.", error)
+}
+document.documentElement.dataset.theme = currentTheme
 
 document.querySelector('#app').innerHTML = `
   <aside class="sidebar">
-    <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><span>tempo</span></div>
+    <div class="brand"><img class="brand-logo" src="/images/black_TCBA_logo.svg" alt="TCBA"></div>
     <nav>
       ${navItems.map((x,i)=>`<button class="nav-item ${i===0?'active':''}" data-nav="${x[1]}">${icon(x[0])}<span>${x[1]}</span></button>`).join('')}
     </nav>
@@ -74,14 +87,16 @@ document.querySelector('#app').innerHTML = `
     ${canManageMusic ? `<button class="nav-item admin-entry" id="open-admin">${icon('album')}<span>Manage music</span></button>` : ''}
     <div class="playlist-list" id="playlist-list"></div>
   </aside>
+  <button class="mobile-nav-backdrop" id="mobile-nav-backdrop" type="button" aria-label="Close menu"></button>
 
   <main class="main" data-page="home">
     <header>
+      <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-label="Open menu" aria-expanded="false">${icon('menu',22)}</button>
       <div class="top-search-wrap">
         <div class="top-search">${icon('search',18)}<input id="music-search" type="search" role="combobox" aria-label="Search songs, artists, and albums" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" placeholder="Search for songs, artists, albums..." /></div>
         <div class="search-results" id="search-results" role="listbox" aria-label="Music search results" hidden></div>
       </div>
-      <div class="header-actions">${canManageMusic ? `<button class="admin-shortcut" id="open-admin-header" aria-label="Manage music">${icon('album',17)}<span>Manage music</span></button>` : ''}<div class="notifications-wrap"><button class="bell" id="notifications-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-panel">${icon('bell',20)}<i hidden></i></button><section class="notifications-panel" id="notifications-panel" aria-label="Notifications" hidden><h2>Notifications</h2><div id="notifications-list"></div></section></div><button class="avatar"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&auto=format&fit=crop" alt="Profile"></button></div>
+      <div class="header-actions">${canManageMusic ? `<button class="admin-shortcut" id="open-admin-header" aria-label="Manage music">${icon('album',17)}<span>Manage music</span></button>` : ''}<button class="language-toggle" id="language-toggle" type="button"></button><button class="theme-toggle" id="theme-toggle" type="button"></button><div class="notifications-wrap"><button class="bell" id="notifications-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-panel">${icon('bell',20)}<i hidden></i></button><section class="notifications-panel" id="notifications-panel" aria-label="Notifications" hidden><h2>Notifications</h2><div id="notifications-list"></div></section></div><button class="avatar"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&auto=format&fit=crop" alt="Profile"></button></div>
     </header>
 
     <section class="search-page" id="search-page" aria-labelledby="search-page-title">
@@ -143,7 +158,7 @@ document.querySelector('#app').innerHTML = `
       <h1 id="radio-page-title">Radio</h1>
       <p class="radio-page-intro">A continuous, shuffled station made from the Tempo library. Tracks play without repeating until the station cycles through the music.</p>
       <article class="radio-station-card">
-        <div class="radio-station-art" aria-hidden="true"><div class="radio-orbit orbit-one"></div><div class="radio-orbit orbit-two"></div><div class="radio-station-disc">${icon('radio',40)}</div></div>
+        <div class="radio-station-art" aria-hidden="true"><div class="radio-orbit orbit-two"></div><div class="radio-station-disc"><img class="radio-spiral-image" src="/images/radio-spiral.png" alt=""></div></div>
         <div class="radio-station-copy"><span class="eyebrow">YOUR PERSONAL STATION</span><h2>Tempo Radio</h2><p id="radio-station-summary">A new random mix from your library every time.</p><div class="radio-station-actions"><button class="radio-start" id="radio-start">${icon('radio',18)}<span>Start radio</span></button><span id="radio-status" role="status">Ready when you are</span></div></div>
       </article>
       <div class="radio-library-head"><h2>In your station</h2><span id="radio-track-count">0 tracks</span></div>
@@ -194,8 +209,8 @@ document.querySelector('#app').innerHTML = `
 
     <div class="home-view" id="home-view">
     <section class="hero">
-      <div class="hero-copy"><span class="eyebrow">ALBUM OF THE WEEK</span><h1><button id="featured-album-title" type="button" aria-label="Open featured album">Afterglow</button></h1><p id="featured-album-artist">Arden &amp; The Echo</p><div class="hero-actions"><button class="play-hero" id="play-featured-album"><b>${icon('previous',16)}</b><span>Play now</span></button><button class="hero-heart" aria-label="Save album">${icon('heart',19)}</button></div></div>
-      <div class="hero-art" id="featured-album-art-link" role="link" tabindex="0" aria-label="Open featured album"><div class="sun"></div><div class="landscape l1"></div><div class="landscape l2"></div><div class="vinyl"></div><div class="hero-album-text">ARDEN<br>&amp; THE ECHO</div><div class="featured-now-playing" aria-hidden="true"><span class="mix-equalizer"><i></i><i></i><i></i><i></i></span><span class="featured-current-track"></span></div></div>
+      <div class="hero-copy"><span class="eyebrow">ALBUM OF THE WEEK</span><h1><button id="featured-album-title" type="button" aria-label="Open featured album">Afterglow</button></h1><p id="featured-album-artist">Arden &amp; The Echo</p><div class="hero-actions"><button class="play-hero" id="play-featured-album"><b>${icon('previous',16)}</b><span>Play now</span></button></div></div>
+      <div class="hero-art" id="featured-album-art-link" role="link" tabindex="0" aria-label="Open featured album"><div class="sun"></div><div class="landscape l1"></div><div class="landscape l2"></div><div class="vinyl"></div><div class="hero-album-text">ARDEN<br>&amp; THE ECHO</div><div class="featured-now-playing"><span class="mix-equalizer"><i></i><i></i><i></i><i></i></span><span class="featured-current-track"></span><button class="featured-track-heart" type="button">${icon('heart',16)}</button></div></div>
     </section>
 
     <section class="section"><div class="section-head"><div><span class="section-kicker">MADE FOR YOU</span><h2>Your daily mixes</h2></div><button class="show-all">Show all ${icon('chevron',15)}</button></div>
@@ -308,6 +323,43 @@ appMessage.setAttribute('role', 'status')
 appMessage.setAttribute('aria-live', 'polite')
 document.querySelector('#app').append(appMessage)
 
+const languageToggle = document.querySelector('#language-toggle')
+function renderLanguageToggle() {
+  const nextLanguage = getLanguage() === 'ru' ? 'en' : 'ru'
+  languageToggle.textContent = nextLanguage.toUpperCase()
+  languageToggle.setAttribute('aria-label', nextLanguage === 'ru' ? 'Switch language to Russian' : 'Switch language to English')
+  languageToggle.title = nextLanguage === 'ru' ? 'Switch language to Russian' : 'Switch language to English'
+}
+languageToggle.addEventListener('click', () => {
+  setLanguage(getLanguage() === 'ru' ? 'en' : 'ru')
+  renderLanguageToggle()
+})
+observeTranslations(document.querySelector('#app'))
+setLanguage(getLanguage())
+renderLanguageToggle()
+
+const themeToggle = document.querySelector('#theme-toggle')
+function renderThemeToggle() {
+  document.querySelector('.brand-logo').src = currentTheme === 'dark'
+    ? '/images/white_TCBA_logo.svg'
+    : '/images/black_TCBA_logo.svg'
+  const nextTheme = currentTheme === 'dark' ? 'light' : 'dark'
+  themeToggle.innerHTML = icon(currentTheme === 'dark' ? 'sun' : 'moon', 18)
+  themeToggle.setAttribute('aria-label', `Switch to ${nextTheme} theme`)
+  themeToggle.title = `Switch to ${nextTheme} theme`
+}
+themeToggle.addEventListener('click', () => {
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark'
+  document.documentElement.dataset.theme = currentTheme
+  renderThemeToggle()
+  try {
+    localStorage.setItem(themeStorageKey, currentTheme)
+  } catch (error) {
+    console.error("Couldn't save the theme preference.", error)
+  }
+})
+renderThemeToggle()
+
 const RECENT_TRACK_LIMIT = 20
 let localTracks = []
 let recentTrackIds = []
@@ -398,7 +450,7 @@ function renderNotifications() {
     message.textContent = notification.message
     const date = document.createElement('time')
     date.dateTime = new Date(notification.createdAt).toISOString()
-    date.textContent = new Intl.DateTimeFormat(undefined, {
+    date.textContent = new Intl.DateTimeFormat(getDateLocale(), {
       dateStyle: 'medium',
       timeStyle: 'short'
     }).format(notification.createdAt)
@@ -406,6 +458,8 @@ function renderNotifications() {
     return item
   }))
 }
+
+document.addEventListener('tempo-language-change', renderNotifications)
 
 const notificationsButton = document.querySelector('#notifications-button')
 const notificationsPanel = document.querySelector('#notifications-panel')
@@ -838,6 +892,7 @@ function formatTime(seconds) {
 function updatePlayer() {
   const track = player.currentTrack
   const isPlaying = player.isPlaying
+  document.querySelector('.radio-station-card')?.classList.toggle('is-playing-radio', Boolean(player.isRadio && isPlaying))
   const isPlayingFeaturedAlbum = isFeaturedAlbumActive &&
     Boolean(track && featuredAlbumTracks().some(item => item.id === track.id))
   const featuredPlayButton = document.querySelector('#play-featured-album')
@@ -857,6 +912,14 @@ function updatePlayer() {
   if (featuredTrackTitle && featuredTrackTitle.textContent !== (isPlayingFeaturedAlbum ? track.title : '')) {
     featuredTrackTitle.textContent = isPlayingFeaturedAlbum ? track.title : ''
   }
+  const featuredTrackHeart = featuredHero.querySelector('.featured-track-heart')
+  const featuredTrackLiked = Boolean(isPlayingFeaturedAlbum && likedTrackIds.includes(track.id))
+  featuredTrackHeart.classList.toggle('liked', featuredTrackLiked)
+  featuredTrackHeart.disabled = !isPlayingFeaturedAlbum
+  featuredTrackHeart.setAttribute('aria-pressed', String(featuredTrackLiked))
+  featuredTrackHeart.setAttribute('aria-label', isPlayingFeaturedAlbum
+    ? `${featuredTrackLiked ? 'Remove from' : 'Add to'} Liked songs: ${track.title}`
+    : 'No featured album track playing')
   const playerCoverButton = document.querySelector('#player-track-cover')
   const nowPlayingCoverButton = document.querySelector('#now-playing-cover')
   playerCoverButton.disabled = !track
@@ -1194,6 +1257,7 @@ document.addEventListener('click', event => {
 })
 
 document.querySelectorAll('.nav-item:not(.admin-entry)').forEach(button => button.addEventListener('click', () => {
+  closeMobileMenu()
   document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'))
   button.classList.add('active')
   if (button.dataset.nav === 'Search') openSearchPage()
@@ -1203,6 +1267,21 @@ document.querySelectorAll('.nav-item:not(.admin-entry)').forEach(button => butto
   if (button.dataset.nav === 'Albums') showAlbumsPage()
   if (button.dataset.nav === 'Recently played') showRecentlyPlayedPage()
 }))
+
+const mobileMenuButton = document.querySelector('#mobile-menu-button')
+const mobileNavBackdrop = document.querySelector('#mobile-nav-backdrop')
+function closeMobileMenu() {
+  document.body.classList.remove('mobile-nav-open')
+  mobileMenuButton?.setAttribute('aria-expanded', 'false')
+}
+mobileMenuButton.addEventListener('click', () => {
+  const isOpen = document.body.classList.toggle('mobile-nav-open')
+  mobileMenuButton.setAttribute('aria-expanded', String(isOpen))
+})
+mobileNavBackdrop.addEventListener('click', closeMobileMenu)
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeMobileMenu()
+})
 document.querySelector('#create-playlist').addEventListener('click', () => {
   showPlaylistsPage(null, true)
 })
@@ -1360,6 +1439,10 @@ function showHomePage() {
 }
 document.querySelector('.player-heart').addEventListener('click', () => {
   if (player.currentTrack) toggleLikedTrack(player.currentTrack)
+})
+document.querySelector('.featured-track-heart').addEventListener('click', event => {
+  event.stopPropagation()
+  if (isFeaturedAlbumActive && player.currentTrack) toggleLikedTrack(player.currentTrack)
 })
 document.querySelectorAll('.track-row[data-track] .track-play').forEach(button => button.addEventListener('click', () => {
   const track = localTracks.find(item => item.title === button.closest('[data-track]')?.dataset.track)

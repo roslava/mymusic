@@ -7,29 +7,29 @@
 .liked-page{display:none;max-width:820px;margin:36px auto;padding:0 12px}
 .main[data-page="liked"] .home-view,.main[data-page="liked"] .search-page,.main[data-page="liked"] .radio-page{display:none}
 .main[data-page="liked"] .liked-page{display:block}
-.liked-page h1{font:800 38px 'Manrope';letter-spacing:-1.5px;margin:4px 0}
+.liked-page h1{font:800 38px 'Inter';letter-spacing:-1.5px;margin:4px 0}
 .liked-page-intro{font-size:13px;color:#92968f;margin:6px 0 22px}
 .liked-page-summary{display:flex;align-items:center;gap:14px;padding:20px;margin-bottom:20px;border-radius:10px;background:linear-gradient(115deg,#ef5b45,#b94a43);color:#fff}
 .liked-page-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:7px;background:rgba(255,255,255,.18)}
 .liked-page-summary>div:last-child{display:flex;flex-direction:column;gap:5px}
-.liked-page-summary strong{font:700 15px 'Manrope'}
+.liked-page-summary strong{font:700 15px 'Inter'}
 .liked-page-summary span{font-size:11px;color:rgba(255,255,255,.8)}
 .recent-page{display:none;max-width:820px;margin:36px auto;padding:0 12px}
 .main[data-page="recent"] .home-view,.main[data-page="recent"] .search-page,.main[data-page="recent"] .liked-page,.main[data-page="recent"] .albums-page,.main[data-page="recent"] .radio-page{display:none}
 .main[data-page="recent"] .recent-page{display:block}
-.recent-page h1{font:800 38px 'Manrope';letter-spacing:-1.5px;margin:4px 0}
+.recent-page h1{font:800 38px 'Inter';letter-spacing:-1.5px;margin:4px 0}
 .recent-page-intro{font-size:13px;color:#92968f;margin:6px 0 22px}
 .recent-page-summary{display:flex;align-items:center;gap:14px;padding:20px;margin-bottom:20px;border-radius:10px;background:linear-gradient(115deg,#344d5c,#667f84);color:#fff}
 .recent-page-summary>div:last-child{display:flex;flex-direction:column;gap:5px}
-.recent-page-summary strong{font:700 15px 'Manrope'}
+.recent-page-summary strong{font:700 15px 'Inter'}
 .recent-page-summary span{font-size:11px;color:rgba(255,255,255,.8)}
 .albums-page{display:none;max-width:980px;margin:36px auto;padding:0 12px}
 .main[data-page="albums"] .home-view,.main[data-page="albums"] .search-page,.main[data-page="albums"] .liked-page,.main[data-page="albums"] .radio-page{display:none}
 .main[data-page="albums"] .albums-page{display:block}
-.albums-page h1{font:800 38px 'Manrope';letter-spacing:-1.5px;margin:4px 0}
+.albums-page h1{font:800 38px 'Inter';letter-spacing:-1.5px;margin:4px 0}
 .albums-page-intro{font-size:13px;color:#92968f;margin:6px 0 24px}
 .albums-list-head{display:flex;align-items:baseline;justify-content:space-between;margin:28px 0 12px}
-.albums-list-head h2{font:700 17px 'Manrope';margin:0}
+.albums-list-head h2{font:700 17px 'Inter';margin:0}
 .albums-list-head span{font-size:11px;color:#999}
 .album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}
 .album-card{display:flex;flex-direction:column;min-width:0;padding:0;text-align:left}
@@ -37,7 +37,7 @@
 .album-card:hover>img{transform:translateY(-3px);box-shadow:0 10px 24px rgba(29,34,30,.16)}
 .album-card-info{display:flex;flex-direction:column;gap:4px;padding-top:10px;min-width:0}
 .album-card-info strong,.album-card-info>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.album-card-info strong{font:700 13px 'Manrope'}
+.album-card-info strong{font:700 13px 'Inter'}
 .album-card-info>span,.album-card-info small{font-size:11px;color:#92968f}
 .albums-back{margin:0 0 18px;color:#777b78;font-size:12px}
 .albums-back:hover{color:#ef5b45}
@@ -63,15 +63,23 @@
 .radio-page{display:none;max-width:820px;margin:36px auto;padding:0 12px}
 .main[data-page="radio"] .home-view,.main[data-page="radio"] .search-page{display:none}
 .main[data-page="radio"] .radio-page{display:block}
-.radio-page h1{font:800 38px 'Manrope';letter-spacing:-1.5px;margin:4px 0}
+.radio-page h1{font:800 38px 'Inter';letter-spacing:-1.5px;margin:4px 0}
 .radio-page-intro{font-size:13px;line-height:1.6;color:#92968f;margin:6px 0 24px;max-width:560px}
 .radio-station-card{display:grid;grid-template-columns:220px 1fr;min-height:220px;overflow:hidden;border-radius:12px;background:#243128;color:white}
 .radio-station-art{position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 50%,#eac58b 0 3%,#d89a6d 4% 12%,#576859 13% 14%,#283a30 15% 34%,#30473a 35% 36%,#23342b 37%)}
 .radio-orbit{position:absolute;width:240px;height:240px;border:1px solid rgba(255,255,255,.17);border-radius:50%}
 .orbit-two{width:180px;height:180px;border-color:rgba(255,255,255,.25)}
-.radio-station-disc{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#ef5b45;color:white;box-shadow:0 0 35px rgba(239,91,69,.45)}
+.radio-station-disc{position:relative;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:transparent;color:white}
+.radio-station-disc::before{content:'';position:absolute;inset:5px;border-radius:50%;background:#ef5b45;filter:blur(8px);opacity:.85}
+.radio-spiral-image{display:block;width:52px;height:52px;object-fit:contain;border-radius:50%}
+.radio-spiral-image{position:relative;z-index:1}
+.radio-spiral-image{animation:radio-spiral-spin 8s linear infinite paused}
+.radio-station-card.is-playing-radio .radio-spiral-image{animation:radio-spiral-spin 8s linear infinite,radio-spiral-breathe 2.8s ease-in-out infinite;animation-play-state:running,running}
+@keyframes radio-spiral-spin{to{transform:rotate(360deg)}}
+@keyframes radio-spiral-breathe{0%,100%{scale:1}50%{scale:1.13}}
+@media(prefers-reduced-motion:reduce){.radio-spiral-image{animation:none}}
 .radio-station-copy{padding:34px 30px;align-self:center}
-.radio-station-copy h2{font:800 26px 'Manrope';letter-spacing:-.7px;margin:6px 0}
+.radio-station-copy h2{font:800 26px 'Inter';letter-spacing:-.7px;margin:6px 0}
 .radio-station-copy>p{font-size:12px;color:#d4dad3;margin:0}
 .radio-station-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
 .radio-start{height:39px;display:flex;align-items:center;gap:8px;padding:0 15px;border-radius:21px;background:#ef5b45;color:white;font-size:12px;font-weight:700}
@@ -79,20 +87,20 @@
 .radio-start:disabled{opacity:.5;cursor:not-allowed}
 #radio-status{font-size:11px;color:#d4dad3}
 .radio-library-head{display:flex;align-items:baseline;justify-content:space-between;margin:30px 0 10px}
-.radio-library-head h2{font:700 17px 'Manrope';margin:0}
+.radio-library-head h2{font:700 17px 'Inter';margin:0}
 .radio-library-head span{font-size:11px;color:#999}
 .radio-track-list .search-result{min-height:56px;border-bottom:1px solid #ededE7;border-radius:0}
 .radio-track-list .search-result>img{width:42px;height:42px}
 .radio-track-list .search-result-info strong{font-size:13px}
 .main[data-page="radio"] .radio-track-list:empty+.search-page-empty{display:none}
 .radio-page .search-page-empty{margin-top:12px}
-.search-page h1{font:800 38px 'Manrope';letter-spacing:-1.5px;margin:4px 0}
+.search-page h1{font:800 38px 'Inter';letter-spacing:-1.5px;margin:4px 0}
 .search-page-intro{font-size:13px;color:#92968f;margin:6px 0 22px}
 .search-page-input{display:flex;align-items:center;gap:12px;padding:0 16px;height:54px;border:1px solid #e6e6df;border-radius:9px;background:#fff;color:#999}
 .search-page-input:focus-within{border-color:#ef5b45;box-shadow:0 0 0 3px rgba(239,91,69,.1)}
 .search-page-input input{width:100%;border:0;outline:0;background:transparent;color:#333;font-size:14px}
 .search-page-results-head{display:flex;align-items:baseline;justify-content:space-between;margin:28px 0 10px}
-.search-page-results-head h2{font:700 17px 'Manrope';margin:0}
+.search-page-results-head h2{font:700 17px 'Inter';margin:0}
 .search-page-results-head span{font-size:11px;color:#999}
 .search-page-results .search-result{min-height:56px;border-bottom:1px solid #ededE7;border-radius:0}
 .search-page-results .search-result>img{width:42px;height:42px}
@@ -117,7 +125,7 @@
 .admin-backdrop[hidden]{display:none}
 .admin-panel{position:relative;width:min(620px,100%);max-height:min(820px,calc(100vh - 48px));overflow:auto;background:#fdfdfb;border-radius:14px;padding:32px;box-shadow:0 24px 80px rgba(0,0,0,.2)}
 .admin-close{position:absolute;right:22px;top:17px;font-size:26px;color:#8e928d}
-.admin-panel h2{font:800 27px 'Manrope';letter-spacing:-.7px;margin:5px 0}
+.admin-panel h2{font:800 27px 'Inter';letter-spacing:-.7px;margin:5px 0}
 .admin-intro{font-size:13px;line-height:1.55;color:#828780;margin:8px 0 22px;max-width:480px}
 .admin-tabs{display:flex;gap:4px;overflow-x:auto;margin:0 0 18px;padding:0 0 5px;border-bottom:1px solid #e8e8e2}
 .admin-tab{flex:none;padding:9px 12px;border-radius:7px 7px 0 0;color:#7e837d;font-size:11px;font-weight:700;white-space:nowrap;transition:background .15s ease,color .15s ease}
@@ -153,7 +161,7 @@
 .admin-message{min-height:16px;margin:9px 0 0;font-size:11px;color:#527a56}
 .admin-message.error{color:#c34332}
 .admin-library-head{display:flex;justify-content:space-between;align-items:center;margin:22px 0 8px}
-.admin-library-head h3{font:700 15px 'Manrope';margin:0}
+.admin-library-head h3{font:700 15px 'Inter';margin:0}
 .admin-library-head span{font-size:11px;color:#9a9d99}
 .admin-track-list{display:flex;flex-direction:column}
 .admin-track{min-height:60px;display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:11px;border-bottom:1px solid #ededE7}
@@ -183,6 +191,10 @@
 .featured-now-playing{position:absolute;z-index:2;right:18px;bottom:18px;left:18px;display:flex;align-items:center;gap:9px;min-width:0;min-height:38px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(24,28,25,.72);color:#fff;opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
 .hero.is-current-featured .featured-now-playing{opacity:1;transform:translateY(0)}
 .featured-current-track{overflow:hidden;font-size:11px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.featured-track-heart{flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;margin-left:auto;border-radius:50%;color:#fff;pointer-events:auto}
+.featured-track-heart:hover,.featured-track-heart.liked{color:#ef5b45}
+.featured-track-heart.liked svg{fill:#ef5b45}
+.featured-track-heart:disabled{opacity:.35;cursor:not-allowed}
 .hero.is-playing-featured .mix-equalizer i{animation:mix-equalizer 650ms ease-in-out infinite alternate}
 .hero.is-playing-featured .mix-equalizer i:nth-child(2){animation-delay:140ms}
 .hero.is-playing-featured .mix-equalizer i:nth-child(3){animation-delay:280ms}

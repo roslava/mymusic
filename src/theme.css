@@ -1,0 +1,56 @@
+:root[data-theme="dark"]{color-scheme:dark;background:#151816;color:#eee}
+:root[data-theme="dark"] body{background:#151816;color:#eee}
+:root[data-theme="dark"] #app{background:#151816}
+:root[data-theme="dark"] .sidebar,:root[data-theme="dark"] .queue{background:#1b1f1c;border-color:#303631}
+:root[data-theme="dark"] .main{background:#202421;color:#eee}
+:root[data-theme="dark"] .player{background:#1b1f1c;border-color:#343a35;color:#eee}
+:root[data-theme="dark"] .top-search,:root[data-theme="dark"] .search-page-input{background:#292e2a;border-color:#414842;color:#aab1ab}
+:root[data-theme="dark"] .top-search input,:root[data-theme="dark"] .search-page-input input{color:#f0f2ef}
+:root[data-theme="dark"] .nav-item{color:#a7aea8}
+:root[data-theme="dark"] .nav-item.active{background:#303832;color:#f1f3f0}
+:root[data-theme="dark"] .create-playlist,:root[data-theme="dark"] .playlist-list button,:root[data-theme="dark"] .show-all,:root[data-theme="dark"] .albums-back{color:#aab1ab}
+:root[data-theme="dark"] .nav-label,:root[data-theme="dark"] .track-name p,:root[data-theme="dark"] .track-album,:root[data-theme="dark"] .track-time,:root[data-theme="dark"] .track-more,:root[data-theme="dark"] .track-like,:root[data-theme="dark"] .mix-card p,:root[data-theme="dark"] .now-playing p,:root[data-theme="dark"] .queue-item p,:root[data-theme="dark"] .queue-item button{color:#929a93}
+:root[data-theme="dark"] .track-table,:root[data-theme="dark"] .track-row,:root[data-theme="dark"] .now-playing,:root[data-theme="dark"] .queue{border-color:#343a35}
+:root[data-theme="dark"] .track-row:hover{background:#292e2a}
+:root[data-theme="dark"] .nav-item:hover,:root[data-theme="dark"] .create-playlist:hover,:root[data-theme="dark"] .playlist-list button:hover,:root[data-theme="dark"] .show-all:hover{background:#292e2a}
+:root[data-theme="dark"] .cover-play{background:#f0f1ed;color:#242824}
+:root[data-theme="dark"] .controls button,:root[data-theme="dark"] .queue-head button,:root[data-theme="dark"] .mute-button{color:#d4d9d4}
+:root[data-theme="dark"] .volume-bar{background:#434a44}
+:root[data-theme="dark"] .notifications-panel{background:#242925;border-color:#414842;color:#f0f2ef}
+:root[data-theme="dark"] .notification-item{border-color:#3a413b}
+:root[data-theme="dark"] .notification-item p{color:#c0c6c0}
+:root[data-theme="dark"] .notification-item time,:root[data-theme="dark"] .notifications-empty{color:#9ba39c}
+:root[data-theme="dark"] .admin-backdrop,:root[data-theme="dark"] .track-details-backdrop{background:rgba(0,0,0,.72)}
+:root[data-theme="dark"] .admin-panel,:root[data-theme="dark"] .track-details-modal{background:#202521;color:#f0f2ef}
+:root[data-theme="dark"] .admin-intro,:root[data-theme="dark"] .album-form-intro,:root[data-theme="dark"] .liked-page-intro,:root[data-theme="dark"] .recent-page-intro,:root[data-theme="dark"] .albums-page-intro,:root[data-theme="dark"] .radio-page-intro,:root[data-theme="dark"] .search-page-intro,:root[data-theme="dark"] .playlists-page-intro{color:#a6aea7}
+:root[data-theme="dark"] .admin-tabs{border-color:#3a413b}
+:root[data-theme="dark"] .admin-tab{color:#a6aea7}
+:root[data-theme="dark"] .track-form,:root[data-theme="dark"] .album-form,:root[data-theme="dark"] .mix-form,:root[data-theme="dark"] .notification-form,:root[data-theme="dark"] .playlist-create-form,:root[data-theme="dark"] .playlist-track-picker{background:#242925;border-color:#3a413b}
+:root[data-theme="dark"] .track-form label,:root[data-theme="dark"] .notification-form label,:root[data-theme="dark"] .picker-label,:root[data-theme="dark"] .admin-library-head h3{color:#e5e9e5}
+:root[data-theme="dark"] .track-form input,:root[data-theme="dark"] .album-form select,:root[data-theme="dark"] .notification-form input,:root[data-theme="dark"] .notification-form textarea,:root[data-theme="dark"] .playlist-create-form input{background:#191d1a;border-color:#414842;color:#f0f2ef}
+:root[data-theme="dark"] #mix-track-options,:root[data-theme="dark"] .playlist-track-picker{background:#1b201c;border-color:#414842}
+:root[data-theme="dark"] .album-track-option,:root[data-theme="dark"] .playlist-track-option{background:#252b26;border-color:#3a413b;color:#e5e9e5}
+:root[data-theme="dark"] .admin-track{border-color:#343a35}
+:root[data-theme="dark"] .admin-track span,:root[data-theme="dark"] .admin-library-head span,:root[data-theme="dark"] .admin-notification small,:root[data-theme="dark"] .album-track-option small,:root[data-theme="dark"] .playlist-track-option small{color:#a0a8a1}
+:root[data-theme="dark"] .search-page-input,:root[data-theme="dark"] .search-page-results .search-result,:root[data-theme="dark"] .radio-track-list .search-result{border-color:#414842}
+:root[data-theme="dark"] .search-result-info strong{color:#f0f2ef}
+:root[data-theme="dark"] .search-result-info span,:root[data-theme="dark"] .search-result-info small{color:#a5ada6}
+:root[data-theme="dark"] .album-card>img{background:#303731}
+:root[data-theme="dark"] .album-card-info>span,:root[data-theme="dark"] .album-card-info small,:root[data-theme="dark"] .album-detail-copy>p,:root[data-theme="dark"] .album-detail-copy>#album-detail-count,:root[data-theme="dark"] .albums-list-head span{color:#a6aea7}
+:root[data-theme="dark"] .playlist-secondary{border-color:#414842;color:#d4d9d4}
+:root[data-theme="dark"] .playlist-secondary:hover{background:#303731}
+:root[data-theme="dark"] .playlist-message,:root[data-theme="dark"] .playlist-card-copy small,:root[data-theme="dark"] .playlist-detail-copy>#playlist-detail-count{color:#a6aea7}
+:root[data-theme="dark"] .track-details-close{color:#c0c6c0}
+:root[data-theme="dark"] .track-details-close:hover{background:#343a35}
+:root[data-theme="dark"] .track-details-artist,:root[data-theme="dark"] .track-details-meta{color:#a6aea7}
+:root[data-theme="dark"] .track-details-cover{background:#303731}
+:root[data-theme="dark"] .theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:36px;height:36px;padding:0 9px;border-radius:18px;color:#8a908a;font-size:11px}
+:root[data-theme="dark"] .theme-toggle:hover{background:#303731;color:#f0f2ef}
+:root[data-theme="dark"] .language-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 9px;border:1px solid #414842;border-radius:18px;color:#d4d9d4;font-size:11px;font-weight:700}
+:root[data-theme="dark"] .language-toggle:hover{background:#303731}
+:root[data-theme="light"] .theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:36px;height:36px;padding:0 9px;border-radius:18px;color:#727772;font-size:11px}
+:root[data-theme="light"] .theme-toggle:hover{background:#eceee7;color:#262926}
+:root[data-theme="light"] .language-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 9px;border:1px solid #e6e6df;border-radius:18px;color:#626762;font-size:11px;font-weight:700}
+:root[data-theme="light"] .language-toggle:hover{background:#eceee7}
+.theme-toggle span{display:none}
+@media(max-width:760px){.header-actions{gap:6px;flex:none}.main header .top-search-wrap{width:calc(100% - 176px)!important}.language-toggle,.theme-toggle{min-width:32px!important;width:32px;padding:0!important}}

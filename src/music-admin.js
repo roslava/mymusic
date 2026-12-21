@@ -1,4 +1,5 @@
 import { DEFAULT_FEATURED_ALBUM } from './music-storage.js'
+import { getDateLocale } from './i18n.js'
 import {
   deleteDailyMixFromCatalog,
   publishTrack,
@@ -245,7 +246,7 @@ export function createMusicAdmin({
       const message = document.createElement('span')
       message.textContent = notification.message
       const date = document.createElement('small')
-      date.textContent = new Intl.DateTimeFormat(undefined, {
+      date.textContent = new Intl.DateTimeFormat(getDateLocale(), {
         dateStyle: 'medium',
         timeStyle: 'short'
       }).format(notification.createdAt)

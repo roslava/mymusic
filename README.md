@@ -17,12 +17,14 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173/`). In
-development, **Manage music** is available from the header and lets you add
-tracks, choose the album of the week, create daily mixes, and publish
-notifications shown from the bell in the site header. Uploaded audio, covers,
-notifications, and catalog changes are written to this project under
-`public/music/`.
+Open the local URL printed by Vite (normally `http://localhost:5173/`). Use
+the header theme button to switch between light and dark appearance and the
+language button to switch between Russian and English. Both preferences are
+saved in the browser. In development, **Manage music** is available from the
+header and lets you add tracks, choose the album of the week, create daily
+mixes, and publish notifications shown from the bell in the site header.
+Uploaded audio, covers, notifications, and catalog changes are written to this
+project under `public/music/`.
 The development server's publishing endpoint is local-only; **Manage music** is
 not available in a production build.
 
