@@ -96,7 +96,7 @@ document.querySelector('#app').innerHTML = `
     <header>
       <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-label="Open menu" aria-expanded="false">${icon('menu',22)}</button>
       <div class="top-search-wrap">
-        <div class="top-search">${icon('search',18)}<input id="music-search" type="search" role="combobox" aria-label="Search songs, artists, and albums" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" placeholder="Search songs, artists, albums..." /></div>
+        <div class="top-search">${icon('search',18)}<input id="music-search" type="search" role="combobox" aria-label="Search tracks and albums" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" placeholder="Search tracks and albums..." /></div>
         <div class="search-results" id="search-results" role="listbox" aria-label="Music search results" hidden></div>
       </div>
       <div class="header-actions">${canManageMusic ? `<button class="admin-shortcut" id="open-admin-header" aria-label="Manage music">${icon('album',17)}<span>Manage music</span></button>` : ''}<button class="language-toggle" id="language-toggle" type="button"></button><button class="theme-toggle" id="theme-toggle" type="button"></button><div class="notifications-wrap"><button class="bell" id="notifications-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-panel">${icon('bell',20)}<i hidden></i></button><section class="notifications-panel" id="notifications-panel" aria-label="Notifications" hidden><h2>Notifications</h2><div id="notifications-list"></div></section></div><button class="avatar"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&auto=format&fit=crop" alt="Profile"></button></div>
@@ -105,8 +105,8 @@ document.querySelector('#app').innerHTML = `
     <section class="search-page" id="search-page" aria-labelledby="search-page-title">
       <span class="section-kicker">CATALOG</span>
       <h1 id="search-page-title">Search</h1>
-      <p class="search-page-intro">Find songs, artists, and albums from The Café Between Armageddons.</p>
-      <label class="search-page-input">${icon('search',20)}<input id="search-page-input" type="search" aria-label="Search the catalog" placeholder="What do you want to listen to?" autocomplete="off"></label>
+      <p class="search-page-intro">Find tracks and albums from The Café Between Armageddons.</p>
+      <label class="search-page-input">${icon('search',20)}<input id="search-page-input" type="search" aria-label="Search the catalog" placeholder="Search the catalog" autocomplete="off"></label>
       <div class="search-page-results-head"><h2 id="search-page-results-title">Catalog</h2><span id="search-page-count"></span></div>
       <div class="search-page-results" id="search-page-results"></div>
       <p class="search-page-empty" id="search-page-empty"></p>
