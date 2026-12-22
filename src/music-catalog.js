@@ -181,6 +181,14 @@ export async function loadPublicCatalog() {
   const baseUrl = new URL(import.meta.env.BASE_URL, window.location.origin)
   const catalogUrl = new URL('music/library.json', baseUrl)
   const response = await fetch(catalogUrl, { cache: 'no-store' })
+  if (response.status === 404) {
+    return {
+      tracks: [],
+      featuredAlbum: { ...DEFAULT_FEATURED_ALBUM },
+      dailyMixes: [],
+      notifications: []
+    }
+  }
   if (!response.ok) {
     throw new Error(`Couldn't load music catalog (${response.status}).`)
   }

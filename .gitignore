@@ -5,3 +5,10 @@ dist/
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
+
+# Local music catalog and media (stay on the machine, not in git)
+public/music/library.json
+public/music/tracks/**
+public/music/covers/**
+!public/music/tracks/.gitkeep
+!public/music/covers/.gitkeep

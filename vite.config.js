@@ -39,9 +39,24 @@ function localMusicAdmin() {
 
   async function readCatalog() {
     const catalogPath = path.join(root, 'public', 'music', 'library.json')
-    const catalog = JSON.parse(await readFile(catalogPath, 'utf8'))
-    if (!Array.isArray(catalog.tracks)) throw new Error('Music catalog must contain a tracks array.')
-    return { catalogPath, catalog }
+    const emptyCatalog = {
+      version: 1,
+      featuredAlbum: { title: '', artist: '', trackIds: [] },
+      dailyMixes: [],
+      notifications: [],
+      tracks: []
+    }
+    try {
+      const catalog = JSON.parse(await readFile(catalogPath, 'utf8'))
+      if (!Array.isArray(catalog.tracks)) throw new Error('Music catalog must contain a tracks array.')
+      return { catalogPath, catalog }
+    } catch (error) {
+      if (error && error.code === 'ENOENT') {
+        await mkdir(path.dirname(catalogPath), { recursive: true })
+        return { catalogPath, catalog: emptyCatalog }
+      }
+      throw error
+    }
   }
 
   async function writeCatalog(catalogPath, catalog) {

@@ -1,16 +1,27 @@
-# Music catalog
+# Music catalog (local only)
 
-This directory contains the static music catalog and its assets:
+Catalog data and media files live on your machine and are **not** tracked by git.
 
-- `library.json` — published tracks, featured album, and daily mixes
-- `tracks/` — audio files
-- `covers/` — track, album, and mix covers
+| Path | Purpose |
+|------|---------|
+| `library.json` | Tracks, featured album, mixes, notifications |
+| `tracks/` | Audio files |
+| `covers/` | Cover images |
 
-Manage these files through **Manage music** while running `npm run dev`. The
-local development server writes uploaded files and catalog changes into this
-directory. The deployed site only reads the catalog; it cannot publish or
-change music.
+## First setup
 
-After changing music, run `npm run build`, verify the result with
-`npm run preview`, then deploy the contents of `dist/` to the static host. See
-the project-root README for setup and deployment instructions.
+```bash
+cp public/music/library.example.json public/music/library.json
+```
+
+Or just open **Manage music** while `npm run dev` is running — the first publish creates `library.json` automatically.
+
+## Day to day
+
+- Add / edit / remove music only through **Manage music** in the local dev server.
+- Files are written under `public/music/` on this computer.
+- `git pull` / `git push` do not touch your catalog or media.
+
+## Deploy
+
+If you host a static build that should include music, copy your local `library.json`, `tracks/`, and `covers/` into the deployment package after `npm run build` (or serve them from another storage). They are intentionally excluded from the repository.
