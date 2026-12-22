@@ -1,5 +1,22 @@
 import { DEFAULT_FEATURED_ALBUM } from './music-storage.js'
 
+
+export function createId() {
+  const randomUUID = globalThis.crypto?.randomUUID
+  if (typeof randomUUID === 'function') {
+    try {
+      return randomUUID.call(globalThis.crypto)
+    } catch {
+      // Non-secure contexts can expose crypto without randomUUID support.
+    }
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, char => {
+    const value = (Math.random() * 16) | 0
+    const nibble = char === 'x' ? value : (value & 0x3) | 0x8
+    return nibble.toString(16)
+  })
+}
+
 const audioExtensions = new Set(['aac', 'flac', 'm4a', 'mp3', 'ogg', 'opus', 'wav', 'webm'])
 const imageExtensions = new Set(['gif', 'jpeg', 'jpg', 'png', 'webp'])
 
@@ -54,7 +71,7 @@ async function removeUploadedAsset(path, type) {
 }
 
 export async function publishTrack({ title, artist, album, lyrics, audioFile, coverFile, duration }) {
-  const id = crypto.randomUUID()
+  const id = createId()
   const uploadedAssets = []
   try {
     const audio = await uploadAsset(audioFile, 'audio', id)
@@ -101,7 +118,7 @@ export async function saveFeaturedAlbumToCatalog({ title, artist, trackIds, cove
   let uploadedCover
   try {
     if (coverFile) {
-      uploadedCover = await uploadAsset(coverFile, 'cover', crypto.randomUUID())
+      uploadedCover = await uploadAsset(coverFile, 'cover', createId())
       coverPath = uploadedCover
     }
     const result = await adminRequest('featured-album', {
@@ -127,7 +144,7 @@ export async function saveDailyMixToCatalog({ id, title, description, trackIds, 
   let uploadedCover
   try {
     if (coverFile) {
-      uploadedCover = await uploadAsset(coverFile, 'cover', crypto.randomUUID())
+      uploadedCover = await uploadAsset(coverFile, 'cover', createId())
       coverPath = uploadedCover
     }
     const result = await adminRequest(`mixes/${encodeURIComponent(id)}`, {

@@ -21,7 +21,7 @@ import { createDiscoveryPages } from './discovery-pages.js'
 import { createMusicAdmin } from './music-admin.js'
 import { createPlaylistPages } from './playlist-pages.js'
 import { createTrackDetails } from './track-details.js'
-import { loadPublicCatalog, removePublishedTrack } from './music-catalog.js'
+import { createId, loadPublicCatalog, removePublishedTrack } from './music-catalog.js'
 import { createTrackActions } from './track-actions.js'
 
 const icon = (name, size=20) => {
@@ -1348,7 +1348,7 @@ async function savePlaylistChanges(nextPlaylists, nextSelectedId = selectedPlayl
 }
 
 async function createPlaylist(name) {
-  const playlist = { id: crypto.randomUUID(), name, trackIds: [] }
+  const playlist = { id: createId(), name, trackIds: [] }
   if (await savePlaylistChanges([...playlists, playlist], playlist.id)) {
     showPlaylistsPage(playlist.id)
     return true

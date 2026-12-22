@@ -6,7 +6,8 @@ import {
   saveDailyMixToCatalog,
   saveFeaturedAlbumToCatalog,
   saveNotificationsToCatalog,
-  updatePublishedTrackLyrics
+  updatePublishedTrackLyrics,
+  createId
 } from './music-catalog.js'
 
 export function createMusicAdmin({
@@ -451,7 +452,7 @@ export function createMusicAdmin({
     }
     const previousMix = getDailyMixes().find(mix => mix.id === editingMixId)
     const mix = {
-      id: editingMixId || crypto.randomUUID(),
+      id: editingMixId || createId(),
       title,
       description,
       trackIds,
@@ -489,7 +490,7 @@ export function createMusicAdmin({
     }
     try {
       const updated = await saveNotificationsToCatalog([{
-        id: crypto.randomUUID(),
+        id: createId(),
         title,
         message,
         createdAt: Date.now()
