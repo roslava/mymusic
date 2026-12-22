@@ -10,8 +10,8 @@
 :root[data-theme="dark"] .nav-item.active{background:#303832;color:#f1f3f0}
 :root[data-theme="dark"] .create-playlist,:root[data-theme="dark"] .playlist-list button,:root[data-theme="dark"] .show-all,:root[data-theme="dark"] .albums-back{color:#aab1ab}
 :root[data-theme="dark"] .nav-label,:root[data-theme="dark"] .track-name p,:root[data-theme="dark"] .track-album,:root[data-theme="dark"] .track-time,:root[data-theme="dark"] .track-more,:root[data-theme="dark"] .track-like,:root[data-theme="dark"] .mix-card p,:root[data-theme="dark"] .now-playing p,:root[data-theme="dark"] .queue-item p,:root[data-theme="dark"] .queue-item button{color:#929a93}
-:root[data-theme="dark"] .track-table,:root[data-theme="dark"] .track-row,:root[data-theme="dark"] .now-playing,:root[data-theme="dark"] .queue{border-color:#343a35}
-:root[data-theme="dark"] .track-row:hover{background:#292e2a}
+:root[data-theme="dark"] .track-table,:root[data-theme="dark"] .now-playing,:root[data-theme="dark"] .queue{border-color:#343a35}:root[data-theme="dark"] .track-row{border-color:transparent}
+:root[data-theme="dark"] .track-row:hover{background:#2c322e}:root[data-theme="dark"] .track-row.is-current-track,:root[data-theme="dark"] .track-row.is-playing{background:#262b27}:root[data-theme="dark"] .track-row.is-current-track:hover,:root[data-theme="dark"] .track-row.is-playing:hover{background:#2c322e}
 :root[data-theme="dark"] .nav-item:hover,:root[data-theme="dark"] .create-playlist:hover,:root[data-theme="dark"] .playlist-list button:hover,:root[data-theme="dark"] .show-all:hover{background:#292e2a}
 :root[data-theme="dark"] .cover-play{background:#f0f1ed;color:#242824}
 :root[data-theme="dark"] .controls button,:root[data-theme="dark"] .queue-head button,:root[data-theme="dark"] .mute-button{color:#d4d9d4}

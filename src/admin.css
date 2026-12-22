@@ -49,7 +49,7 @@
 .album-detail-copy>#album-detail-count{color:#92968f;font-size:11px}
 .album-play-button{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 16px;border-radius:22px;background:#ef5b45;color:white;font-size:12px;font-weight:700}
 .album-play-button:hover{background:#e34f39}
-.track-row{display:flex;align-items:center;width:100%;min-width:0}
+.track-row{display:flex;align-items:center;width:100%;min-width:0;box-sizing:border-box;border-radius:999px;padding:0 12px 0 8px;margin:2px 0}
 .track-row>.track-play{flex:0 0 38px;margin-right:10px}
 .track-row>.track-name,.track-row>.track-visualizer{flex:1 1 0;min-width:0}
 .track-row>.track-album{flex:0 1 18%;min-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
