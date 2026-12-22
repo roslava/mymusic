@@ -49,12 +49,13 @@ const icon = (name, size=20) => {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]||''}</svg>`
 }
 
-const recent = [
-  {title:'Neon Skyline',artist:'Arden & The Echo',album:'Afterglow',time:'3:42',img:'https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=300&auto=format&fit=crop'},
-  {title:'Soft Landing',artist:'Mira Vale',album:'Room for Two',time:'4:08',img:'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&auto=format&fit=crop'},
-  {title:'Terracotta',artist:'Hollow Coast',album:'Slow Cinema',time:'3:26',img:'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=300&auto=format&fit=crop'},
-  {title:'Velvet Moon',artist:'Sora',album:'Blue Room',time:'5:12',img:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=300&auto=format&fit=crop'}
-]
+const PLACEHOLDER_COVER = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">'
+  + '<rect width="200" height="200" fill="#d8dbd4"/>'
+  + '<circle cx="100" cy="100" r="38" fill="none" stroke="#9aa39a" stroke-width="3"/>'
+  + '<circle cx="100" cy="100" r="8" fill="#9aa39a"/>'
+  + '</svg>'
+)
 
 const navItems = [
   ['home','Home'],['search','Search'],['radio','Radio']
@@ -210,8 +211,8 @@ document.querySelector('#app').innerHTML = `
 
     <div class="home-view" id="home-view">
     <section class="hero">
-      <div class="hero-copy"><span class="eyebrow">ALBUM OF THE WEEK</span><h1><button id="featured-album-title" type="button" aria-label="Open featured album">Afterglow</button></h1><p id="featured-album-artist">Arden &amp; The Echo</p><div class="hero-actions"><button class="play-hero" id="play-featured-album"><b>${icon('previous',16)}</b><span>Play now</span></button></div></div>
-      <div class="hero-art" id="featured-album-art-link" role="link" tabindex="0" aria-label="Open featured album"><div class="sun"></div><div class="landscape l1"></div><div class="landscape l2"></div><div class="vinyl"></div><div class="hero-album-text">ARDEN<br>&amp; THE ECHO</div><div class="featured-now-playing"><span class="mix-equalizer"><i></i><i></i><i></i><i></i></span><span class="featured-current-track"></span><button class="featured-track-heart" type="button">${icon('heart',16)}</button></div></div>
+      <div class="hero-copy"><span class="eyebrow">ALBUM OF THE WEEK</span><h1><button id="featured-album-title" type="button" aria-label="Open featured album"></button></h1><p id="featured-album-artist"></p><div class="hero-actions"><button class="play-hero" id="play-featured-album"><b>${icon('previous',16)}</b><span>Play now</span></button></div></div>
+      <div class="hero-art" id="featured-album-art-link" role="link" tabindex="0" aria-label="Open featured album"><div class="sun"></div><div class="landscape l1"></div><div class="landscape l2"></div><div class="vinyl"></div><div class="hero-album-text"></div><div class="featured-now-playing"><span class="mix-equalizer"><i></i><i></i><i></i><i></i></span><span class="featured-current-track"></span><button class="featured-track-heart" type="button">${icon('heart',16)}</button></div></div>
     </section>
 
     <section class="section"><div class="section-head"><div><span class="section-kicker">MADE FOR YOU</span><h2>Your daily mixes</h2></div><button class="show-all">Show all ${icon('chevron',15)}</button></div>
@@ -225,12 +226,12 @@ document.querySelector('#app').innerHTML = `
 
   <aside class="queue">
     <div class="queue-head"><h2>Up next</h2><button aria-label="More options">${icon('more',20)}</button></div>
-    <div class="now-playing"><span class="eyebrow">NOW PLAYING</span><button class="small-cover track-cover-button" id="now-playing-cover" type="button" aria-label="Track details"><img src="${recent[0].img}" alt=""><div class="equalizer"><i></i><i></i><i></i><i></i></div></button><h3>Neon Skyline</h3><p>Arden &amp; The Echo</p></div>
+    <div class="now-playing"><span class="eyebrow">NOW PLAYING</span><button class="small-cover track-cover-button" id="now-playing-cover" type="button" aria-label="Track details"><img src="${PLACEHOLDER_COVER}" alt=""><div class="equalizer"><i></i><i></i><i></i><i></i></div></button><h3>Nothing playing</h3><p>Choose a track from the library</p></div>
     <div class="queue-list"></div>
   </aside>
 
   <footer class="player">
-    <div class="player-track"><button class="track-cover-button" id="player-track-cover" type="button" aria-label="Track details"><img src="${recent[0].img}" alt=""></button><div><h3>Neon Skyline</h3><p>Arden &amp; The Echo</p></div><button class="player-heart">${icon('heart',18)}</button></div>
+    <div class="player-track"><button class="track-cover-button" id="player-track-cover" type="button" aria-label="Track details"><img src="${PLACEHOLDER_COVER}" alt=""></button><div><h3>Nothing playing</h3><p>Choose a track from the library</p></div><button class="player-heart">${icon('heart',18)}</button></div>
     <div class="player-center"><div class="controls"><button class="shuffle-button" aria-label="Shuffle">${icon('shuffle',17)}</button><button class="previous-button" aria-label="Previous track">${icon('previous',18)}</button><button class="main-play" aria-label="Play"><span class="play-triangle"></span></button><button class="next-button" aria-label="Next track">${icon('next',18)}</button><button aria-label="Queue">${icon('list',18)}</button></div><div class="progress"><span>00:00</span><input class="seek-slider" type="range" min="0" max="1000" value="0" aria-label="Seek"><span>00:00</span></div></div>
     <div class="player-volume"><button class="mute-button" aria-label="Mute">${icon('volume',18)}</button><input class="volume-slider" type="range" min="0" max="1" step="0.01" value="0.68" aria-label="Volume"></div>
   </footer>
@@ -507,7 +508,7 @@ function saveReadNotificationIds() {
 
 function coverFor(track) {
   if (track.coverUrl) return track.coverUrl
-  if (!track.cover) return recent[0].img
+  if (!track.cover) return PLACEHOLDER_COVER
   if (!coverUrls.has(track.id)) coverUrls.set(track.id, URL.createObjectURL(track.cover))
   return coverUrls.get(track.id)
 }
@@ -782,13 +783,23 @@ async function recordRecentlyPlayed(track) {
   }
 }
 
+function featuredAlbumArtLabel(album) {
+  const label = (album?.artist || album?.title || '').trim()
+  if (!label) return ''
+  const words = label.split(/\s+/)
+  if (words.length <= 1) return label.toLocaleUpperCase()
+  const mid = Math.ceil(words.length / 2)
+  return `${words.slice(0, mid).join(' ').toLocaleUpperCase()}<br>${words.slice(mid).join(' ').toLocaleUpperCase()}`
+}
+
 function renderFeaturedAlbum() {
   if (musicAdmin) {
     musicAdmin.renderFeaturedAlbum()
     return
   }
-  document.querySelector('#featured-album-title').textContent = featuredAlbum.title
-  document.querySelector('#featured-album-artist').textContent = featuredAlbum.artist
+  document.querySelector('#featured-album-title').textContent = featuredAlbum.title || 'Album of the week'
+  document.querySelector('#featured-album-artist').textContent = featuredAlbum.artist || ''
+  document.querySelector('.hero-album-text').innerHTML = featuredAlbumArtLabel(featuredAlbum)
   const art = document.querySelector('.hero-art')
   art.style.backgroundImage = featuredAlbum.cover
     ? `linear-gradient(90deg, rgba(20, 28, 23, .12), rgba(20, 28, 23, .08)), url("${featuredAlbum.cover}")`
@@ -932,8 +943,8 @@ function updatePlayer() {
   nowPlayingCoverButton.setAttribute('aria-label', track ? `Track details: ${track.title}` : 'No track playing')
   document.querySelector('.player-track h3').textContent = track?.title || 'Nothing playing'
   document.querySelector('.player-track p').textContent = track?.artist || 'Choose a track from your library'
-  document.querySelector('.player-track img').src = track ? coverFor(track) : recent[0].img
-  document.querySelector('.now-playing .small-cover img').src = track ? coverFor(track) : recent[0].img
+  document.querySelector('.player-track img').src = track ? coverFor(track) : PLACEHOLDER_COVER
+  document.querySelector('.now-playing .small-cover img').src = track ? coverFor(track) : PLACEHOLDER_COVER
   document.querySelector('.now-playing .small-cover img').alt = track?.title || 'No track playing'
   nowPlayingCoverButton.classList.toggle('is-playing', isPlaying)
   document.querySelector('.now-playing h3').textContent = track?.title || 'Nothing playing'

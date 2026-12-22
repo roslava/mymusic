@@ -91,10 +91,20 @@ export function createMusicAdmin({
       : selectedOption?.value || ''
   }
 
+  function featuredAlbumArtLabel(album) {
+    const label = (album?.artist || album?.title || '').trim()
+    if (!label) return ''
+    const words = label.split(/\s+/)
+    if (words.length <= 1) return label.toLocaleUpperCase()
+    const mid = Math.ceil(words.length / 2)
+    return `${words.slice(0, mid).join(' ').toLocaleUpperCase()}<br>${words.slice(mid).join(' ').toLocaleUpperCase()}`
+  }
+
   function renderFeaturedAlbum() {
     const album = getFeaturedAlbum()
-    document.querySelector('#featured-album-title').textContent = album.title
-    document.querySelector('#featured-album-artist').textContent = album.artist
+    document.querySelector('#featured-album-title').textContent = album.title || 'Album of the week'
+    document.querySelector('#featured-album-artist').textContent = album.artist || ''
+    document.querySelector('.hero-album-text').innerHTML = featuredAlbumArtLabel(album)
     renderFeaturedAlbumOptions()
     if (featuredAlbumCoverUrl) URL.revokeObjectURL(featuredAlbumCoverUrl)
     featuredAlbumCoverUrl = album.cover && typeof album.cover !== 'string'

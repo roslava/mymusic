@@ -2,8 +2,8 @@ const DB_NAME = 'tempo-local-music'
 const DB_VERSION = 2
 
 export const DEFAULT_FEATURED_ALBUM = {
-  title: 'Afterglow',
-  artist: 'Arden & The Echo',
+  title: '',
+  artist: '',
   trackIds: []
 }
 
