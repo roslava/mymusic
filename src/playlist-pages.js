@@ -131,7 +131,7 @@ export function createPlaylistPages({
     grid.replaceChildren(...playlists.map(playlist => makeCard(playlist, tracks)))
     document.querySelector('#playlists-empty').textContent = playlists.length
       ? ''
-      : 'Your playlists will appear here. Create one to collect tracks from your library.'
+      : 'Your playlists will appear here. Create one to collect tracks from the catalog.'
 
     if (!selected) return
 
@@ -146,7 +146,7 @@ export function createPlaylistPages({
     )
     document.querySelector('#playlist-detail-empty').textContent = playlistTracks.length
       ? ''
-      : 'This playlist is empty. Add tracks from your local library.'
+      : 'This playlist is empty. Add tracks from the catalog.'
 
     const pickerList = document.querySelector('#playlist-track-options')
     pickerList.replaceChildren(...tracks.map(track => {

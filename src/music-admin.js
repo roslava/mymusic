@@ -479,7 +479,7 @@ export function createMusicAdmin({
     )
     const coverFile = document.querySelector('#featured-cover').files[0]
     if (!selectedAlbum) {
-      showAlbumMessage('Choose an album or single from your library.', true)
+      showAlbumMessage('Choose an album or single from the catalog.', true)
       return
     }
     if (coverFile && !coverFile.type.startsWith('image/')) {

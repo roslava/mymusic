@@ -57,13 +57,13 @@ export function createDiscoveryPages({
       const empty = document.createElement('p')
       empty.className = 'search-empty'
       empty.textContent = getTracks().length
-        ? 'No matching tracks in your library.'
-        : 'Your library is empty. Add music in Manage music to search it.'
+        ? 'No matching tracks in the catalog.'
+        : 'The catalog is empty. Add music in Manage music to search it.'
       results.append(empty)
     } else {
       const heading = document.createElement('p')
       heading.className = 'search-heading'
-      heading.textContent = `Your music · ${matches.length}${matches.length === 8 ? '+' : ''}`
+      heading.textContent = `Catalog · ${matches.length}${matches.length === 8 ? '+' : ''}`
       results.append(heading)
       for (const track of matches) results.append(createSearchResult(track, coverFor, () => {
         getPlayer().setLibraryMode()
@@ -87,14 +87,14 @@ export function createDiscoveryPages({
     results.replaceChildren(...matches.map(track =>
       createSearchResult(track, coverFor, () => onPlayLibraryTrack(track))
     ))
-    document.querySelector('#search-page-results-title').textContent = query ? 'Search results' : 'Your music'
+    document.querySelector('#search-page-results-title').textContent = query ? 'Search results' : 'Catalog'
     document.querySelector('#search-page-count').textContent =
       `${matches.length} ${matches.length === 1 ? 'track' : 'tracks'}`
     empty.textContent = matches.length
       ? ''
       : query
         ? 'No matching tracks. Try another title, artist, or album.'
-        : 'Your library is empty. Add tracks using Manage music, then find them here.'
+        : 'The catalog is empty. Add tracks in Manage music, then find them here.'
   }
 
   function renderRadioPage() {
@@ -108,11 +108,11 @@ export function createDiscoveryPages({
     document.querySelector('#radio-track-count').textContent =
       `${getTracks().length} ${getTracks().length === 1 ? 'track' : 'tracks'}`
     document.querySelector('#radio-station-summary').textContent = getTracks().length
-      ? `${getTracks().length} ${getTracks().length === 1 ? 'song' : 'songs'} in your personal station. No repeats until each has played.`
-      : 'Add music to your library to start a personal station.'
+      ? `${getTracks().length} ${getTracks().length === 1 ? 'song' : 'songs'} in the station. No repeats until each has played.`
+      : 'Add music in Manage music to start the station.'
     empty.textContent = getTracks().length
       ? ''
-      : 'Your station is empty. Add audio files in Manage music to start listening.'
+      : 'The station is empty. Add audio files in Manage music to start listening.'
     const button = document.querySelector('#radio-start')
     button.querySelector('span').textContent = player.isRadio && player.currentTrack
       ? player.paused ? 'Resume radio' : 'Pause radio'
@@ -130,7 +130,7 @@ export function createDiscoveryPages({
       : 'Start radio'
     document.querySelector('#radio-status').textContent = player.isRadio && player.currentTrack
       ? `${player.paused ? 'Paused' : 'On air'} · ${player.currentTrack.title}`
-      : getTracks().length ? 'Ready when you are' : 'No music in your library'
+      : getTracks().length ? 'Ready when you are' : 'No music in the catalog yet'
   }
 
   return { renderSearchResults, renderSearchPage, renderRadioPage, updateRadioStatus }

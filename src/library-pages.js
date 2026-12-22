@@ -118,7 +118,7 @@ export function createLibraryPages({
       `${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'}`
     empty.textContent = tracks.length ? '' : getTracks().length
       ? 'No liked songs yet. Tap the heart beside a track to add it here.'
-      : 'Your library is empty. Add music in Manage music, then save your favorites here.'
+      : 'The catalog is empty. Add music in Manage music, then save favorites here.'
     list.replaceChildren(...tracks.map(track => createTrackRow(track, {
       className: 'liked-track-row',
       coverFor,
@@ -140,7 +140,7 @@ export function createLibraryPages({
 
     pageEmpty.textContent = tracks.length
       ? ''
-      : 'No listening history yet. Play a track from your library and it will appear here.'
+      : 'No listening history yet. Play a track from the catalog and it will appear here.'
     document.querySelector('#recent-track-count').textContent =
       `${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'}`
     const makeRows = () => tracks.map(track => createTrackRow(track, {
@@ -188,7 +188,7 @@ export function createLibraryPages({
       `${albums.length} ${albums.length === 1 ? 'album' : 'albums'}`
     empty.textContent = albums.length
       ? ''
-      : 'Your library is empty. Add music in Manage music to see your albums here.'
+      : 'The catalog is empty. Add music in Manage music to see albums here.'
 
     grid.replaceChildren(...albums.map(album => {
       const card = document.createElement('button')

@@ -81,7 +81,7 @@ document.querySelector('#app').innerHTML = `
     <nav>
       ${navItems.map((x,i)=>`<button class="nav-item ${i===0?'active':''}" data-nav="${x[1]}">${icon(x[0])}<span>${x[1]}</span></button>`).join('')}
     </nav>
-    <div class="nav-label">YOUR LIBRARY</div>
+    <div class="nav-label">CATALOG</div>
     <nav>
       ${library.map(x=>`<button class="nav-item" data-nav="${x[1]}">${icon(x[0])}<span>${x[1]}</span></button>`).join('')}
     </nav>
@@ -96,24 +96,24 @@ document.querySelector('#app').innerHTML = `
     <header>
       <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-label="Open menu" aria-expanded="false">${icon('menu',22)}</button>
       <div class="top-search-wrap">
-        <div class="top-search">${icon('search',18)}<input id="music-search" type="search" role="combobox" aria-label="Search songs, artists, and albums" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" placeholder="Search for songs, artists, albums..." /></div>
+        <div class="top-search">${icon('search',18)}<input id="music-search" type="search" role="combobox" aria-label="Search songs, artists, and albums" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" placeholder="Search songs, artists, albums..." /></div>
         <div class="search-results" id="search-results" role="listbox" aria-label="Music search results" hidden></div>
       </div>
       <div class="header-actions">${canManageMusic ? `<button class="admin-shortcut" id="open-admin-header" aria-label="Manage music">${icon('album',17)}<span>Manage music</span></button>` : ''}<button class="language-toggle" id="language-toggle" type="button"></button><button class="theme-toggle" id="theme-toggle" type="button"></button><div class="notifications-wrap"><button class="bell" id="notifications-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-panel">${icon('bell',20)}<i hidden></i></button><section class="notifications-panel" id="notifications-panel" aria-label="Notifications" hidden><h2>Notifications</h2><div id="notifications-list"></div></section></div><button class="avatar"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&auto=format&fit=crop" alt="Profile"></button></div>
     </header>
 
     <section class="search-page" id="search-page" aria-labelledby="search-page-title">
-      <span class="section-kicker">YOUR LIBRARY</span>
+      <span class="section-kicker">CATALOG</span>
       <h1 id="search-page-title">Search</h1>
-      <p class="search-page-intro">Find songs, artists, and albums in your local music library.</p>
-      <label class="search-page-input">${icon('search',20)}<input id="search-page-input" type="search" aria-label="Search your music library" placeholder="What do you want to listen to?" autocomplete="off"></label>
-      <div class="search-page-results-head"><h2 id="search-page-results-title">Your music</h2><span id="search-page-count"></span></div>
+      <p class="search-page-intro">Find songs, artists, and albums from The Café Between Armageddons.</p>
+      <label class="search-page-input">${icon('search',20)}<input id="search-page-input" type="search" aria-label="Search the catalog" placeholder="What do you want to listen to?" autocomplete="off"></label>
+      <div class="search-page-results-head"><h2 id="search-page-results-title">Catalog</h2><span id="search-page-count"></span></div>
       <div class="search-page-results" id="search-page-results"></div>
       <p class="search-page-empty" id="search-page-empty"></p>
     </section>
 
     <section class="liked-page" id="liked-page" aria-labelledby="liked-page-title">
-      <span class="section-kicker">YOUR LIBRARY</span>
+      <span class="section-kicker">CATALOG</span>
       <h1 id="liked-page-title">Liked songs</h1>
       <p class="liked-page-intro">The songs you want to keep close.</p>
       <div class="liked-page-summary"><div class="liked-page-icon">${icon('heart',28)}</div><div><strong>Liked songs</strong><span id="liked-track-count">0 tracks</span></div></div>
@@ -122,7 +122,7 @@ document.querySelector('#app').innerHTML = `
     </section>
 
     <section class="recent-page" id="recent-page" aria-labelledby="recent-page-title">
-      <span class="section-kicker">YOUR LIBRARY</span>
+      <span class="section-kicker">CATALOG</span>
       <h1 id="recent-page-title">Recently played</h1>
       <p class="recent-page-intro">Pick up where you left off.</p>
       <div class="recent-page-summary"><div class="liked-page-icon">${icon('clock',28)}</div><div><strong>Recently played</strong><span id="recent-track-count">0 tracks</span></div></div>
@@ -133,10 +133,10 @@ document.querySelector('#app').innerHTML = `
 
     <section class="albums-page" id="albums-page" aria-labelledby="albums-page-title">
       <div id="albums-browser">
-        <span class="section-kicker">YOUR LIBRARY</span>
+        <span class="section-kicker">CATALOG</span>
         <h1 id="albums-page-title">Albums</h1>
-        <p class="albums-page-intro">Browse albums from your local music library.</p>
-        <div class="albums-list-head"><h2>Your albums</h2><span id="albums-count"></span></div>
+        <p class="albums-page-intro">Browse albums from the catalog.</p>
+        <div class="albums-list-head"><h2>Albums</h2><span id="albums-count"></span></div>
         <div class="album-grid" id="album-grid"></div>
         <p id="albums-empty" class="search-page-empty"></p>
       </div>
@@ -157,21 +157,21 @@ document.querySelector('#app').innerHTML = `
     </section>
 
     <section class="radio-page" id="radio-page" aria-labelledby="radio-page-title">
-      <span class="section-kicker">MADE FROM YOUR MUSIC</span>
+      <span class="section-kicker">FROM THE CATALOG</span>
       <h1 id="radio-page-title">Radio</h1>
-      <p class="radio-page-intro">A continuous, shuffled station made from the Tempo library. Tracks play without repeating until the station cycles through the music.</p>
+      <p class="radio-page-intro">A continuous shuffled station from The Café Between Armageddons catalog. Tracks play without repeating until the full cycle ends.</p>
       <article class="radio-station-card">
         <div class="radio-station-art" aria-hidden="true"><div class="radio-orbit orbit-two"></div><div class="radio-station-disc"><img class="radio-spiral-image" src="/images/radio-spiral.png" alt=""></div></div>
-        <div class="radio-station-copy"><span class="eyebrow">YOUR PERSONAL STATION</span><h2>Tempo Radio</h2><p id="radio-station-summary">A new random mix from your library every time.</p><div class="radio-station-actions"><button class="radio-start" id="radio-start">${icon('radio',18)}<span>Start radio</span></button><span id="radio-status" role="status">Ready when you are</span></div></div>
+        <div class="radio-station-copy"><span class="eyebrow">TCBA RADIO</span><h2>TCBA Radio</h2><p id="radio-station-summary">A shuffled mix from the catalog every time you start.</p><div class="radio-station-actions"><button class="radio-start" id="radio-start">${icon('radio',18)}<span>Start radio</span></button><span id="radio-status" role="status">Ready when you are</span></div></div>
       </article>
-      <div class="radio-library-head"><h2>In your station</h2><span id="radio-track-count">0 tracks</span></div>
+      <div class="radio-library-head"><h2>In the station</h2><span id="radio-track-count">0 tracks</span></div>
       <div id="radio-track-list" class="radio-track-list"></div>
       <p id="radio-empty" class="search-page-empty"></p>
     </section>
 
     <section class="playlists-page" id="playlists-page" aria-labelledby="playlists-page-title">
       <div id="playlists-browser">
-        <span class="section-kicker">YOUR COLLECTION</span>
+        <span class="section-kicker">YOUR PLAYLISTS</span>
         <div class="playlists-page-heading"><div><h1 id="playlists-page-title">Playlists</h1><p class="playlists-page-intro">Collect the music you want to hear together.</p></div><button id="playlist-create-page" class="playlist-action">${icon('plus',17)}<span>Create playlist</span></button></div>
         <form id="playlist-create-form" class="playlist-create-form" hidden>
           <label for="playlist-create-name">Playlist name</label>
@@ -200,7 +200,7 @@ document.querySelector('#app').innerHTML = `
           </div>
         </div>
         <div id="playlist-track-picker" class="playlist-track-picker" hidden>
-          <h2>Add tracks from your library</h2>
+          <h2>Add tracks from the catalog</h2>
           <div id="playlist-track-options"></div>
           <p id="playlist-picker-empty" class="search-page-empty"></p>
           <button id="playlist-add-selected" class="playlist-action" type="button">Add selected tracks</button>
@@ -216,23 +216,23 @@ document.querySelector('#app').innerHTML = `
       <div class="hero-art" id="featured-album-art-link" role="link" tabindex="0" aria-label="Open featured album"><div class="sun"></div><div class="landscape l1"></div><div class="landscape l2"></div><div class="vinyl"></div><div class="hero-album-text"></div><div class="featured-now-playing"><span class="mix-equalizer"><i></i><i></i><i></i><i></i></span><span class="featured-current-track"></span><button class="featured-track-heart" type="button">${icon('heart',16)}</button></div></div>
     </section>
 
-    <section class="section"><div class="section-head"><div><span class="section-kicker">MADE FOR YOU</span><h2>Your daily mixes</h2></div><button class="show-all">Show all ${icon('chevron',15)}</button></div>
+    <section class="section"><div class="section-head"><div><span class="section-kicker">FROM THE CAFÉ</span><h2>Daily mixes</h2></div><button class="show-all">Show all ${icon('chevron',15)}</button></div>
       <div class="mix-grid" id="daily-mixes-grid"></div>
       <p class="daily-mixes-empty" id="daily-mixes-empty"></p>
     </section>
 
-    <section class="section library-section"><div class="section-head"><div><h2>All tracks</h2></div></div><p class="library-empty" id="library-empty">${canManageMusic ? 'Add audio files using Manage music to see and play them here.' : 'No tracks have been published yet.'}</p><div class="local-track-list" id="local-track-list"></div></section>
+    <section class="section library-section"><div class="section-head"><div><h2>All tracks</h2></div></div><p class="library-empty" id="library-empty">${canManageMusic ? 'Add audio files in Manage music to publish them here.' : 'No tracks have been published yet.'}</p><div class="local-track-list" id="local-track-list"></div></section>
     </div>
   </main>
 
   <aside class="queue">
     <div class="queue-head"><h2>Up next</h2><button aria-label="More options">${icon('more',20)}</button></div>
-    <div class="now-playing"><span class="eyebrow">NOW PLAYING</span><button class="small-cover track-cover-button" id="now-playing-cover" type="button" aria-label="Track details"><img src="${PLACEHOLDER_COVER}" alt=""><div class="equalizer"><i></i><i></i><i></i><i></i></div></button><h3>Nothing playing</h3><p>Choose a track from the library</p></div>
+    <div class="now-playing"><span class="eyebrow">NOW PLAYING</span><button class="small-cover track-cover-button" id="now-playing-cover" type="button" aria-label="Track details"><img src="${PLACEHOLDER_COVER}" alt=""><div class="equalizer"><i></i><i></i><i></i><i></i></div></button><h3>Nothing playing</h3><p>Choose a track from the catalog</p></div>
     <div class="queue-list"></div>
   </aside>
 
   <footer class="player">
-    <div class="player-track"><button class="track-cover-button" id="player-track-cover" type="button" aria-label="Track details"><img src="${PLACEHOLDER_COVER}" alt=""></button><div><h3>Nothing playing</h3><p>Choose a track from the library</p></div><button class="player-heart">${icon('heart',18)}</button></div>
+    <div class="player-track"><button class="track-cover-button" id="player-track-cover" type="button" aria-label="Track details"><img src="${PLACEHOLDER_COVER}" alt=""></button><div><h3>Nothing playing</h3><p>Choose a track from the catalog</p></div><button class="player-heart">${icon('heart',18)}</button></div>
     <div class="player-center"><div class="controls"><button class="shuffle-button" aria-label="Shuffle">${icon('shuffle',17)}</button><button class="previous-button" aria-label="Previous track">${icon('previous',18)}</button><button class="main-play" aria-label="Play"><span class="play-triangle"></span></button><button class="next-button" aria-label="Next track">${icon('next',18)}</button><button aria-label="Queue">${icon('list',18)}</button></div><div class="progress"><span>00:00</span><input class="seek-slider" type="range" min="0" max="1000" value="0" aria-label="Seek"><span>00:00</span></div></div>
     <div class="player-volume"><button class="mute-button" aria-label="Mute">${icon('volume',18)}</button><input class="volume-slider" type="range" min="0" max="1" step="0.01" value="0.68" aria-label="Volume"></div>
   </footer>
@@ -252,7 +252,7 @@ document.querySelector('#app').innerHTML = `
   ${canManageMusic ? `<div class="admin-backdrop" id="admin-backdrop" hidden>
     <section class="admin-panel" role="dialog" aria-modal="true" aria-labelledby="admin-title">
       <button class="admin-close" id="close-admin" aria-label="Close">×</button>
-      <span class="section-kicker">LOCAL LIBRARY</span>
+      <span class="section-kicker">PROJECT MUSIC</span>
       <h2 id="admin-title">Manage music</h2>
       <p class="admin-intro">Add music here to save it directly into the project. When you are ready, build and deploy the site to publish your changes.</p>
       <div class="admin-tabs" role="tablist" aria-label="Music management sections">
@@ -291,7 +291,7 @@ document.querySelector('#app').innerHTML = `
       <div id="admin-panel-mixes" class="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-mixes" hidden>
       <form id="mix-form" class="mix-form">
         <div class="admin-library-head"><h3 id="mix-form-title">Create a mix</h3></div>
-        <p class="album-form-intro">Choose a name and select tracks from your library. Add new tracks using the form above.</p>
+        <p class="album-form-intro">Choose a name and select tracks from the catalog. Add new tracks using the form above.</p>
         <div class="admin-fields">
           <label>Mix name <input id="mix-title" maxlength="120" required placeholder="e.g. Night Drive"></label>
           <label>Description <input id="mix-description" maxlength="180" placeholder="Optional"></label>
@@ -661,7 +661,7 @@ function renderDailyMixCards() {
   empty.textContent = availableMixes.length
     ? ''
     : canManageMusic
-      ? 'Create a mix in Manage music to feature your curated tracks here.'
+      ? 'Create a mix in Manage music to feature curated tracks here.'
       : 'No mixes have been published yet.'
   updatePlayer()
 }
@@ -943,14 +943,14 @@ function updatePlayer() {
   playerCoverButton.setAttribute('aria-label', track ? `Track details: ${track.title}` : 'No track playing')
   nowPlayingCoverButton.setAttribute('aria-label', track ? `Track details: ${track.title}` : 'No track playing')
   document.querySelector('.player-track h3').textContent = track?.title || 'Nothing playing'
-  document.querySelector('.player-track p').textContent = track?.artist || 'Choose a track from your library'
+  document.querySelector('.player-track p').textContent = track?.artist || 'Choose a track from the catalog'
   document.querySelector('.player-track img').src = track ? coverFor(track) : PLACEHOLDER_COVER
   document.querySelector('.now-playing .small-cover img').src = track ? coverFor(track) : PLACEHOLDER_COVER
   document.querySelector('.now-playing .small-cover img').alt = track?.title || 'No track playing'
   nowPlayingCoverButton.classList.toggle('is-playing', isPlaying)
   document.querySelector('.now-playing h3').textContent = track?.title || 'Nothing playing'
   document.querySelector('.now-playing p').textContent = track?.artist ||
-    (canManageMusic ? 'Add music to your library' : 'Choose a track from the library')
+    (canManageMusic ? 'Add music in Manage music' : 'Choose a track from the catalog')
   document.querySelector('.now-playing .equalizer').classList.toggle('visible', isPlaying)
   document.querySelector('.progress > span:first-child').textContent = formatTime(player.currentTime)
   document.querySelector('.progress > span:last-child').textContent = formatTime(player.duration || track?.duration || 0)
@@ -1078,7 +1078,7 @@ function renderQueue() {
   if (!activePlaylist().length) {
     const empty = document.createElement('p')
     empty.className = 'queue-empty'
-    empty.textContent = 'Your local queue will appear here.'
+    empty.textContent = 'Up next will appear here.'
     list.append(empty)
   }
 }
@@ -1087,7 +1087,7 @@ async function playTrack(track, options) {
   if (!track?.audio && !track?.audioUrl) {
     showAdminMessage(canManageMusic
       ? 'This sample track has no audio file. Add your own audio in Manage music.'
-      : 'This preview is not part of the published music library yet.', true)
+      : 'This preview is not part of the published catalog yet.', true)
     if (adminBackdrop) adminBackdrop.hidden = false
     return
   }
@@ -1475,7 +1475,7 @@ document.querySelectorAll('.track-row[data-track] .track-play').forEach(button =
   else {
     showAdminMessage(canManageMusic
       ? 'This sample track has no audio file. Add your own audio in Manage music.'
-      : 'This preview is not part of the published music library yet.', true)
+      : 'This preview is not part of the published catalog yet.', true)
     if (adminBackdrop) adminBackdrop.hidden = false
   }
 }))
