@@ -213,7 +213,7 @@
 .track-play-overlay.is-playing i:first-child{width:3px;height:10px;margin:0;border:0;border-radius:1px;background:#fff}
 .track-play-overlay.is-playing i:last-child{display:block;width:3px;height:10px;border-radius:1px;background:#fff}
 .local-track-row.is-playing .track-name h3,.recent-track-row.is-playing .track-name h3{color:#ef5b45}
-.local-track-row.is-playing .track-play,.recent-track-row.is-playing .track-play{background:#fff0ed}
+.local-track-row.is-playing .track-play,.recent-track-row.is-playing .track-play{background:transparent}
 .track-row.is-playing .track-play img{animation:track-cover-spin 5s linear infinite}
 @keyframes track-cover-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.track-row.is-playing .track-play img{animation:none}}
