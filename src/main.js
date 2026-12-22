@@ -43,7 +43,8 @@ const icon = (name, size=20) => {
     list:`<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>`,
     volume:`<path d="M11 5 6 9H3v6h3l5 4V5ZM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>`,
     more:`<circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/>`,
-    chevron:`<path d="m9 18 6-6-6-6"/>`
+    chevron:`<path d="m9 18 6-6-6-6"/>`,
+    menu:`<path d="M4 7h16M4 12h16M4 17h16"/>`
   }
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]||''}</svg>`
 }
