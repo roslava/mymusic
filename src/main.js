@@ -39,6 +39,7 @@ const icon = (name, size=20) => {
     shuffle:`<path d="M3 7h3c4 0 4 10 8 10h7M18 14l3 3-3 3M3 17h3c1.5 0 2.5-1.3 3.5-3M18 4l3 3-3 3M14 7h7"/>`,
     previous:`<path d="M6 5v14M18 5l-9 7 9 7V5Z"/>`,
     next:`<path d="M18 5v14M6 5l9 7-9 7V5Z"/>`,
+    play:`<path d="M9 6.2v11.6L18.5 12 9 6.2Z" fill="currentColor" stroke="none"/>`,
     pause:`<path d="M8 5v14M16 5v14"/>`,
     list:`<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>`,
     volume:`<path d="M11 5 6 9H3v6h3l5 4V5ZM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>`,
@@ -148,7 +149,7 @@ document.querySelector('#app').innerHTML = `
             <h1 id="album-detail-title"></h1>
             <p id="album-detail-artist"></p>
             <span id="album-detail-count"></span>
-            <button class="album-play-button" id="album-play" type="button">${icon('previous',16)}<span>Play album</span></button>
+            <button class="album-play-button" id="album-play" type="button">${icon('play',16)}<span>Play album</span></button>
           </div>
         </div>
         <div class="track-table album-track-list" id="album-track-list"></div>
@@ -192,7 +193,7 @@ document.querySelector('#app').innerHTML = `
             <h1 id="playlist-detail-title"></h1>
             <span id="playlist-detail-count"></span>
             <div class="playlist-detail-actions">
-              <button id="playlist-play" class="playlist-action" type="button">${icon('previous',16)}<span>Play playlist</span></button>
+              <button id="playlist-play" class="playlist-action" type="button">${icon('play',16)}<span>Play playlist</span></button>
               <button id="playlist-add-tracks" class="playlist-secondary" type="button">${icon('plus',16)}<span>Add tracks</span></button>
               <button id="playlist-delete" class="playlist-delete" type="button">Delete playlist</button>
             </div>
@@ -211,7 +212,7 @@ document.querySelector('#app').innerHTML = `
 
     <div class="home-view" id="home-view">
     <section class="hero">
-      <div class="hero-copy"><span class="eyebrow">ALBUM OF THE WEEK</span><h1><button id="featured-album-title" type="button" aria-label="Open featured album"></button></h1><p id="featured-album-artist"></p><div class="hero-actions"><button class="play-hero" id="play-featured-album"><b>${icon('previous',16)}</b><span>Play now</span></button></div></div>
+      <div class="hero-copy"><span class="eyebrow">ALBUM OF THE WEEK</span><h1><button id="featured-album-title" type="button" aria-label="Open featured album"></button></h1><p id="featured-album-artist"></p><div class="hero-actions"><button class="play-hero" id="play-featured-album"><b>${icon('play',16)}</b><span>Play now</span></button></div></div>
       <div class="hero-art" id="featured-album-art-link" role="link" tabindex="0" aria-label="Open featured album"><div class="sun"></div><div class="landscape l1"></div><div class="landscape l2"></div><div class="vinyl"></div><div class="hero-album-text"></div><div class="featured-now-playing"><span class="mix-equalizer"><i></i><i></i><i></i><i></i></span><span class="featured-current-track"></span><button class="featured-track-heart" type="button">${icon('heart',16)}</button></div></div>
     </section>
 
@@ -646,7 +647,7 @@ function renderDailyMixCards() {
     play.className = 'cover-play'
     play.dataset.mixId = mix.id
     play.setAttribute('aria-label', `Play ${mix.title}`)
-    play.innerHTML = icon('previous', 18)
+    play.innerHTML = icon('play', 18)
     play.addEventListener('click', () => playDailyMix(mix.id))
     cover.append(image, nowPlaying, play)
     const title = document.createElement('h3')
@@ -915,7 +916,7 @@ function updatePlayer() {
     ? 'Pause album of the week'
     : 'Play album of the week')
   featuredPlayButton.querySelector('b').innerHTML = icon(
-    isPlayingFeaturedAlbum && isPlaying ? 'pause' : 'previous',
+    isPlayingFeaturedAlbum && isPlaying ? 'pause' : 'play',
     16
   )
   featuredPlayButton.querySelector('span').textContent =
@@ -1010,7 +1011,7 @@ function updatePlayer() {
     }
     button.classList.toggle('is-playing', playing)
     button.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${mix?.title || 'mix'}`)
-    button.innerHTML = playing ? icon('pause', 18) : icon('previous', 18)
+    button.innerHTML = playing ? icon('pause', 18) : icon('play', 18)
   })
   updatePlayerLikeButton()
   trackDetails.render()
