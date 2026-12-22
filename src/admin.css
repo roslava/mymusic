@@ -55,7 +55,7 @@
 .track-row>.track-album{flex:0 1 18%;min-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .track-row>.track-like{flex:0 0 30px}
 .track-row>.track-actions{flex:0 0 34px}
-.track-row>.track-time{flex:0 0 48px}
+.track-row>.track-time{flex:0 0 88px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .track-like{width:28px;height:30px;display:flex;align-items:center;justify-content:center;color:#b5b8b2}
 .track-like:hover,.track-like.liked{color:#ef5b45}
 .track-like.liked svg{fill:#ef5b45}

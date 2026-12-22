@@ -11,8 +11,9 @@ export function createTrackDetails({ getPlayer, getLikedTrackIds, coverFor, form
     document.querySelector('#track-details-title').textContent = track?.title || ''
     document.querySelector('#track-details-artist').textContent = track?.artist || ''
     document.querySelector('#track-details-album').textContent = track?.album || 'Single'
-    document.querySelector('#track-details-duration').textContent =
-      track ? formatTime(track.duration || getPlayer().duration || 0) : ''
+    document.querySelector('#track-details-duration').textContent = track
+      ? `${formatTime(getPlayer().currentTime)} / ${formatTime(track.duration || getPlayer().duration || 0)}`
+      : ''
     document.querySelector('#track-details-status').textContent =
       getPlayer().isPlaying ? 'Now playing' : 'Paused'
     const liked = Boolean(track && getLikedTrackIds().includes(track.id))

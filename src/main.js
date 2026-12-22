@@ -230,7 +230,7 @@ document.querySelector('#app').innerHTML = `
 
   <footer class="player">
     <div class="player-track"><button class="track-cover-button" id="player-track-cover" type="button" aria-label="Track details"><img src="${recent[0].img}" alt=""></button><div><h3>Neon Skyline</h3><p>Arden &amp; The Echo</p></div><button class="player-heart">${icon('heart',18)}</button></div>
-    <div class="player-center"><div class="controls"><button class="shuffle-button" aria-label="Shuffle">${icon('shuffle',17)}</button><button class="previous-button" aria-label="Previous track">${icon('previous',18)}</button><button class="main-play" aria-label="Play"><span class="play-triangle"></span></button><button class="next-button" aria-label="Next track">${icon('next',18)}</button><button aria-label="Queue">${icon('list',18)}</button></div><div class="progress"><span>0:00</span><input class="seek-slider" type="range" min="0" max="1000" value="0" aria-label="Seek"><span>0:00</span></div></div>
+    <div class="player-center"><div class="controls"><button class="shuffle-button" aria-label="Shuffle">${icon('shuffle',17)}</button><button class="previous-button" aria-label="Previous track">${icon('previous',18)}</button><button class="main-play" aria-label="Play"><span class="play-triangle"></span></button><button class="next-button" aria-label="Next track">${icon('next',18)}</button><button aria-label="Queue">${icon('list',18)}</button></div><div class="progress"><span>00:00</span><input class="seek-slider" type="range" min="0" max="1000" value="0" aria-label="Seek"><span>00:00</span></div></div>
     <div class="player-volume"><button class="mute-button" aria-label="Mute">${icon('volume',18)}</button><input class="volume-slider" type="range" min="0" max="1" step="0.01" value="0.68" aria-label="Volume"></div>
   </footer>
 
@@ -885,8 +885,11 @@ const playlistPages = createPlaylistPages({
 })
 
 function formatTime(seconds) {
-  if (!Number.isFinite(seconds)) return '0:00'
-  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
+  if (!Number.isFinite(seconds)) return '00:00'
+  const total = Math.max(0, Math.floor(seconds))
+  const minutes = Math.floor(total / 60)
+  const secs = total % 60
+  return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
 }
 
 function updatePlayer() {
@@ -962,6 +965,13 @@ function updatePlayer() {
     }
     row.classList.toggle('is-current-track', current)
     row.classList.toggle('is-playing', playing)
+    const timeEl = row.querySelector('.track-time')
+    if (timeEl) {
+      const total = player.duration || rowTrack.duration || 0
+      timeEl.textContent = current
+        ? `${formatTime(player.currentTime)} / ${formatTime(total)}`
+        : formatTime(rowTrack.duration || 0)
+    }
     play.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${rowTrack.title}`)
     if (!image) {
       image = document.createElement('img')
