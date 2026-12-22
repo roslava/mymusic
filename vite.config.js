@@ -63,18 +63,38 @@ function localMusicAdmin() {
     return path.join(root, 'public', 'music', folder, `${id}.${match[1].toLowerCase()}`)
   }
 
+  function isPrivateHostname(hostname) {
+    if (!hostname) return false
+    const name = hostname.replace(/^\[(.*)\]$/, '$1').toLowerCase()
+    if (name === 'localhost' || name === '127.0.0.1' || name === '::1' || name === '0.0.0.0') {
+      return true
+    }
+    if (name.endsWith('.local')) return true
+    const parts = name.split('.').map(part => Number(part))
+    if (parts.length === 4 && parts.every(part => Number.isInteger(part) && part >= 0 && part <= 255)) {
+      const [a, b] = parts
+      if (a === 10 || a === 127) return true
+      if (a === 192 && b === 168) return true
+      if (a === 172 && b >= 16 && b <= 31) return true
+      if (a === 169 && b === 254) return true
+    }
+    return false
+  }
+
   function isLocalRequest(request) {
     const origin = request.headers.origin
     const host = request.headers.host
-    if (!origin || !host) return false
+    if (!host) return false
     try {
-      const originUrl = new URL(origin)
       const hostUrl = new URL(`http://${host}`)
-      const localHosts = new Set(['localhost', '127.0.0.1', '::1'])
+      if (!isPrivateHostname(hostUrl.hostname)) return false
+      // Same-origin browser requests always send Origin for these POSTs.
+      // Allow missing Origin for same-machine tools while still requiring a private host.
+      if (!origin) return true
+      const originUrl = new URL(origin)
       return originUrl.protocol === 'http:' &&
         originUrl.host === hostUrl.host &&
-        localHosts.has(originUrl.hostname) &&
-        localHosts.has(hostUrl.hostname)
+        isPrivateHostname(originUrl.hostname)
     } catch {
       return false
     }
