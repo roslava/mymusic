@@ -53,7 +53,7 @@ async function removeUploadedAsset(path, type) {
   await adminRequest(`assets/${type}/${filename}`, { method: 'DELETE' })
 }
 
-export async function publishTrack({ title, artist, album, audioFile, coverFile, duration }) {
+export async function publishTrack({ title, artist, album, lyrics, audioFile, coverFile, duration }) {
   const id = crypto.randomUUID()
   const uploadedAssets = []
   try {
@@ -64,11 +64,12 @@ export async function publishTrack({ title, artist, album, audioFile, coverFile,
     const { track } = await adminRequest('tracks', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, title, artist, album, duration, audio, cover })
+      body: JSON.stringify({ id, title, artist, album, lyrics, duration, audio, cover })
     })
     const baseUrl = new URL(import.meta.env.BASE_URL, window.location.origin)
     return {
       ...track,
+      lyrics: typeof track.lyrics === 'string' ? track.lyrics : (lyrics || ''),
       audio: null,
       cover: null,
       audioUrl: catalogAssetUrl(track.audio, baseUrl),
@@ -82,6 +83,18 @@ export async function publishTrack({ title, artist, album, audioFile, coverFile,
 
 export async function removePublishedTrack(id) {
   await adminRequest(`tracks/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+export async function updatePublishedTrackLyrics(id, lyrics) {
+  const { track } = await adminRequest(`tracks/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lyrics: lyrics || '' })
+  })
+  return {
+    ...track,
+    lyrics: typeof track.lyrics === 'string' ? track.lyrics : ''
+  }
 }
 
 export async function saveFeaturedAlbumToCatalog({ title, artist, trackIds, coverFile, coverPath }) {
@@ -178,6 +191,7 @@ export async function loadPublicCatalog() {
       title: entry.title.trim(),
       artist: entry.artist.trim(),
       album: typeof entry.album === 'string' ? entry.album.trim() : '',
+      lyrics: typeof entry.lyrics === 'string' ? entry.lyrics : '',
       duration: Number.isFinite(entry.duration) && entry.duration > 0 ? entry.duration : 0,
       audioUrl: catalogAssetUrl(entry.audio, baseUrl),
       coverUrl: entry.cover ? catalogAssetUrl(entry.cover, baseUrl) : null,

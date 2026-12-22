@@ -194,6 +194,11 @@ function localMusicAdmin() {
               respond(response, 409, { error: 'This track is already in the catalog.' })
               return
             }
+            const lyrics = typeof entry.lyrics === 'string' ? entry.lyrics.trim() : ''
+            if (lyrics.length > 20000) {
+              respond(response, 400, { error: 'Lyrics are too long (max 20000 characters).' })
+              return
+            }
             const track = {
               id: entry.id,
               title: entry.title.trim(),
@@ -201,12 +206,38 @@ function localMusicAdmin() {
               album: typeof entry.album === 'string' ? entry.album.trim() : '',
               audio: entry.audio,
               ...(entry.cover ? { cover: entry.cover } : {}),
+              ...(lyrics ? { lyrics } : {}),
               duration: Number.isFinite(entry.duration) && entry.duration > 0 ? entry.duration : 0,
               addedAt: Date.now()
             }
             catalog.tracks.push(track)
             await writeCatalog(catalogPath, catalog)
             respond(response, 201, { track })
+            return
+          }
+
+          const updateTrack = /^\/tracks\/([\da-f-]{36})$/i.exec(route)
+          if (request.method === 'PUT' && updateTrack && uuidPattern.test(updateTrack[1])) {
+            const entry = await readJson(request)
+            const { catalogPath, catalog } = await readCatalog()
+            const index = catalog.tracks.findIndex(track => track.id === updateTrack[1])
+            if (index < 0) {
+              respond(response, 404, { error: 'Track not found.' })
+              return
+            }
+            const current = catalog.tracks[index]
+            if (entry && typeof entry.lyrics === 'string') {
+              const lyrics = entry.lyrics.trim()
+              if (lyrics.length > 20000) {
+                respond(response, 400, { error: 'Lyrics are too long (max 20000 characters).' })
+                return
+              }
+              if (lyrics) current.lyrics = lyrics
+              else delete current.lyrics
+            }
+            catalog.tracks[index] = current
+            await writeCatalog(catalogPath, catalog)
+            respond(response, 200, { track: current })
             return
           }
 

@@ -164,7 +164,7 @@
 .admin-library-head h3{font:700 15px 'Inter';margin:0}
 .admin-library-head span{font-size:11px;color:#9a9d99}
 .admin-track-list{display:flex;flex-direction:column}
-.admin-track{min-height:60px;display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:11px;border-bottom:1px solid #ededE7}
+.admin-track{min-height:60px;display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:11px;border-bottom:1px solid #ededE7;padding:10px 0}
 .admin-track img{width:40px;height:40px;object-fit:cover;border-radius:5px}
 .admin-track div{display:flex;flex-direction:column;gap:4px;min-width:0}
 .admin-track strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -248,3 +248,13 @@
 .controls button:disabled,.seek-slider:disabled{opacity:.35;cursor:not-allowed}
 @media(max-width:760px){.admin-backdrop{padding:10px}.admin-panel{max-height:calc(100vh - 20px);padding:24px 18px}.admin-fields{grid-template-columns:1fr}.admin-entry{display:none}.admin-shortcut{width:34px;height:34px;justify-content:center;padding:0}.admin-shortcut span{display:none}.main header{gap:8px}.top-search-wrap{width:calc(100% - 90px);flex-shrink:0}.search-page,.radio-page,.liked-page,.recent-page{margin:24px auto;padding:0}.search-page h1,.radio-page h1,.liked-page h1,.recent-page h1{font-size:32px}.radio-station-card{grid-template-columns:120px 1fr;min-height:180px}.radio-station-copy{padding:20px 16px}.radio-station-copy h2{font-size:21px}.radio-station-art{min-height:180px}.radio-station-disc{width:56px;height:56px}.radio-station-disc svg{width:30px;height:30px}.liked-track-list .track-album,.local-track-list .track-album,.recent-section .track-album,.recent-page-track-list .track-album{display:none}.liked-track-list .track-row>span,.local-track-list .track-row>span,.recent-page-track-list .track-row>span{display:none}}
 @media(max-width:760px){.albums-page{margin:24px auto;padding:0}.albums-page h1{font-size:32px}.album-grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:18px 12px}.album-detail-head{align-items:center;gap:16px}.album-detail-head>img{width:38%;max-width:170px}.album-detail-copy h1{font-size:25px}.album-track-list .track-album,.album-track-list .track-row>span{display:none}}
+
+.track-lyrics-field{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:12px;color:#666}
+.track-lyrics-field textarea{width:100%;min-height:140px;resize:vertical;padding:10px 12px;border:1px solid #e0e0d8;border-radius:8px;background:#fff;color:inherit;font:500 13px/1.45 'Inter',sans-serif}
+.admin-track{align-items:start}
+.admin-track-lyrics{margin-top:8px;width:100%;grid-column:1/-1}
+.admin-track-lyrics summary{cursor:pointer;font-size:12px;color:#777;font-weight:600}
+.admin-track-lyrics textarea{width:100%;margin-top:8px;min-height:110px;resize:vertical;padding:8px 10px;border:1px solid #e0e0d8;border-radius:8px;font:500 12px/1.45 'Inter',sans-serif}
+.admin-track-lyrics .admin-lyrics-actions{display:flex;gap:8px;margin-top:8px}
+.admin-track-lyrics .admin-lyrics-save{padding:6px 12px;border-radius:8px;background:#ef5b45;color:#fff;font-size:12px;font-weight:700}
+:root[data-theme="dark"] .track-lyrics-field textarea,:root[data-theme="dark"] .admin-track-lyrics textarea{background:#252a26;border-color:#414842;color:#eee}

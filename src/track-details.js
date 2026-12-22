@@ -14,6 +14,13 @@ export function createTrackDetails({ getPlayer, getLikedTrackIds, coverFor, form
     document.querySelector('#track-details-duration').textContent = track
       ? `${formatTime(getPlayer().currentTime)} / ${formatTime(track.duration || getPlayer().duration || 0)}`
       : ''
+    const lyrics = typeof track?.lyrics === 'string' ? track.lyrics.trim() : ''
+    const lyricsBlock = document.querySelector('#track-details-lyrics-block')
+    const lyricsEl = document.querySelector('#track-details-lyrics')
+    if (lyricsBlock && lyricsEl) {
+      lyricsBlock.hidden = !lyrics
+      lyricsEl.textContent = lyrics
+    }
     document.querySelector('#track-details-status').textContent =
       getPlayer().isPlaying ? 'Now playing' : 'Paused'
     const liked = Boolean(track && getLikedTrackIds().includes(track.id))

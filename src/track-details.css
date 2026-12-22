@@ -21,3 +21,35 @@
 .track-details-like:hover{background:#e34f39}
 .track-details-like.liked svg{fill:white}
 .track-details-like:disabled{opacity:.5}
+
+.track-details-lyrics-block {
+  margin-top: 18px;
+  width: 100%;
+  text-align: left;
+}
+.track-details-lyrics-block h3 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #8a908a;
+}
+.track-details-lyrics {
+  margin: 0;
+  max-height: min(40vh, 320px);
+  overflow: auto;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.04);
+  color: inherit;
+  font: 500 14px/1.55 'Inter', sans-serif;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+:root[data-theme="dark"] .track-details-lyrics {
+  background: rgba(255, 255, 255, 0.06);
+}
+:root[data-theme="dark"] .track-details-lyrics-block h3 {
+  color: #9aa39a;
+}

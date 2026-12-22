@@ -250,6 +250,10 @@ document.querySelector('#app').innerHTML = `
       <p class="track-details-artist" id="track-details-artist"></p>
       <div class="track-details-meta"><span id="track-details-album"></span><span id="track-details-duration"></span></div>
       <button class="track-details-like" id="track-details-like" type="button"></button>
+      <div class="track-details-lyrics-block" id="track-details-lyrics-block" hidden>
+        <h3 id="track-details-lyrics-title">Lyrics</h3>
+        <pre class="track-details-lyrics" id="track-details-lyrics"></pre>
+      </div>
     </section>
   </div>
 
@@ -274,6 +278,7 @@ document.querySelector('#app').innerHTML = `
           <label>Album <input id="track-album" name="album" type="text" maxlength="120" placeholder="Leave empty for a single"></label>
           <label>Cover image <input id="cover-file" type="file" accept="image/*"></label>
         </div>
+        <label class="track-lyrics-field">Lyrics <textarea id="track-lyrics" name="lyrics" rows="8" maxlength="20000" placeholder="Optional. One line per verse line."></textarea></label>
         <button class="admin-submit" type="submit">Add track to project</button>
         <p id="admin-message" class="admin-message" role="status"></p>
       </form>
@@ -870,6 +875,13 @@ const musicAdmin = canManageMusic ? createMusicAdmin({
   onTrackAdded: async track => {
     localTracks.unshift(track)
     renderLocalTracks()
+  },
+  onTrackUpdated: async track => {
+    localTracks = localTracks.map(item => item.id === track.id ? { ...item, lyrics: track.lyrics || '' } : item)
+    const current = player.currentTrack
+    if (current?.id === track.id) current.lyrics = track.lyrics || ''
+    renderLocalTracks()
+    trackDetails?.render()
   },
   onRemoveTrack: removeLocalTrack,
   getDailyMixes: () => dailyMixes,

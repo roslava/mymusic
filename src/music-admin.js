@@ -5,7 +5,8 @@ import {
   publishTrack,
   saveDailyMixToCatalog,
   saveFeaturedAlbumToCatalog,
-  saveNotificationsToCatalog
+  saveNotificationsToCatalog,
+  updatePublishedTrackLyrics
 } from './music-catalog.js'
 
 export function createMusicAdmin({
@@ -15,6 +16,7 @@ export function createMusicAdmin({
   coverFor,
   formatTime,
   onTrackAdded,
+  onTrackUpdated,
   onRemoveTrack,
   getDailyMixes,
   onDailyMixesChanged,
@@ -137,7 +139,37 @@ export function createMusicAdmin({
       remove.type = 'button'
       remove.textContent = 'Remove'
       remove.addEventListener('click', () => onRemoveTrack(track))
-      row.append(image, info, remove)
+
+      const lyricsDetails = document.createElement('details')
+      lyricsDetails.className = 'admin-track-lyrics'
+      const summary = document.createElement('summary')
+      const hasLyrics = Boolean(typeof track.lyrics === 'string' && track.lyrics.trim())
+      summary.textContent = hasLyrics ? 'Edit lyrics' : 'Add lyrics'
+      const textarea = document.createElement('textarea')
+      textarea.maxLength = 20000
+      textarea.rows = 6
+      textarea.placeholder = 'Optional. One line per verse line.'
+      textarea.value = typeof track.lyrics === 'string' ? track.lyrics : ''
+      const actions = document.createElement('div')
+      actions.className = 'admin-lyrics-actions'
+      const save = document.createElement('button')
+      save.type = 'button'
+      save.className = 'admin-lyrics-save'
+      save.textContent = 'Save lyrics'
+      save.addEventListener('click', async () => {
+        try {
+          const updated = await updatePublishedTrackLyrics(track.id, textarea.value)
+          await onTrackUpdated?.({ ...track, lyrics: updated.lyrics || '' })
+          showAdminMessage('Lyrics saved to the project.')
+          renderTracks()
+        } catch (error) {
+          showAdminMessage(`Couldn't save lyrics: ${error.message}`, true)
+        }
+      })
+      actions.append(save)
+      lyricsDetails.append(summary, textarea, actions)
+
+      row.append(image, info, remove, lyricsDetails)
       return row
     }))
     document.querySelector('#track-count').textContent =
@@ -365,6 +397,7 @@ export function createMusicAdmin({
     const title = document.querySelector('#track-title').value.trim()
     const artist = document.querySelector('#track-artist').value.trim()
     const album = document.querySelector('#track-album').value.trim()
+    const lyrics = document.querySelector('#track-lyrics')?.value.trim() || ''
     if (!title || !artist) {
       showAdminMessage('Track title and artist are required.', true)
       return
@@ -382,6 +415,7 @@ export function createMusicAdmin({
         title,
         artist,
         album,
+        lyrics,
         audioFile,
         coverFile: coverFile || null,
         duration: probe.duration || 0
