@@ -165,7 +165,7 @@ document.querySelector('#app').innerHTML = `
       <h1 id="radio-page-title">Radio</h1>
       <p class="radio-page-intro">A continuous shuffled station from The Café Between Armageddons catalog. Tracks play without repeating until the full cycle ends.</p>
       <article class="radio-station-card">
-        <div class="radio-station-art" aria-hidden="true"><div class="radio-orbit orbit-two"></div><div class="radio-station-disc"><img class="radio-spiral-image" src="/images/radio-spiral.png" alt=""></div></div>
+        <div class="radio-station-art" aria-hidden="true"><div class="radio-orbit orbit-two"></div><div class="radio-station-disc"><img class="radio-spiral-image" src="/images/radio-spiral.svg" alt=""></div></div>
         <div class="radio-station-copy"><span class="eyebrow">TCBA RADIO</span><h2>TCBA Radio</h2><p id="radio-station-summary">A shuffled mix from the catalog every time you start.</p><div class="radio-station-actions"><button class="radio-start" id="radio-start">${icon('radio',18)}<span>Start radio</span></button><span id="radio-status" role="status">Ready when you are</span></div></div>
       </article>
       <div class="radio-library-head"><h2>In the station</h2><span id="radio-track-count">0 tracks</span></div>
