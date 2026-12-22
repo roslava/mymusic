@@ -89,9 +89,8 @@
 .radio-library-head{display:flex;align-items:baseline;justify-content:space-between;margin:30px 0 10px}
 .radio-library-head h2{font:700 17px 'Inter';margin:0}
 .radio-library-head span{font-size:11px;color:#999}
-.radio-track-list .search-result{min-height:56px;border-bottom:1px solid #ededE7;border-radius:0}
-.radio-track-list .search-result>img{width:42px;height:42px}
-.radio-track-list .search-result-info strong{font-size:13px}
+.radio-track-list{display:flex;flex-direction:column;gap:0}
+.radio-track-list .track-row{width:100%}
 .main[data-page="radio"] .radio-track-list:empty+.search-page-empty{display:none}
 .radio-page .search-page-empty{margin-top:12px}
 .search-page h1{font:800 38px 'Inter';letter-spacing:-1.5px;margin:4px 0}

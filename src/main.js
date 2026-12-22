@@ -979,7 +979,7 @@ function updatePlayer() {
   playButton.classList.toggle('paused', !player.paused)
   playButton.setAttribute('aria-label', player.paused ? 'Play' : 'Pause')
   playButton.innerHTML = player.paused ? '<span class="play-triangle"></span>' : '<span class="pause-bars"><i></i><i></i></span>'
-  document.querySelectorAll('.local-track-row,.recent-track-row,.liked-track-row,.album-track-row,.playlist-track-row').forEach(row => {
+  document.querySelectorAll('.local-track-row,.recent-track-row,.liked-track-row,.album-track-row,.playlist-track-row,.radio-track-row').forEach(row => {
     const rowTrack = localTracks.find(item => item.id === row.dataset.trackId)
     if (!rowTrack) return
     const playing = row.dataset.trackId === track?.id && isPlaying
@@ -1255,11 +1255,15 @@ const discoveryPages = createDiscoveryPages({
   getActivePlaylist: activePlaylist,
   coverFor,
   icon,
+  formatTime,
+  getLikedTrackIds: () => likedTrackIds,
   shuffledTracks,
   onPlayTrack: playTrack,
   onPlayLibraryTrack: playLibraryTrack,
   onTuneRadio: tuneRadio,
-  onRenderQueue: renderQueue
+  onToggleLike: toggleLikedTrack,
+  onRenderQueue: renderQueue,
+  onError: message => showAdminMessage(message, true)
 })
 const {
   renderSearchResults,

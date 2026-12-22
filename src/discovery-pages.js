@@ -1,3 +1,4 @@
+import { createTrackRow, updateTrackLikeButton } from './library-pages.js'
 function createSearchResult(track, coverFor, onSelect) {
   const option = document.createElement('button')
   option.className = 'search-result'
@@ -27,11 +28,15 @@ export function createDiscoveryPages({
   getActivePlaylist,
   coverFor,
   icon,
+  formatTime,
+  getLikedTrackIds,
   shuffledTracks,
   onPlayTrack,
   onPlayLibraryTrack,
   onTuneRadio,
-  onRenderQueue
+  onToggleLike,
+  onRenderQueue,
+  onError
 }) {
   function findTracks(query) {
     const normalizedQuery = query.trim().toLocaleLowerCase()
@@ -102,9 +107,16 @@ export function createDiscoveryPages({
     const empty = document.querySelector('#radio-empty')
     const player = getPlayer()
     const tracks = player.isRadio ? getActivePlaylist() : shuffledTracks(getTracks())
-    list.replaceChildren(...tracks.map(track =>
-      createSearchResult(track, coverFor, () => onTuneRadio(track))
-    ))
+    list.replaceChildren(...tracks.map(track => createTrackRow(track, {
+      className: 'radio-track-row',
+      coverFor,
+      formatTime,
+      icon,
+      onPlay: () => onTuneRadio(track),
+      onToggleLike: () => onToggleLike(track),
+      updateLikeButton: (button, item) => updateTrackLikeButton(button, item, getLikedTrackIds(), icon),
+      onError
+    })))
     document.querySelector('#radio-track-count').textContent =
       `${getTracks().length} ${getTracks().length === 1 ? 'track' : 'tracks'}`
     document.querySelector('#radio-station-summary').textContent = getTracks().length

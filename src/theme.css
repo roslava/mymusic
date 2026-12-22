@@ -32,7 +32,7 @@
 :root[data-theme="dark"] .album-track-option,:root[data-theme="dark"] .playlist-track-option{background:#252b26;border-color:#3a413b;color:#e5e9e5}
 :root[data-theme="dark"] .admin-track{border-color:#343a35}
 :root[data-theme="dark"] .admin-track span,:root[data-theme="dark"] .admin-library-head span,:root[data-theme="dark"] .admin-notification small,:root[data-theme="dark"] .album-track-option small,:root[data-theme="dark"] .playlist-track-option small{color:#a0a8a1}
-:root[data-theme="dark"] .search-page-input,:root[data-theme="dark"] .search-page-results .search-result,:root[data-theme="dark"] .radio-track-list .search-result{border-color:#414842}
+:root[data-theme="dark"] .search-page-input,:root[data-theme="dark"] .search-page-results .search-result{border-color:#414842}
 :root[data-theme="dark"] .search-result-info strong{color:#f0f2ef}
 :root[data-theme="dark"] .search-result-info span,:root[data-theme="dark"] .search-result-info small{color:#a5ada6}
 :root[data-theme="dark"] .album-card>img{background:#303731}

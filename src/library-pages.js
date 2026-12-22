@@ -1,6 +1,6 @@
 import { createTrackActions } from './track-actions.js'
 
-function createTrackRow(track, {
+export function createTrackRow(track, {
   className,
   albumTitle = track.album || '—',
   coverFor,
