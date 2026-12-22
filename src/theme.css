@@ -53,4 +53,6 @@
 :root[data-theme="light"] .language-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 9px;border:1px solid #e6e6df;border-radius:18px;color:#626762;font-size:11px;font-weight:700}
 :root[data-theme="light"] .language-toggle:hover{background:#eceee7}
 .theme-toggle span{display:none}
-@media(max-width:760px){.header-actions{gap:6px;flex:none}.main header .top-search-wrap{width:calc(100% - 176px)!important}.language-toggle,.theme-toggle{min-width:32px!important;width:32px;padding:0!important}}
+@media(max-width:760px){.header-actions{gap:6px;flex:none}.main header .top-search-wrap{width:calc(100% - 90px)!important}.sidebar-prefs .language-toggle,.sidebar-prefs .theme-toggle{min-width:0;width:auto;flex:1}}
+
+:root[data-theme="dark"] .sidebar-prefs{border-color:#343a35}

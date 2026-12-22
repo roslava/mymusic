@@ -89,6 +89,10 @@ document.querySelector('#app').innerHTML = `
     <button class="create-playlist" id="create-playlist">${icon('plus',17)}<span>Create playlist</span></button>
     ${canManageMusic ? `<button class="nav-item admin-entry" id="open-admin">${icon('album')}<span>Manage music</span></button>` : ''}
     <div class="playlist-list" id="playlist-list"></div>
+    <div class="sidebar-prefs">
+      <button class="language-toggle" id="language-toggle" type="button"></button>
+      <button class="theme-toggle" id="theme-toggle" type="button"></button>
+    </div>
   </aside>
   <button class="mobile-nav-backdrop" id="mobile-nav-backdrop" type="button" aria-label="Close menu"></button>
 
@@ -99,7 +103,7 @@ document.querySelector('#app').innerHTML = `
         <div class="top-search">${icon('search',18)}<input id="music-search" type="search" role="combobox" aria-label="Search tracks and albums" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" placeholder="Search tracks and albums..." /></div>
         <div class="search-results" id="search-results" role="listbox" aria-label="Music search results" hidden></div>
       </div>
-      <div class="header-actions">${canManageMusic ? `<button class="admin-shortcut" id="open-admin-header" aria-label="Manage music">${icon('album',17)}<span>Manage music</span></button>` : ''}<button class="language-toggle" id="language-toggle" type="button"></button><button class="theme-toggle" id="theme-toggle" type="button"></button><div class="notifications-wrap"><button class="bell" id="notifications-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-panel">${icon('bell',20)}<i hidden></i></button><section class="notifications-panel" id="notifications-panel" aria-label="Notifications" hidden><h2>Notifications</h2><div id="notifications-list"></div></section></div><button class="avatar"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&auto=format&fit=crop" alt="Profile"></button></div>
+      <div class="header-actions">${canManageMusic ? `<button class="admin-shortcut" id="open-admin-header" aria-label="Manage music">${icon('album',17)}<span>Manage music</span></button>` : ''}<div class="notifications-wrap"><button class="bell" id="notifications-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-panel">${icon('bell',20)}<i hidden></i></button><section class="notifications-panel" id="notifications-panel" aria-label="Notifications" hidden><h2>Notifications</h2><div id="notifications-list"></div></section></div></div>
     </header>
 
     <section class="search-page" id="search-page" aria-labelledby="search-page-title">
