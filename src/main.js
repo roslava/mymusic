@@ -1034,12 +1034,32 @@ function updatePlayer() {
 }
 
 let trackVisualizerFrame = 0
+let orbitLevel = 0
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+// Кольцо на странице радио пульсирует по низким частотам
+function updateRadioOrbit(frequencyData) {
+  const orbit = document.querySelector('.orbit-two')
+  if (!orbit) return
+  let bass = 0
+  if (frequencyData && !reducedMotion.matches) {
+    for (let index = 1; index <= 4; index++) bass += frequencyData[index]
+    bass = (bass / (4 * 255)) ** 3
+  }
+  // Растёт сразу, затухает плавно
+  orbitLevel = frequencyData ? Math.max(bass, orbitLevel * 0.9) : 0
+  orbit.style.setProperty('--beat', orbitLevel.toFixed(3))
+}
 
 function updateTrackVisualizer() {
   trackVisualizerFrame = 0
-  if (!player?.isPlaying) return
+  if (!player?.isPlaying) {
+    updateRadioOrbit(null)
+    return
+  }
 
   const frequencyData = player.getFrequencyData()
+  updateRadioOrbit(frequencyData)
   if (frequencyData) {
     document.querySelectorAll('.track-row.is-playing .track-visualizer .audio-spectrum').forEach(spectrum => {
       const bars = spectrum.children
