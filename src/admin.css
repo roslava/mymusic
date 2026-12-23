@@ -257,9 +257,10 @@
 .admin-track-lyrics .admin-lyrics-actions{display:flex;gap:8px;margin-top:8px}
 .admin-track-lyrics .admin-lyrics-save{padding:6px 12px;border-radius:8px;background:#ef5b45;color:#fff;font-size:12px;font-weight:700}
 :root[data-theme="dark"] .track-lyrics-field textarea,:root[data-theme="dark"] .admin-track-lyrics textarea{background:#252a26;border-color:#414842;color:#eee}
-@media(max-width:760px){
+.radio-page{container-type:inline-size}
+@container (max-width:600px){
   /* Вертикальная капсула: текст сверху, полукруг с кольцом снизу */
-  .radio-station-card{--w:min(360px,calc(100vw - 36px));display:flex;flex-direction:column-reverse;width:var(--w);margin-inline:auto;border-radius:12px 12px calc(var(--w)/2) calc(var(--w)/2)}
+  .radio-station-card{--w:min(360px,100cqw);display:flex;flex-direction:column-reverse;width:var(--w);margin-inline:auto;border-radius:12px 12px calc(var(--w)/2) calc(var(--w)/2)}
   .radio-station-art{height:var(--w);flex:none}
   .radio-station-art .orbit-two{width:calc(var(--w) - 60px);height:calc(var(--w) - 60px)}
   .radio-station-disc{width:96px;height:96px}
