@@ -75,7 +75,7 @@
 .radio-spiral-image{position:relative;z-index:1}
 .radio-spiral-image{animation:radio-spiral-spin 8s linear infinite paused}
 .radio-station-card.is-playing-radio .radio-spiral-image{animation:radio-spiral-spin 8s linear infinite,radio-spiral-breathe 2.8s ease-in-out infinite;animation-play-state:running,running}
-@keyframes radio-spiral-spin{from{transform:scaleX(-1) rotate(0deg)}to{transform:scaleX(-1) rotate(360deg)}}
+@keyframes radio-spiral-spin{from{transform:scaleX(-1) rotate(0deg)}to{transform:scaleX(-1) rotate(-360deg)}}
 @keyframes radio-spiral-breathe{0%,100%{scale:1}50%{scale:1.13}}
 @media(prefers-reduced-motion:reduce){.radio-spiral-image{animation:none}}
 .radio-station-copy{padding:34px 30px;align-self:center}
