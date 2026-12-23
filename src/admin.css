@@ -70,12 +70,12 @@
 .radio-orbit{position:absolute;width:240px;height:240px;border:1px solid rgba(255,255,255,.17);border-radius:50%}
 .orbit-two{width:180px;height:180px;border-color:rgb(255 255 255/calc(.25 + var(--beat,0)*.6));transform:scale(calc(1 + var(--beat,0)*.12));box-shadow:0 0 calc(var(--beat,0)*28px) rgb(239 91 69/var(--beat,0))}
 .radio-station-disc{position:relative;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:transparent;color:white}
-.radio-station-disc::before{content:'';position:absolute;inset:5px;border-radius:50%;background:#ef5b45;filter:blur(8px);opacity:.85}
-.radio-spiral-image{display:block;width:64px;height:64px;object-fit:cover;border-radius:50%}
+
+.radio-spiral-image{display:block;width:64px;height:64px;object-fit:cover;border-radius:50%;transform:scaleX(-1)}
 .radio-spiral-image{position:relative;z-index:1}
 .radio-spiral-image{animation:radio-spiral-spin 8s linear infinite paused}
 .radio-station-card.is-playing-radio .radio-spiral-image{animation:radio-spiral-spin 8s linear infinite,radio-spiral-breathe 2.8s ease-in-out infinite;animation-play-state:running,running}
-@keyframes radio-spiral-spin{to{transform:rotate(360deg)}}
+@keyframes radio-spiral-spin{from{transform:scaleX(-1) rotate(0deg)}to{transform:scaleX(-1) rotate(360deg)}}
 @keyframes radio-spiral-breathe{0%,100%{scale:1}50%{scale:1.13}}
 @media(prefers-reduced-motion:reduce){.radio-spiral-image{animation:none}}
 .radio-station-copy{padding:34px 30px;align-self:center}
