@@ -268,3 +268,15 @@
   .radio-station-copy{padding:26px 22px 4px;text-align:center}
   .radio-station-actions{justify-content:center}
 }
+
+/* Эфир: нижний плеер уезжает, громкость переезжает в карточку */
+.player{transition:transform .3s,visibility .3s}
+.radio-volume{display:none;align-items:center;gap:8px}
+.radio-mute{display:flex;color:#fff}
+.radio-mute[aria-label="Unmute"]{opacity:.4}
+.radio-volume-slider{width:90px;accent-color:#ef5b45}
+#app.radio-live .radio-volume{display:flex}
+#app.radio-live:has(.main[data-page="radio"]){padding-bottom:0}
+#app.radio-live:has(.main[data-page="radio"]) .player{transform:translateY(100%);visibility:hidden}
+@media(max-width:760px){#app.radio-live .radio-volume{display:none}}
+@media(prefers-reduced-motion:reduce){.player{transition:none}}

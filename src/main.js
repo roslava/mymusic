@@ -166,7 +166,7 @@ document.querySelector('#app').innerHTML = `
       <p class="radio-page-intro">A continuous shuffled station from The Café Between Armageddons catalog. Tracks play without repeating until the full cycle ends.</p>
       <article class="radio-station-card">
         <div class="radio-station-art" aria-hidden="true"><div class="radio-orbit orbit-two"></div><div class="radio-station-disc"><img class="radio-spiral-image" src="/images/radio-spiral.svg" alt=""></div></div>
-        <div class="radio-station-copy"><span class="eyebrow">TCBA RADIO</span><h2>TCBA Radio</h2><p id="radio-station-summary">A shuffled mix from the catalog every time you start.</p><div class="radio-station-actions"><button class="radio-start" id="radio-start">${icon('radio',18)}<span>Start radio</span></button><span id="radio-status" role="status">Ready when you are</span></div></div>
+        <div class="radio-station-copy"><span class="eyebrow">TCBA RADIO</span><h2>TCBA Radio</h2><p id="radio-station-summary">A shuffled mix from the catalog every time you start.</p><div class="radio-station-actions"><button class="radio-start" id="radio-start">${icon('radio',18)}<span>Start radio</span></button><div class="radio-volume"><button class="radio-mute" type="button" aria-label="Mute">${icon('volume',18)}</button><input class="radio-volume-slider" type="range" min="0" max="1" step="0.01" value="0.68" aria-label="Volume"></div><span id="radio-status" role="status">Ready when you are</span></div></div>
       </article>
       <div class="radio-library-head"><h2>In the station</h2><span id="radio-track-count">0 tracks</span></div>
       <div id="radio-track-list" class="radio-track-list"></div>
@@ -924,6 +924,8 @@ function formatTime(seconds) {
 function updatePlayer() {
   const track = player.currentTrack
   const isPlaying = player.isPlaying
+  // Пока на вкладке Radio идёт эфир, CSS прячет нижний плеер
+  document.querySelector('#app').classList.toggle('radio-live', Boolean(player.isRadio && track))
   document.querySelector('.radio-station-card')?.classList.toggle('is-playing-radio', Boolean(player.isRadio && isPlaying))
   const isPlayingFeaturedAlbum = isFeaturedAlbumActive &&
     Boolean(track && featuredAlbumTracks().some(item => item.id === track.id))
@@ -1219,13 +1221,18 @@ document.querySelector('.shuffle-button').addEventListener('click', event => {
 document.querySelector('.seek-slider').addEventListener('input', event => {
   if (Number.isFinite(player.duration)) player.seek(player.duration * Number(event.currentTarget.value) / Number(event.currentTarget.max))
 })
-document.querySelector('.volume-slider').addEventListener('input', event => {
+// Два регулятора громкости: в плеере и в карточке радио, держим их одинаковыми
+const volumeSliders = document.querySelectorAll('.volume-slider,.radio-volume-slider')
+const muteButtons = document.querySelectorAll('.mute-button,.radio-mute')
+const setMuteLabels = label => muteButtons.forEach(button => button.setAttribute('aria-label', label))
+volumeSliders.forEach(slider => slider.addEventListener('input', event => {
   player.setVolume(Number(event.currentTarget.value))
-  document.querySelector('.mute-button').setAttribute('aria-label', 'Mute')
-})
-document.querySelector('.mute-button').addEventListener('click', event => {
-  event.currentTarget.setAttribute('aria-label', player.toggleMute() ? 'Unmute' : 'Mute')
-})
+  volumeSliders.forEach(other => { other.value = event.currentTarget.value })
+  setMuteLabels('Mute')
+}))
+muteButtons.forEach(button => button.addEventListener('click', () => {
+  setMuteLabels(player.toggleMute() ? 'Unmute' : 'Mute')
+}))
 
 async function handleTrackEnded() {
   if (player.isRadio) {
