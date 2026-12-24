@@ -78,7 +78,8 @@
 @keyframes radio-spiral-spin{from{transform:scaleX(-1) rotate(0deg)}to{transform:scaleX(-1) rotate(-360deg)}}
 @keyframes radio-spiral-breathe{0%,100%{scale:1}50%{scale:1.13}}
 @media(prefers-reduced-motion:reduce){.radio-spiral-image{animation:none}}
-.radio-station-copy{padding:34px 30px;align-self:center}
+.radio-station-copy{padding:20px 30px;align-self:center}
+#radio-status{flex-basis:100%}
 .radio-station-copy h2{font:800 26px 'Inter';letter-spacing:-.7px;margin:6px 0}
 .radio-station-copy>p{font-size:12px;color:#d4dad3;margin:0}
 .radio-station-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
@@ -282,3 +283,13 @@
 #app.radio-live:has(.main[data-page="radio"]) .player{transform:translateY(100%);visibility:hidden}
 @media(max-width:760px){#app.radio-live .radio-volume{display:none}}
 @media(prefers-reduced-motion:reduce){.player{transition:none}}
+
+/* Высота карточки не должна меняться, когда появляется громкость */
+.radio-volume{flex:1 1 0;min-width:72px}
+.radio-volume-slider{flex:0 1 90px;min-width:0}
+@container (max-width:600px){
+  @media(min-width:761px){
+    .radio-volume{display:flex;visibility:hidden;flex:1 0 100%;justify-content:center}
+    #app.radio-live .radio-volume{visibility:visible}
+  }
+}
