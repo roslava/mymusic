@@ -60,3 +60,8 @@
 /* Включённое сердце: сплошная заливка без обводки */
 .track-like.liked svg,.featured-track-heart.liked svg,.player-heart.liked svg,.hero-heart.liked svg{fill:#ef5b45;stroke:none}
 .track-details-like.liked svg{stroke:none}
+
+/* Индикатор звука: по центру между названием и исполнителем, чуть выше */
+.track-row>.track-name{flex:0 1 auto}
+.audio-spectrum{height:24px}
+.track-row.is-playing>.track-visualizer{min-width:66px}
