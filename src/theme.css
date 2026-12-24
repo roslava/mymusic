@@ -56,3 +56,7 @@
 @media(max-width:760px){.header-actions{gap:6px;flex:none}.main header .top-search-wrap{width:calc(100% - 90px)!important}.sidebar-prefs .language-toggle,.sidebar-prefs .theme-toggle{min-width:0;width:auto;flex:1}}
 
 :root[data-theme="dark"] .sidebar-prefs{border-color:#343a35}
+
+/* Включённое сердце: сплошная заливка без обводки */
+.track-like.liked svg,.featured-track-heart.liked svg,.player-heart.liked svg,.hero-heart.liked svg{fill:#ef5b45;stroke:none}
+.track-details-like.liked svg{stroke:none}
