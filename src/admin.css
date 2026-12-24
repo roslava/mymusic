@@ -274,7 +274,9 @@
 .radio-volume{display:none;align-items:center;gap:8px}
 .radio-mute{display:flex;color:#fff}
 .radio-mute[aria-label="Unmute"]{opacity:.4}
-.radio-volume-slider{width:90px;accent-color:#ef5b45}
+.radio-volume-slider{--level:68%;appearance:none;-webkit-appearance:none;width:90px;height:6px;border:0;border-radius:3px;background:linear-gradient(90deg,#ef5b45 var(--level),#575757 var(--level));cursor:pointer}
+.radio-volume-slider::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border:0;border-radius:50%;background:#ef5b45}
+.radio-volume-slider::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#ef5b45}
 #app.radio-live .radio-volume{display:flex}
 #app.radio-live:has(.main[data-page="radio"]){padding-bottom:0}
 #app.radio-live:has(.main[data-page="radio"]) .player{transform:translateY(100%);visibility:hidden}

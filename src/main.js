@@ -1227,7 +1227,11 @@ const muteButtons = document.querySelectorAll('.mute-button,.radio-mute')
 const setMuteLabels = label => muteButtons.forEach(button => button.setAttribute('aria-label', label))
 volumeSliders.forEach(slider => slider.addEventListener('input', event => {
   player.setVolume(Number(event.currentTarget.value))
-  volumeSliders.forEach(other => { other.value = event.currentTarget.value })
+  const { value } = event.currentTarget
+  volumeSliders.forEach(other => {
+    other.value = value
+    other.style.setProperty('--level', `${value * 100}%`)
+  })
   setMuteLabels('Mute')
 }))
 muteButtons.forEach(button => button.addEventListener('click', () => {
