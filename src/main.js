@@ -97,7 +97,7 @@ document.querySelector('#app').innerHTML = `
   </aside>
   <button class="mobile-nav-backdrop" id="mobile-nav-backdrop" type="button" aria-label="Close menu"></button>
 
-  <main class="main" data-page="home">
+  <main class="main" data-page="home" data-loading="true" aria-busy="true">
     <header>
       <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-label="Open menu" aria-expanded="false">${icon('menu',22)}</button>
       <div class="top-search-wrap">
@@ -216,17 +216,21 @@ document.querySelector('#app').innerHTML = `
     </section>
 
     <div class="home-view" id="home-view">
-    <section class="hero">
+    <section class="hero" data-loading="true">
       <div class="hero-copy"><span class="eyebrow">ALBUM OF THE WEEK</span><h1><button id="featured-album-title" type="button" aria-label="Open featured album"></button></h1><p id="featured-album-artist"></p><div class="hero-actions"><button class="play-hero" id="play-featured-album"><b>${icon('play',16)}</b><span>Play now</span></button></div></div>
       <div class="hero-art" id="featured-album-art-link" role="link" tabindex="0" aria-label="Open featured album"><div class="sun"></div><div class="landscape l1"></div><div class="landscape l2"></div><div class="vinyl"></div><div class="hero-album-text"></div><div class="featured-now-playing"><span class="mix-equalizer"><i></i><i></i><i></i><i></i></span><span class="featured-current-track"></span><button class="featured-track-heart" type="button">${icon('heart',16)}</button></div></div>
     </section>
 
     <section class="section"><div class="section-head"><div><span class="section-kicker">FROM THE CAFÉ</span><h2>Daily mixes</h2></div><button class="show-all">Show all ${icon('chevron',15)}</button></div>
-      <div class="mix-grid" id="daily-mixes-grid"></div>
+      <div class="mix-grid" id="daily-mixes-grid" aria-busy="true">
+        ${Array.from({ length: 4 }, () => '<article class="mix-card skeleton-card" aria-hidden="true"><div class="cover skeleton"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></article>').join('')}
+      </div>
       <p class="daily-mixes-empty" id="daily-mixes-empty"></p>
     </section>
 
-    <section class="section library-section"><div class="section-head"><div><h2>All tracks</h2></div></div><p class="library-empty" id="library-empty">${canManageMusic ? 'Add audio files in Manage music to publish them here.' : 'No tracks have been published yet.'}</p><div class="local-track-list" id="local-track-list"></div></section>
+    <section class="section library-section"><div class="section-head"><div><h2>All tracks</h2></div></div><p class="library-empty" id="library-empty" hidden>${canManageMusic ? 'Add audio files in Manage music to publish them here.' : 'No tracks have been published yet.'}</p><div class="local-track-list" id="local-track-list" aria-busy="true">
+      ${Array.from({ length: 4 }, () => '<div class="track-row skeleton-row" aria-hidden="true"><span class="skeleton skeleton-cover"></span><span class="skeleton-line"></span><span class="skeleton-line short"></span></div>').join('')}
+    </div></section>
     </div>
   </main>
 
@@ -426,16 +430,48 @@ async function loadStoredTracks() {
   playlists = libraryData.playlists
   dailyMixes = catalog.dailyMixes
   notifications = catalog.notifications
+  featuredAlbum = catalog.featuredAlbum
+  await preloadFeaturedCover(featuredAlbum)
   readNotificationIds = loadReadNotificationIds()
   const activeNotificationIds = new Set(notifications.map(notification => notification.id))
   readNotificationIds = new Set([...readNotificationIds].filter(id => activeNotificationIds.has(id)))
   saveReadNotificationIds()
   renderNotifications()
   if (canManageMusic) await musicAdmin.loadAlbum(catalog.featuredAlbum)
-  else featuredAlbum = catalog.featuredAlbum
   renderFeaturedAlbum()
   renderLocalTracks()
   renderDailyMixCards()
+}
+
+async function preloadFeaturedCover(album) {
+  let coverUrl = album.coverUrl || (typeof album.cover === 'string' ? album.cover : null)
+  let temporaryObjectUrl = null
+  if (!coverUrl && album.cover instanceof Blob) {
+    temporaryObjectUrl = URL.createObjectURL(album.cover)
+    coverUrl = temporaryObjectUrl
+  }
+  if (!coverUrl) return
+
+  try {
+    await new Promise(resolve => {
+      const image = new Image()
+      let settled = false
+      const finish = error => {
+        if (settled) return
+        settled = true
+        if (error) console.error("Couldn't load the featured album cover.", error)
+        resolve()
+      }
+      image.onload = () => finish()
+      image.onerror = () => finish(new Error(`Image failed to load: ${coverUrl}`))
+      image.src = coverUrl
+      if (image.complete) {
+        finish(image.naturalWidth ? null : new Error(`Image failed to load: ${coverUrl}`))
+      }
+    })
+  } finally {
+    if (temporaryObjectUrl) URL.revokeObjectURL(temporaryObjectUrl)
+  }
 }
 
 function renderNotifications() {
@@ -1571,4 +1607,12 @@ document.querySelector('#play-featured-album').addEventListener('click', async (
 loadStoredTracks().catch(error => {
   showAdminMessage(`Couldn't load music library: ${error.message}`, true)
   if (adminBackdrop) adminBackdrop.hidden = false
+}).finally(() => {
+  const main = document.querySelector('.main')
+  main.removeAttribute('data-loading')
+  main.setAttribute('aria-busy', 'false')
+  main.querySelector('.hero').removeAttribute('data-loading')
+  main.querySelector('#daily-mixes-grid').setAttribute('aria-busy', 'false')
+  main.querySelector('#local-track-list').setAttribute('aria-busy', 'false')
+  main.querySelectorAll('.skeleton-card,.skeleton-row').forEach(skeleton => skeleton.remove())
 })
