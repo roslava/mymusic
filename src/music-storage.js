@@ -1,9 +1,10 @@
+import { ARTIST } from './artist.js'
 const DB_NAME = 'tempo-local-music'
 const DB_VERSION = 2
 
 export const DEFAULT_FEATURED_ALBUM = {
   title: '',
-  artist: '',
+  artist: ARTIST,
   trackIds: []
 }
 

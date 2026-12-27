@@ -1,3 +1,4 @@
+import { ARTIST } from './artist.js'
 import { DEFAULT_FEATURED_ALBUM } from './music-storage.js'
 import { getDateLocale } from './i18n.js'
 import {
@@ -53,10 +54,9 @@ export function createMusicAdmin({
     }
 
     const albums = [...groups.values()].map(group => {
-      const artists = [...new Set(group.tracks.map(track => track.artist))]
-      return {
+            return {
         ...group,
-        artist: artists.length === 1 ? artists[0] : 'Various Artists'
+        artist: ARTIST
       }
     })
     return [...albums, ...singles]
@@ -106,7 +106,7 @@ export function createMusicAdmin({
   function renderFeaturedAlbum() {
     const album = getFeaturedAlbum()
     document.querySelector('#featured-album-title').textContent = album.title || 'Album of the week'
-    document.querySelector('#featured-album-artist').textContent = album.artist || ''
+    document.querySelector('#featured-album-artist').textContent = ARTIST
     document.querySelector('.hero-album-text').innerHTML = featuredAlbumArtLabel(album)
     renderFeaturedAlbumOptions()
     if (featuredAlbumCoverUrl) URL.revokeObjectURL(featuredAlbumCoverUrl)
@@ -396,11 +396,11 @@ export function createMusicAdmin({
       return
     }
     const title = document.querySelector('#track-title').value.trim()
-    const artist = document.querySelector('#track-artist').value.trim()
+    const artist = ARTIST
     const album = document.querySelector('#track-album').value.trim()
     const lyrics = document.querySelector('#track-lyrics')?.value.trim() || ''
-    if (!title || !artist) {
-      showAdminMessage('Track title and artist are required.', true)
+    if (!title) {
+      showAdminMessage('Track title is required.', true)
       return
     }
 

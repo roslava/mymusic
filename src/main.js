@@ -1,3 +1,4 @@
+import { ARTIST } from './artist.js'
 import './style.css'
 import './admin.css'
 import './playlist.css'
@@ -274,7 +275,6 @@ document.querySelector('#app').innerHTML = `
         <label>Audio file <input id="audio-file" type="file" accept="audio/*" required></label>
         <div class="admin-fields">
           <label>Track title <input id="track-title" name="title" type="text" maxlength="120" required placeholder="e.g. Blue Hour"></label>
-          <label>Artist <input id="track-artist" name="artist" type="text" maxlength="120" required placeholder="Artist name"></label>
           <label>Album <input id="track-album" name="album" type="text" maxlength="120" placeholder="Leave empty for a single"></label>
           <label>Cover image <input id="cover-file" type="file" accept="image/*"></label>
         </div>
@@ -808,7 +808,7 @@ function renderFeaturedAlbum() {
     return
   }
   document.querySelector('#featured-album-title').textContent = featuredAlbum.title || 'Album of the week'
-  document.querySelector('#featured-album-artist').textContent = featuredAlbum.artist || ''
+  document.querySelector('#featured-album-artist').textContent = ARTIST
   document.querySelector('.hero-album-text').innerHTML = featuredAlbumArtLabel(featuredAlbum)
   const art = document.querySelector('.hero-art')
   art.style.backgroundImage = featuredAlbum.cover

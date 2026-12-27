@@ -1,3 +1,4 @@
+import { ARTIST } from './artist.js'
 import { DEFAULT_FEATURED_ALBUM } from './music-storage.js'
 
 
@@ -206,15 +207,14 @@ export async function loadPublicCatalog() {
     if (ids.has(entry.id)) {
       throw new Error(`Music catalog contains a duplicate track id: ${entry.id}`)
     }
-    if (typeof entry.title !== 'string' || !entry.title.trim() ||
-      typeof entry.artist !== 'string' || !entry.artist.trim()) {
-      throw new Error(`Music catalog track ${entry.id} needs a title and artist.`)
+    if (typeof entry.title !== 'string' || !entry.title.trim()) {
+      throw new Error(`Music catalog track ${entry.id} needs a title.`)
     }
     ids.add(entry.id)
     return {
       id: entry.id,
       title: entry.title.trim(),
-      artist: entry.artist.trim(),
+      artist: ARTIST,
       album: typeof entry.album === 'string' ? entry.album.trim() : '',
       lyrics: typeof entry.lyrics === 'string' ? entry.lyrics : '',
       duration: Number.isFinite(entry.duration) && entry.duration > 0 ? entry.duration : 0,
