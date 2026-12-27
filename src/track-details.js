@@ -8,6 +8,9 @@ export function createTrackDetails({ getPlayer, getLikedTrackIds, coverFor, form
     const image = document.querySelector('#track-details-cover')
     image.src = track ? coverFor(track) : ''
     image.alt = track ? `Cover for ${track.title}` : ''
+    // Та же обложка идёт в размытый фон модалки
+    backdrop.querySelector('.track-details-modal').style
+      .setProperty('--cover', track ? `url(${JSON.stringify(coverFor(track))})` : 'none')
     document.querySelector('#track-details-title').textContent = track?.title || ''
     document.querySelector('#track-details-artist').textContent = track?.artist || ''
     document.querySelector('#track-details-album').textContent = track?.album || 'Single'

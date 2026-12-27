@@ -83,3 +83,11 @@
   .hero .hero-art.has-custom-cover::after{background:linear-gradient(0deg,rgba(18,24,20,.9),rgba(18,24,20,.55) 40%,transparent 70%)}
   .hero .has-custom-cover .featured-now-playing{display:none}
 }
+
+/* Размытая обложка в верхней части окна трека */
+.track-details-modal{isolation:isolate;overflow-x:hidden}
+.track-details-modal::before{content:"";position:absolute;z-index:-1;top:0;left:0;right:0;height:380px;background:var(--cover,none) center/cover;filter:blur(48px) saturate(1.5);transform:scale(1.25);opacity:.7;mask-image:linear-gradient(#000 45%,transparent 90%);-webkit-mask-image:linear-gradient(#000 45%,transparent 90%);pointer-events:none}
+.track-details-close{background:rgba(0,0,0,.28);color:#fff}
+.track-details-close:hover,:root[data-theme="dark"] .track-details-close:hover{background:rgba(0,0,0,.45)}
+:root[data-theme="dark"] .track-details-close{color:#fff}
+#track-details-status{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.75)}
