@@ -251,6 +251,24 @@ function localMusicAdmin() {
             return
           }
 
+          if (request.method === 'PUT' && route === '/track-order') {
+            const entry = await readJson(request)
+            if (!Array.isArray(entry?.ids)) {
+              respond(response, 400, { error: 'A list of track ids is required.' })
+              return
+            }
+            const { catalogPath, catalog } = await readCatalog()
+            const position = id => {
+              const index = entry.ids.indexOf(id)
+              return index < 0 ? entry.ids.length : index
+            }
+            // Треки, которых нет в списке, остаются в конце: ничего не теряется
+            catalog.tracks.sort((a, b) => position(a.id) - position(b.id))
+            await writeCatalog(catalogPath, catalog)
+            respond(response, 200, { ok: true })
+            return
+          }
+
           const updateTrack = /^\/tracks\/([\da-f-]{36})$/i.exec(route)
           if (request.method === 'PUT' && updateTrack && uuidPattern.test(updateTrack[1])) {
             const entry = await readJson(request)

@@ -886,6 +886,11 @@ const musicAdmin = canManageMusic ? createMusicAdmin({
     updatePlayer()
     trackDetails?.render()
   },
+  onTracksReordered: async ids => {
+    localTracks.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+    renderLocalTracks()
+    updatePlayer()
+  },
   onRemoveTrack: removeLocalTrack,
   getDailyMixes: () => dailyMixes,
   onDailyMixesChanged: mixes => {

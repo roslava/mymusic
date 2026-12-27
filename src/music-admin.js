@@ -7,6 +7,7 @@ import {
   saveDailyMixToCatalog,
   saveFeaturedAlbumToCatalog,
   saveNotificationsToCatalog,
+  savePublishedTrackOrder,
   updatePublishedTrack,
   createId
 } from './music-catalog.js'
@@ -19,6 +20,7 @@ export function createMusicAdmin({
   formatTime,
   onTrackAdded,
   onTrackUpdated,
+  onTracksReordered,
   onRemoveTrack,
   getDailyMixes,
   onDailyMixesChanged,
@@ -121,12 +123,76 @@ export function createMusicAdmin({
     art.classList.toggle('has-custom-cover', Boolean(coverUrl))
   }
 
+  function startDrag(event, row, list) {
+    if (event.button !== 0) return
+    event.preventDefault()
+    const handle = event.currentTarget
+    handle.setPointerCapture(event.pointerId)
+    row.classList.add('is-dragging')
+    const move = ({ clientY }) => {
+      const next = [...list.children].find(other => {
+        if (other === row) return false
+        const box = other.getBoundingClientRect()
+        return clientY < box.top + box.height / 2
+      })
+      // Двигаем соседей, а не саму строку: иначе пропадает захват указателя
+      const rows = [...list.children]
+      const from = rows.indexOf(row)
+      const to = next ? rows.indexOf(next) : rows.length
+      if (to < from) rows.slice(to, from).reverse().forEach(other => row.after(other))
+      else if (to > from + 1) rows.slice(from + 1, to).forEach(other => row.before(other))
+      // У краёв окна список прокручивается сам
+      const panel = list.closest('dialog, .admin-modal, [role="dialog"]') || list.parentElement
+      if (clientY > window.innerHeight - 60) panel.scrollBy(0, 12)
+      if (clientY < 60) panel.scrollBy(0, -12)
+    }
+    const stop = () => {
+      row.classList.remove('is-dragging')
+      handle.removeEventListener('pointermove', move)
+      handle.removeEventListener('lostpointercapture', stop)
+      saveOrder(list)
+    }
+    handle.addEventListener('pointermove', move)
+    handle.addEventListener('lostpointercapture', stop)
+  }
+
+  async function saveOrder(list) {
+    const ids = [...list.children].map(row => row.dataset.id)
+    if (ids.join() === getTracks().map(track => track.id).join()) return
+    try {
+      await savePublishedTrackOrder(ids)
+      await onTracksReordered?.(ids)
+      showAdminMessage('Track order saved.')
+    } catch (error) {
+      showAdminMessage(`Couldn't save the order: ${error.message}`, true)
+      renderTracks()
+    }
+  }
+
   function renderTracks() {
     const list = document.querySelector('#admin-track-list')
     const tracks = getTracks()
     list.replaceChildren(...tracks.map(track => {
       const row = document.createElement('div')
-      row.className = 'admin-track'
+      row.className = 'admin-track is-sortable'
+      row.dataset.id = track.id
+      const handle = document.createElement('button')
+      handle.type = 'button'
+      handle.className = 'admin-drag'
+      handle.textContent = '⋮⋮'
+      handle.setAttribute('aria-label', 'Drag to reorder')
+      handle.addEventListener('pointerdown', event => startDrag(event, row, list))
+      handle.addEventListener('keydown', event => {
+        const step = { ArrowUp: -1, ArrowDown: 1 }[event.key]
+        if (!step) return
+        event.preventDefault()
+        const neighbour = step < 0 ? row.previousElementSibling : row.nextElementSibling
+        if (!neighbour) return
+        if (step < 0) neighbour.before(row)
+        else neighbour.after(row)
+        handle.focus()
+        saveOrder(list)
+      })
       const image = document.createElement('img')
       image.src = coverFor(track)
       image.alt = ''
@@ -196,7 +262,7 @@ export function createMusicAdmin({
       editor.append(summary, field('Title', titleInput), field('Album', albumInput),
         field('New cover', coverInput), field('Lyrics', textarea), actions)
 
-      row.append(image, info, remove, editor)
+      row.append(handle, image, info, remove, editor)
       return row
     }))
     document.querySelector('#track-count').textContent =

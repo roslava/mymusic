@@ -179,6 +179,8 @@ const translations = {
   'Lyrics': 'Текст песни',
   'Optional. One line per verse line.': 'Необязательно. Каждая строка — отдельная строка текста.',
   'Edit track': 'Изменить трек',
+  'Drag to reorder': 'Перетащите, чтобы изменить порядок',
+  'Track order saved.': 'Порядок треков сохранён.',
   'New cover': 'Новая обложка',
   'Save changes': 'Сохранить изменения',
   'Track saved.': 'Трек сохранён.',

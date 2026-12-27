@@ -297,3 +297,8 @@
 .admin-track-lyrics label{display:block;margin-top:8px;font-size:12px;font-weight:600}
 .admin-track-lyrics input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid #e0e0d8;border-radius:8px;font:500 12px 'Inter',sans-serif}
 :root[data-theme="dark"] .admin-track-lyrics input{background:#252a26;border-color:#414842;color:#eee}
+
+.admin-track.is-sortable{grid-template-columns:24px 40px 1fr auto}
+.admin-track.is-sortable .admin-drag{align-self:center;padding:8px 2px;color:#999;cursor:grab;touch-action:none;letter-spacing:-2px}
+.admin-track.is-dragging{background:rgba(239,91,69,.12);border-radius:8px}
+.admin-track.is-dragging .admin-drag{cursor:grabbing}

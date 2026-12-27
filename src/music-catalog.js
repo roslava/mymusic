@@ -103,6 +103,14 @@ export async function removePublishedTrack(id) {
   await adminRequest(`tracks/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
 
+export async function savePublishedTrackOrder(ids) {
+  await adminRequest('track-order', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ids })
+  })
+}
+
 export async function updatePublishedTrack(id, { title, album, lyrics, coverFile }) {
   const cover = coverFile ? await uploadAsset(coverFile, 'cover', id) : null
   const { track } = await adminRequest(`tracks/${encodeURIComponent(id)}`, {
