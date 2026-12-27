@@ -5,4 +5,4 @@
 
 .mobile-menu-button,.mobile-nav-backdrop{display:none}
 @media(max-width:760px){.main header{position:relative}.mobile-menu-button{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #e6e6df;border-radius:9px;background:#fff;color:#343833}.sidebar{display:block;position:fixed;z-index:51;inset:0 auto 0 0;width:min(290px,82vw);overflow-y:auto;transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.75,.25,1);box-shadow:12px 0 35px rgba(0,0,0,.12)}.mobile-nav-backdrop{display:block;position:fixed;z-index:50;inset:0;background:rgba(20,25,22,.38);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}.mobile-nav-open .sidebar{transform:translateX(0)}.mobile-nav-open .mobile-nav-backdrop{opacity:1;visibility:visible}.top-search-wrap{min-width:0;flex:1}.main header{justify-content:flex-start}.header-actions{gap:8px}}
-.brand{height:32px}.brand-logo{display:block;width:auto;max-width:100%;height:32px;object-fit:contain;object-position:left center}
+.brand{margin-bottom:28px;flex:none}.brand-logo{display:block;width:163px;max-width:100%;height:auto}

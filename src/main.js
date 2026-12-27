@@ -77,7 +77,7 @@ document.documentElement.dataset.theme = currentTheme
 
 document.querySelector('#app').innerHTML = `
   <aside class="sidebar">
-    <div class="brand"><img class="brand-logo" src="/images/black_TCBA_logo.svg" alt="TCBA"></div>
+    <div class="brand"><img class="brand-logo" src="/images/white_theme_TCBA_logo.svg" alt="TCBA"></div>
     <nav>
       ${navItems.map((x,i)=>`<button class="nav-item ${i===0?'active':''}" data-nav="${x[1]}">${icon(x[0])}<span>${x[1]}</span></button>`).join('')}
     </nav>
@@ -353,8 +353,8 @@ renderLanguageToggle()
 const themeToggle = document.querySelector('#theme-toggle')
 function renderThemeToggle() {
   document.querySelector('.brand-logo').src = currentTheme === 'dark'
-    ? '/images/white_TCBA_logo.svg'
-    : '/images/black_TCBA_logo.svg'
+    ? '/images/dark_theme_TCBA_logo.svg'
+    : '/images/white_theme_TCBA_logo.svg'
   const nextTheme = currentTheme === 'dark' ? 'light' : 'dark'
   themeToggle.innerHTML = icon(currentTheme === 'dark' ? 'sun' : 'moon', 18)
   themeToggle.setAttribute('aria-label', `Switch to ${nextTheme} theme`)
