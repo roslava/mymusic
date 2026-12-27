@@ -65,3 +65,21 @@
 .track-row>.track-name{flex:0 1 auto}
 .audio-spectrum{height:24px}
 .track-row.is-playing>.track-visualizer{min-width:66px}
+
+/* Своя обложка «Альбома недели» занимает всю карточку, текст лежит поверх */
+.hero:has(.has-custom-cover){container-type:inline-size;grid-template-columns:1fr}
+.hero:has(.has-custom-cover)>*{grid-area:1/1;min-height:0}
+.hero .hero-copy{z-index:2;pointer-events:none}
+.hero .hero-copy :is(button,a,h1){pointer-events:auto}
+.hero:has(.has-custom-cover) .hero-copy{justify-self:start;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.hero .hero-art.has-custom-cover{display:block;height:100%}
+.hero .hero-art.has-custom-cover::after{inset:0;width:auto;height:auto;border:0;border-radius:0;background:linear-gradient(90deg,rgba(18,24,20,.85),rgba(18,24,20,.5) 30%,transparent 55%)}
+.hero .has-custom-cover .featured-now-playing{left:auto;width:min(300px,45%);z-index:3}
+@container (max-width:800px){.hero .hero-art.has-custom-cover{background-position:37% center}}
+@media(max-width:760px){
+  .hero:has(.has-custom-cover){height:320px}
+  .hero:has(.has-custom-cover) .hero-copy{align-self:end;padding:20px 24px}
+  .hero .hero-art.has-custom-cover{background-position:center}
+  .hero .hero-art.has-custom-cover::after{background:linear-gradient(0deg,rgba(18,24,20,.9),rgba(18,24,20,.55) 40%,transparent 70%)}
+  .hero .has-custom-cover .featured-now-playing{display:none}
+}
