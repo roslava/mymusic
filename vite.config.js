@@ -261,6 +261,28 @@ function localMusicAdmin() {
               return
             }
             const current = catalog.tracks[index]
+            if (entry && entry.title !== undefined) {
+              if (typeof entry.title !== 'string' || !entry.title.trim()) {
+                respond(response, 400, { error: 'Track title is required.' })
+                return
+              }
+              current.title = entry.title.trim()
+            }
+            if (entry && typeof entry.album === 'string') current.album = entry.album.trim()
+            let replacedCover = null
+            if (entry?.cover) {
+              const coverPath = resolveAsset(entry.cover, 'covers', current.id)
+              if (!coverPath) {
+                respond(response, 400, { error: 'The cover file is invalid.' })
+                return
+              }
+              await stat(coverPath)
+              if (current.cover && current.cover !== entry.cover) {
+                replacedCover = current.cover
+                if (catalog.featuredAlbum?.cover === replacedCover) catalog.featuredAlbum.cover = entry.cover
+              }
+              current.cover = entry.cover
+            }
             if (entry && typeof entry.lyrics === 'string') {
               const lyrics = entry.lyrics.trim()
               if (lyrics.length > 20000) {
@@ -272,6 +294,9 @@ function localMusicAdmin() {
             }
             catalog.tracks[index] = current
             await writeCatalog(catalogPath, catalog)
+            // Старую обложку удаляем только после сохранения каталога
+            const oldCover = replacedCover && resolveAsset(replacedCover, 'covers', current.id)
+            if (oldCover) await rm(oldCover, { force: true })
             respond(response, 200, { track: current })
             return
           }

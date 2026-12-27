@@ -7,7 +7,7 @@ import {
   saveDailyMixToCatalog,
   saveFeaturedAlbumToCatalog,
   saveNotificationsToCatalog,
-  updatePublishedTrackLyrics,
+  updatePublishedTrack,
   createId
 } from './music-catalog.js'
 
@@ -141,36 +141,62 @@ export function createMusicAdmin({
       remove.textContent = 'Remove'
       remove.addEventListener('click', () => onRemoveTrack(track))
 
-      const lyricsDetails = document.createElement('details')
-      lyricsDetails.className = 'admin-track-lyrics'
+      const editor = document.createElement('details')
+      editor.className = 'admin-track-lyrics'
       const summary = document.createElement('summary')
-      const hasLyrics = Boolean(typeof track.lyrics === 'string' && track.lyrics.trim())
-      summary.textContent = hasLyrics ? 'Edit lyrics' : 'Add lyrics'
+      summary.textContent = 'Edit track'
+      const field = (labelText, control) => {
+        const label = document.createElement('label')
+        const caption = document.createElement('span')
+        caption.textContent = labelText
+        label.append(caption, control)
+        return label
+      }
+      const titleInput = document.createElement('input')
+      titleInput.maxLength = 120
+      titleInput.value = track.title
+      const albumInput = document.createElement('input')
+      albumInput.maxLength = 120
+      albumInput.value = track.album || ''
+      const coverInput = document.createElement('input')
+      coverInput.type = 'file'
+      coverInput.accept = 'image/*'
       const textarea = document.createElement('textarea')
       textarea.maxLength = 20000
       textarea.rows = 6
-      textarea.placeholder = 'Optional. One line per verse line.'
       textarea.value = typeof track.lyrics === 'string' ? track.lyrics : ''
       const actions = document.createElement('div')
       actions.className = 'admin-lyrics-actions'
       const save = document.createElement('button')
       save.type = 'button'
       save.className = 'admin-lyrics-save'
-      save.textContent = 'Save lyrics'
+      save.textContent = 'Save changes'
       save.addEventListener('click', async () => {
+        if (!titleInput.value.trim()) {
+          showAdminMessage('Track title is required.', true)
+          return
+        }
+        save.disabled = true
         try {
-          const updated = await updatePublishedTrackLyrics(track.id, textarea.value)
-          await onTrackUpdated?.({ ...track, lyrics: updated.lyrics || '' })
-          showAdminMessage('Lyrics saved to the project.')
+          const changes = await updatePublishedTrack(track.id, {
+            title: titleInput.value.trim(),
+            album: albumInput.value.trim(),
+            lyrics: textarea.value,
+            coverFile: coverInput.files[0]
+          })
+          await onTrackUpdated?.({ ...track, ...changes })
+          showAdminMessage('Track saved.')
           renderTracks()
         } catch (error) {
-          showAdminMessage(`Couldn't save lyrics: ${error.message}`, true)
+          showAdminMessage(`Couldn't save the track: ${error.message}`, true)
+          save.disabled = false
         }
       })
       actions.append(save)
-      lyricsDetails.append(summary, textarea, actions)
+      editor.append(summary, field('Title', titleInput), field('Album', albumInput),
+        field('New cover', coverInput), field('Lyrics', textarea), actions)
 
-      row.append(image, info, remove, lyricsDetails)
+      row.append(image, info, remove, editor)
       return row
     }))
     document.querySelector('#track-count').textContent =

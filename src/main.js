@@ -877,10 +877,13 @@ const musicAdmin = canManageMusic ? createMusicAdmin({
     renderLocalTracks()
   },
   onTrackUpdated: async track => {
-    localTracks = localTracks.map(item => item.id === track.id ? { ...item, lyrics: track.lyrics || '' } : item)
+    // Меняем объект на месте: на него ссылаются плеер и очередь
+    const stored = localTracks.find(item => item.id === track.id)
+    if (stored) Object.assign(stored, track)
     const current = player.currentTrack
-    if (current?.id === track.id) current.lyrics = track.lyrics || ''
+    if (current?.id === track.id) Object.assign(current, track)
     renderLocalTracks()
+    updatePlayer()
     trackDetails?.render()
   },
   onRemoveTrack: removeLocalTrack,

@@ -103,16 +103,20 @@ export async function removePublishedTrack(id) {
   await adminRequest(`tracks/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
 
-export async function updatePublishedTrackLyrics(id, lyrics) {
+export async function updatePublishedTrack(id, { title, album, lyrics, coverFile }) {
+  const cover = coverFile ? await uploadAsset(coverFile, 'cover', id) : null
   const { track } = await adminRequest(`tracks/${encodeURIComponent(id)}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ lyrics: lyrics || '' })
+    body: JSON.stringify({ title, album, lyrics: lyrics || '', cover })
   })
-  return {
-    ...track,
-    lyrics: typeof track.lyrics === 'string' ? track.lyrics : ''
+  const changes = { title: track.title, album: track.album || '', lyrics: track.lyrics || '' }
+  if (cover) {
+    const baseUrl = new URL(import.meta.env.BASE_URL, window.location.origin)
+    // ?v= не даёт браузеру показать старую картинку с тем же именем
+    changes.coverUrl = `${catalogAssetUrl(track.cover, baseUrl)}?v=${Date.now()}`
   }
+  return changes
 }
 
 export async function saveFeaturedAlbumToCatalog({ title, artist, trackIds, coverFile, coverPath }) {

@@ -293,3 +293,7 @@
     #app.radio-live .radio-volume{visibility:visible}
   }
 }
+
+.admin-track-lyrics label{display:block;margin-top:8px;font-size:12px;font-weight:600}
+.admin-track-lyrics input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid #e0e0d8;border-radius:8px;font:500 12px 'Inter',sans-serif}
+:root[data-theme="dark"] .admin-track-lyrics input{background:#252a26;border-color:#414842;color:#eee}
