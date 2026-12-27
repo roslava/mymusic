@@ -117,6 +117,10 @@ export function createMusicAdmin({
       : null
     const coverUrl = album.coverUrl || (typeof album.cover === 'string' ? album.cover : featuredAlbumCoverUrl)
     const art = document.querySelector('.hero-art')
+    document.querySelector('.main').style.setProperty(
+      '--featured-cover',
+      coverUrl ? `url(${JSON.stringify(coverUrl)})` : 'none'
+    )
     art.style.backgroundImage = coverUrl
       ? `linear-gradient(90deg, rgba(20, 28, 23, .12), rgba(20, 28, 23, .08)), url("${coverUrl}")`
       : ''

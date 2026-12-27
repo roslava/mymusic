@@ -57,6 +57,8 @@
 
 :root[data-theme="dark"] .sidebar-prefs{border-color:#343a35}
 
+.top-search{border:0;border-radius:999px}
+
 /* Включённое сердце: сплошная заливка без обводки */
 .track-like.liked svg,.featured-track-heart.liked svg,.player-heart.liked svg,.hero-heart.liked svg{fill:#ef5b45;stroke:none}
 .track-details-like.liked svg{stroke:none}
@@ -73,7 +75,11 @@
 .hero .hero-copy :is(button,a,h1){pointer-events:auto}
 .hero:has(.has-custom-cover) .hero-copy{justify-self:start;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .hero .hero-art.has-custom-cover{display:block;height:100%}
-.hero .hero-art.has-custom-cover::after{inset:0;width:auto;height:auto;border:0;border-radius:0;background:linear-gradient(90deg,rgba(18,24,20,.85),rgba(18,24,20,.5) 30%,transparent 55%)}
+.main[data-page="home"]{position:relative;isolation:isolate}
+.main[data-page="home"]::before{content:"";position:absolute;z-index:-1;top:0;left:0;right:0;height:520px;background:var(--featured-cover,none) center 28%/cover no-repeat;filter:blur(48px) saturate(1.45);opacity:.28;clip-path:inset(0);mask-image:linear-gradient(#000 0%,#000 22%,transparent 100%);-webkit-mask-image:linear-gradient(#000 0%,#000 22%,transparent 100%);pointer-events:none}
+.main[data-page="albums"]{position:relative;isolation:isolate}
+.main[data-page="albums"]::before{content:"";position:absolute;z-index:-1;top:0;left:0;right:0;height:560px;background:linear-gradient(rgba(253,253,251,.35),rgba(253,253,251,.08)),var(--album-detail-cover,none) center 28%/cover no-repeat;filter:blur(48px) saturate(1.45);opacity:.3;clip-path:inset(0);mask-image:linear-gradient(#000 0%,#000 24%,transparent 100%);-webkit-mask-image:linear-gradient(#000 0%,#000 24%,transparent 100%);pointer-events:none}
+.hero .hero-art.has-custom-cover::after{inset:0;width:auto;height:auto;border:0;border-radius:0;background:linear-gradient(90deg,rgba(18,24,20,.72),rgba(18,24,20,.32) 30%,transparent 65%)}
 .hero .has-custom-cover .featured-now-playing{left:auto;width:min(300px,45%);z-index:3}
 @container (max-width:800px){.hero .hero-art.has-custom-cover{background-position:37% center}}
 @media(max-width:760px){
@@ -83,6 +89,8 @@
   .hero .hero-art.has-custom-cover::after{background:linear-gradient(0deg,rgba(18,24,20,.9),rgba(18,24,20,.55) 40%,transparent 70%)}
   .hero .has-custom-cover .featured-now-playing{display:none}
 }
+:root[data-theme="dark"] .main[data-page="home"]::before{opacity:.2}
+:root[data-theme="dark"] .main[data-page="albums"]::before{background-image:linear-gradient(rgba(21,24,22,.58),rgba(21,24,22,.2)),var(--album-detail-cover,none);opacity:.42}
 
 /* Размытая обложка в верхней части окна трека */
 .track-details-modal{isolation:isolate;overflow-x:hidden}

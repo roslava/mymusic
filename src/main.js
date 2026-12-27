@@ -245,12 +245,13 @@ document.querySelector('#app').innerHTML = `
   <div class="track-details-backdrop" id="track-details-backdrop" hidden>
     <section class="track-details-modal" role="dialog" aria-modal="true" aria-labelledby="track-details-title">
       <button class="track-details-close" id="close-track-details" type="button" aria-label="Close">×</button>
+      <button class="track-details-like" id="track-details-like" type="button"></button>
       <span class="section-kicker" id="track-details-status">Now playing</span>
       <img class="track-details-cover" id="track-details-cover" alt="">
       <h2 id="track-details-title"></h2>
       <p class="track-details-artist" id="track-details-artist"></p>
       <div class="track-details-meta"><span id="track-details-album"></span><span id="track-details-duration"></span></div>
-      <button class="track-details-like" id="track-details-like" type="button"></button>
+      <input class="seek-slider track-details-seek" id="track-details-seek" type="range" min="0" max="1000" value="0" aria-label="Seek" disabled>
       <div class="track-details-lyrics-block" id="track-details-lyrics-block" hidden>
         <h3 id="track-details-lyrics-title">Lyrics</h3>
         <pre class="track-details-lyrics" id="track-details-lyrics"></pre>
@@ -811,6 +812,9 @@ function renderFeaturedAlbum() {
   document.querySelector('#featured-album-artist').textContent = ARTIST
   document.querySelector('.hero-album-text').innerHTML = featuredAlbumArtLabel(featuredAlbum)
   const art = document.querySelector('.hero-art')
+  document.querySelector('.main').style.setProperty('--featured-cover', featuredAlbum.cover
+    ? `url(${JSON.stringify(featuredAlbum.cover)})`
+    : 'none')
   art.style.backgroundImage = featuredAlbum.cover
     ? `linear-gradient(90deg, rgba(20, 28, 23, .12), rgba(20, 28, 23, .08)), url("${featuredAlbum.cover}")`
     : ''

@@ -2,6 +2,7 @@ export function createTrackDetails({ getPlayer, getLikedTrackIds, coverFor, form
   const backdrop = document.querySelector('#track-details-backdrop')
   const closeButton = document.querySelector('#close-track-details')
   const likeButton = document.querySelector('#track-details-like')
+  const seekSlider = document.querySelector('#track-details-seek')
 
   function render() {
     const track = getPlayer().currentTrack
@@ -17,6 +18,11 @@ export function createTrackDetails({ getPlayer, getLikedTrackIds, coverFor, form
     document.querySelector('#track-details-duration').textContent = track
       ? `${formatTime(getPlayer().currentTime)} / ${formatTime(track.duration || getPlayer().duration || 0)}`
       : ''
+    const duration = getPlayer().duration
+    seekSlider.value = duration
+      ? String(Math.round(getPlayer().currentTime / duration * Number(seekSlider.max)))
+      : '0'
+    seekSlider.disabled = !track || !Number.isFinite(duration)
     const lyrics = typeof track?.lyrics === 'string' ? track.lyrics.trim() : ''
     const lyricsBlock = document.querySelector('#track-details-lyrics-block')
     const lyricsEl = document.querySelector('#track-details-lyrics')
@@ -33,7 +39,7 @@ export function createTrackDetails({ getPlayer, getLikedTrackIds, coverFor, form
     likeButton.setAttribute('aria-label', track
       ? `${liked ? 'Remove from' : 'Add to'} Liked songs: ${track.title}`
       : 'No track to like')
-    likeButton.innerHTML = `${icon('heart', 18)}<span>${liked ? 'Remove from Liked songs' : 'Add to Liked songs'}</span>`
+    likeButton.innerHTML = icon('heart', 18)
   }
 
   function open() {
@@ -61,6 +67,12 @@ export function createTrackDetails({ getPlayer, getLikedTrackIds, coverFor, form
     if (track) {
       await onToggleLike(track)
       render()
+    }
+  })
+  seekSlider.addEventListener('input', () => {
+    const duration = getPlayer().duration
+    if (Number.isFinite(duration)) {
+      getPlayer().seek(Number(seekSlider.value) / Number(seekSlider.max) * duration)
     }
   })
 

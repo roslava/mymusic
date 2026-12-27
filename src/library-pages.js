@@ -158,7 +158,12 @@ export function createLibraryPages({
   }
 
   function renderAlbumDetail(album) {
-    document.querySelector('#album-detail-cover').src = coverFor(album.tracks[0])
+    const coverUrl = coverFor(album.tracks[0])
+    document.querySelector('#album-detail-cover').src = coverUrl
+    document.querySelector('.main').style.setProperty(
+      '--album-detail-cover',
+      `url(${JSON.stringify(coverUrl)})`
+    )
     document.querySelector('#album-detail-title').textContent = album.title
     document.querySelector('#album-detail-artist').textContent = album.artist
     document.querySelector('#album-detail-count').textContent =
@@ -215,6 +220,7 @@ export function createLibraryPages({
     document.querySelector('#albums-browser').hidden = Boolean(selectedAlbum)
     document.querySelector('#album-detail').hidden = !selectedAlbum
     if (selectedAlbum) renderAlbumDetail(selectedAlbum)
+    else document.querySelector('.main').style.removeProperty('--album-detail-cover')
     return selectedAlbum ? selectedAlbum.key : null
   }
 
