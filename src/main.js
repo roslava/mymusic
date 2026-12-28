@@ -1033,8 +1033,10 @@ function updatePlayer() {
   document.querySelectorAll('.local-track-row,.recent-track-row,.liked-track-row,.album-track-row,.playlist-track-row,.radio-track-row').forEach(row => {
     const rowTrack = localTracks.find(item => item.id === row.dataset.trackId)
     if (!rowTrack) return
-    const playing = row.dataset.trackId === track?.id && isPlaying
-    const current = row.dataset.trackId === track?.id
+    // "In the station" highlights only while radio mode is active.
+    const sessionOk = row.classList.contains('radio-track-row') ? player.isRadio : true
+    const playing = sessionOk && row.dataset.trackId === track?.id && isPlaying
+    const current = sessionOk && row.dataset.trackId === track?.id
     const wasPlaying = row.classList.contains('is-playing')
     const play = row.querySelector('.track-play')
     let image = play.querySelector('img')
