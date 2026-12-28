@@ -991,6 +991,7 @@ function updatePlayer() {
   const featuredHero = document.querySelector('.hero')
   featuredHero.classList.toggle('is-current-featured', isPlayingFeaturedAlbum)
   featuredHero.classList.toggle('is-playing-featured', isPlayingFeaturedAlbum && isPlaying)
+  observeFeaturedSpark()
   const featuredTrackTitle = featuredHero.querySelector('.featured-current-track')
   if (featuredTrackTitle && featuredTrackTitle.textContent !== (isPlayingFeaturedAlbum ? track.title : '')) {
     featuredTrackTitle.textContent = isPlayingFeaturedAlbum ? track.title : ''
