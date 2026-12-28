@@ -116,14 +116,40 @@
 #track-details-status{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.75)}
 
 /* Огонёк, бегущий по контуру индикатора трека */
-.featured-now-playing>svg.featured-spark{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0}
-.featured-spark rect{width:calc(100% - 2px);height:calc(100% - 2px);fill:none;stroke-linecap:round}
-.spark-tail{stroke:#ff9a5c;stroke-width:2;stroke-dasharray:22 78;opacity:.55;filter:drop-shadow(0 0 3px #ff745c)}
-.spark-head{stroke:#fff3d6;stroke-width:3;stroke-dasharray:4 96;filter:drop-shadow(0 0 3px #ffd166) drop-shadow(0 0 8px #ff745c)}
+.featured-now-playing>svg.featured-spark{
+  position:absolute;
+  /* Sit on the 1.5px border midline (outside the padding box). */
+  inset:-1.5px;
+  width:auto;
+  height:auto;
+  overflow:visible;
+  pointer-events:none;
+  opacity:0;
+  z-index:2;
+}
+.featured-spark rect{
+  width:calc(100% - 3px);
+  height:calc(100% - 3px);
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.spark-tail{
+  stroke:#ff9a5c;
+  stroke-width:2.25;
+  stroke-dasharray:24 76;
+  opacity:.7;
+  filter:blur(.35px) drop-shadow(0 0 4px #ff745c) drop-shadow(0 0 12px rgba(255,116,92,.85));
+}
+.spark-head{
+  stroke:#fff8e7;
+  stroke-width:3.25;
+  stroke-dasharray:5 95;
+  filter:blur(.45px) drop-shadow(0 0 5px #ffd166) drop-shadow(0 0 12px #ff745c) drop-shadow(0 0 22px rgba(255,116,92,.9));
+}
 .hero.is-playing-featured .featured-now-playing>svg.featured-spark{opacity:1}
 .hero.is-playing-featured .spark-tail{animation:spark-tail 3s linear infinite}
 .hero.is-playing-featured .spark-head{animation:spark-head 3s linear infinite}
-/* base ring uses border-box gradient; spark rides on top */
 @keyframes spark-tail{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
 @keyframes spark-head{from{stroke-dashoffset:-18}to{stroke-dashoffset:-118}}
 @media(prefers-reduced-motion:reduce){.hero.is-playing-featured .featured-now-playing>svg.featured-spark{display:none}}
