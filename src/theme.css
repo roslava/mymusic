@@ -123,7 +123,7 @@
 .hero.is-playing-featured .featured-now-playing>svg.featured-spark{opacity:1}
 .hero.is-playing-featured .spark-tail{animation:spark-tail 3s linear infinite}
 .hero.is-playing-featured .spark-head{animation:spark-head 3s linear infinite}
-.hero.is-playing-featured .featured-now-playing::before{opacity:.4}
+/* base ring uses border-box gradient; spark rides on top */
 @keyframes spark-tail{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
 @keyframes spark-head{from{stroke-dashoffset:-18}to{stroke-dashoffset:-118}}
 @media(prefers-reduced-motion:reduce){.hero.is-playing-featured .featured-now-playing>svg.featured-spark{display:none}}
