@@ -881,7 +881,8 @@ function tuneRadio(firstTrack = null) {
   shuffleButton.setAttribute('aria-pressed', 'false')
   renderQueue()
   renderRadioPage()
-  playTrack(first)
+  // Always start (or restart) the radio session — do not keep a prior library position.
+  return playTrack(first, { restart: true })
 }
 
 async function advanceRadio() {
@@ -1091,6 +1092,12 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 function updateRadioOrbit(frequencyData) {
   const orbit = document.querySelector('.orbit-two')
   if (!orbit) return
+  // Orbit is radio-only: ignore library / album / mix playback.
+  if (!player?.isRadio || !player.isPlaying) {
+    orbitLevel = 0
+    orbit.style.setProperty('--beat', '0')
+    return
+  }
   let bass = 0
   if (frequencyData && !reducedMotion.matches) {
     for (let index = 1; index <= 4; index++) bass += frequencyData[index]
@@ -1224,11 +1231,15 @@ playButton.addEventListener('click', async () => {
 })
 
 document.querySelector('#radio-start').addEventListener('click', async () => {
+  // Pause / resume only while already in an active radio session.
   if (player.isRadio && player.currentTrack) {
     await player.toggle()
+    updatePlayer()
+    updateRadioStatus()
     return
   }
-  tuneRadio()
+  // Leaving library/album/mix playback: start a fresh radio cycle.
+  await tuneRadio()
 })
 
 document.querySelector('.previous-button').addEventListener('click', async () => {
@@ -1337,7 +1348,7 @@ const discoveryPages = createDiscoveryPages({
   formatTime,
   getLikedTrackIds: () => likedTrackIds,
   shuffledTracks,
-  onPlayTrack: playTrack,
+  onPlayTrack: playLibraryTrack,
   onPlayLibraryTrack: playLibraryTrack,
   onTuneRadio: tuneRadio,
   onToggleLike: toggleLikedTrack,
