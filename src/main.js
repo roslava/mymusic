@@ -218,7 +218,7 @@ document.querySelector('#app').innerHTML = `
     <div class="home-view" id="home-view">
     <section class="hero" data-loading="true">
       <div class="hero-copy"><span class="eyebrow">ALBUM OF THE WEEK</span><h1><button id="featured-album-title" type="button" aria-label="Open featured album"></button></h1><p id="featured-album-artist"></p><div class="hero-actions"><button class="play-hero" id="play-featured-album"><b>${icon('play',16)}</b><span>Play now</span></button></div></div>
-      <div class="hero-art" id="featured-album-art-link" role="link" tabindex="0" aria-label="Open featured album"><div class="sun"></div><div class="landscape l1"></div><div class="landscape l2"></div><div class="vinyl"></div><div class="hero-album-text"></div><div class="featured-now-playing"><svg class="featured-spark" aria-hidden="true"><rect class="spark-tail" x="0" y="0" width="100%" height="100%" rx="999" pathLength="100"/><rect class="spark-head" x="0" y="0" width="100%" height="100%" rx="999" pathLength="100"/></svg><span class="mix-equalizer"><i></i><i></i><i></i><i></i></span><span class="featured-current-track"></span><button class="featured-track-heart" type="button">${icon('heart',16)}</button></div></div>
+      <div class="hero-art" id="featured-album-art-link" role="link" tabindex="0" aria-label="Open featured album"><div class="sun"></div><div class="landscape l1"></div><div class="landscape l2"></div><div class="vinyl"></div><div class="hero-album-text"></div><div class="featured-now-playing"><svg class="featured-spark" aria-hidden="true"><rect class="spark-tail" pathLength="100"/><rect class="spark-head" pathLength="100"/></svg><span class="mix-equalizer"><i></i><i></i><i></i><i></i></span><span class="featured-current-track"></span><button class="featured-track-heart" type="button">${icon('heart',16)}</button></div></div>
     </section>
 
     <section class="section"><div class="section-head"><div><span class="section-kicker">FROM THE CAFÉ</span><h2>Daily mixes</h2></div><button class="show-all">Show all ${icon('chevron',15)}</button></div>
@@ -1084,6 +1084,45 @@ function updatePlayer() {
   })
   updatePlayerLikeButton()
   trackDetails.render()
+}
+
+
+function syncFeaturedSparkGeometry() {
+  const pill = document.querySelector('.featured-now-playing')
+  const svg = pill?.querySelector('svg.featured-spark')
+  if (!pill || !svg) return
+  const width = pill.clientWidth
+  const height = pill.clientHeight
+  if (width < 2 || height < 2) return
+  // Match CSS border-radius:999px pill: circular caps with r = height/2.
+  // Center the stroke on the 1.5px border midline.
+  const border = 1.5
+  const inset = border / 2
+  const rectWidth = Math.max(0, width - inset * 2)
+  const rectHeight = Math.max(0, height - inset * 2)
+  const radius = rectHeight / 2
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`)
+  svg.setAttribute('width', String(width))
+  svg.setAttribute('height', String(height))
+  for (const rect of svg.querySelectorAll('rect')) {
+    rect.setAttribute('x', String(inset))
+    rect.setAttribute('y', String(inset))
+    rect.setAttribute('width', String(rectWidth))
+    rect.setAttribute('height', String(rectHeight))
+    rect.setAttribute('rx', String(radius))
+    rect.setAttribute('ry', String(radius))
+  }
+}
+
+let featuredSparkObserver = null
+function observeFeaturedSpark() {
+  const pill = document.querySelector('.featured-now-playing')
+  if (!pill) return
+  if (!featuredSparkObserver) {
+    featuredSparkObserver = new ResizeObserver(() => syncFeaturedSparkGeometry())
+    featuredSparkObserver.observe(pill)
+  }
+  syncFeaturedSparkGeometry()
 }
 
 let trackVisualizerFrame = 0

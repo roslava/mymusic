@@ -115,26 +115,21 @@
 :root[data-theme="dark"] .track-details-close{color:#fff}
 #track-details-status{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.75)}
 
-/* Огонёк, бегущий по контуру индикатора трека */
-/* Path sits on the padding edge (= inner edge of the 1.5px border).
-   Stroke is centered on that path, so it lands on the border ring. */
+/* Огонёк, бегущий по контуру индикатора трека.
+   Path geometry is set in JS to match the real pill (viewBox + rx = h/2). */
 .featured-now-playing>svg.featured-spark{
   position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
+  left:0;
+  top:0;
   overflow:visible;
   pointer-events:none;
   opacity:0;
   z-index:2;
 }
 .featured-spark rect{
-  width:100%;
-  height:100%;
   fill:none;
   stroke-linecap:round;
   stroke-linejoin:round;
-  vector-effect:non-scaling-stroke;
 }
 .spark-tail{
   stroke:#ff9a5c;
