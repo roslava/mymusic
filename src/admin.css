@@ -68,7 +68,8 @@
 .radio-station-card{display:grid;grid-template-columns:220px 1fr;min-height:220px;overflow:hidden;border-radius:110px 12px 12px 110px;background:#243128;color:white}
 .radio-station-art{position:relative;display:grid;place-items:center;background:#243128}
 .radio-orbit{position:absolute;width:240px;height:240px;border:1px solid rgba(255,255,255,.17);border-radius:50%}
-.orbit-two{width:180px;height:180px;border-color:rgb(255 255 255/calc(.25 + var(--beat,0)*.6));transform:scale(calc(1 + var(--beat,0)*.12));box-shadow:0 0 calc(var(--beat,0)*28px) rgb(239 91 69/var(--beat,0))}
+.orbit-two{width:180px;height:180px;border:0;transform:scale(calc(1 + var(--beat,0)*.12));box-shadow:0 0 calc(var(--beat,0)*28px) rgb(239 91 69/var(--beat,0))}
+.orbit-two::before{content:"";position:absolute;inset:-2px;border:4px solid rgb(255 255 255/calc(.12 + var(--beat,0)*.28));border-radius:50%;filter:blur(3px);pointer-events:none}
 .radio-station-disc{position:relative;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:transparent;color:white}
 
 .radio-spiral-image{display:block;width:150px;height:150px;object-fit:cover;border-radius:50%;transform:scaleX(-1)}

@@ -166,7 +166,7 @@ document.querySelector('#app').innerHTML = `
       <h1 id="radio-page-title">Radio</h1>
       <p class="radio-page-intro">A continuous shuffled station from The Café Between Armageddons catalog. Tracks play without repeating until the full cycle ends.</p>
       <article class="radio-station-card">
-        <div class="radio-station-art" aria-hidden="true"><div class="radio-orbit orbit-two"><svg class="orbit-spark" aria-hidden="true"><circle class="orbit-tail" cx="50%" cy="50%" r="49.6%" pathLength="100"/><circle class="orbit-head" cx="50%" cy="50%" r="49.6%" pathLength="100"/></svg></div><div class="radio-station-disc"><img class="radio-spiral-image" src="/images/Luminous-Spiral-Galaxy-Vortex_new.png" alt=""></div></div>
+        <div class="radio-station-art" aria-hidden="true"><div class="radio-orbit orbit-two"><svg class="orbit-spark" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="orbit-tail-fade" gradientUnits="userSpaceOnUse" cx="99.6" cy="50" r="90"><stop offset="0" stop-color="#fff8e7" stop-opacity=".95"/><stop offset=".07" stop-color="#ffe1a3" stop-opacity=".92"/><stop offset=".18" stop-color="#ffb970" stop-opacity=".8"/><stop offset=".38" stop-color="#ff945c" stop-opacity=".58"/><stop offset=".68" stop-color="#ff7a52" stop-opacity=".28"/><stop offset="1" stop-color="#ff6a45" stop-opacity="0"/></radialGradient><radialGradient id="orbit-head-core-fade" gradientUnits="userSpaceOnUse" cx="99.6" cy="50" r="5.2"><stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset=".32" stop-color="#fff9ec" stop-opacity=".98"/><stop offset=".62" stop-color="#ffe0a0" stop-opacity=".72"/><stop offset="1" stop-color="#ffc27d" stop-opacity="0"/></radialGradient><radialGradient id="orbit-head-halo-fade" gradientUnits="userSpaceOnUse" cx="99.6" cy="50" r="14"><stop offset="0" stop-color="#fff6e0" stop-opacity=".85"/><stop offset=".28" stop-color="#ffd27a" stop-opacity=".6"/><stop offset=".6" stop-color="#ff9a5c" stop-opacity=".28"/><stop offset="1" stop-color="#ff7a4d" stop-opacity="0"/></radialGradient></defs><g class="orbit-comet"><g class="orbit-comet-rotor"><path class="orbit-tail" fill="url(#orbit-tail-fade)" d="M 102.30 50.00 L 102.15 52.47 L 101.89 54.92 L 101.52 57.36 L 101.03 59.77 L 100.43 62.15 L 99.73 64.49 L 98.91 66.80 L 97.99 69.06 L 96.96 71.28 L 95.83 73.44 L 94.61 75.54 L 93.29 77.58 L 91.88 79.55 L 90.38 81.45 L 88.79 83.28 L 87.13 85.03 L 85.38 86.69 L 83.56 88.27 L 81.68 89.76 L 79.72 91.16 L 77.71 92.47 L 75.64 93.67 L 73.52 94.78 L 71.35 95.79 L 69.14 96.69 L 66.89 97.49 L 64.62 98.18 L 62.31 98.77 L 59.98 99.24 L 57.64 99.61 L 55.28 99.86 L 52.91 100.01 L 50.55 100.04 L 48.18 99.97 L 45.83 99.78 L 43.48 99.49 L 41.16 99.09 L 38.86 98.58 L 36.59 97.96 L 34.35 97.24 L 32.14 96.42 L 29.98 95.50 L 27.86 94.48 L 25.80 93.36 L 23.79 92.15 L 21.84 90.85 L 19.94 89.47 L 18.12 88.00 L 18.12 88.00 L 19.95 89.45 L 21.86 90.82 L 23.83 92.09 L 25.86 93.26 L 27.94 94.33 L 30.07 95.30 L 32.24 96.17 L 34.45 96.92 L 36.70 97.57 L 38.97 98.11 L 41.26 98.54 L 43.57 98.86 L 45.89 99.07 L 48.21 99.17 L 50.54 99.15 L 52.86 99.03 L 55.16 98.79 L 57.46 98.44 L 59.73 97.98 L 61.97 97.42 L 64.18 96.75 L 66.35 95.97 L 68.49 95.09 L 70.57 94.12 L 72.61 93.04 L 74.58 91.87 L 76.50 90.61 L 78.35 89.26 L 80.13 87.83 L 81.84 86.31 L 83.48 84.72 L 85.03 83.05 L 86.50 81.31 L 87.88 79.51 L 89.17 77.64 L 90.37 75.72 L 91.48 73.75 L 92.49 71.73 L 93.40 69.66 L 94.20 67.56 L 94.91 65.43 L 95.51 63.27 L 96.01 61.08 L 96.40 58.88 L 96.68 56.66 L 96.86 54.44 L 96.93 52.22 L 96.90 50.00 Z"/><circle class="orbit-head-glow" cx="99.6" cy="50" r="14" fill="url(#orbit-head-halo-fade)"/><circle class="orbit-head-core" cx="99.6" cy="50" r="5.2" fill="url(#orbit-head-core-fade)"/></g></g></svg></div><div class="radio-station-disc"><img class="radio-spiral-image" src="/images/Luminous-Spiral-Galaxy-Vortex_new.png" alt=""></div></div>
         <div class="radio-station-copy"><span class="eyebrow">TCBA RADIO</span><h2>TCBA Radio</h2><p id="radio-station-summary">A shuffled mix from the catalog every time you start.</p><div class="radio-station-actions"><button class="radio-start" id="radio-start">${icon('radio',18)}<span>Start radio</span></button><div class="radio-volume"><button class="radio-mute" type="button" aria-label="Mute">${icon('volume',18)}</button><input class="radio-volume-slider" type="range" min="0" max="1" step="0.01" value="0.68" aria-label="Volume"></div><span id="radio-status" role="status">Ready when you are</span></div></div>
       </article>
       <div class="radio-library-head"><h2>In the station</h2><span id="radio-track-count">0 tracks</span></div>
@@ -1128,26 +1128,47 @@ function observeFeaturedSpark() {
 
 let trackVisualizerFrame = 0
 let orbitLevel = 0
+let cometEnergy = 0
+let cometShimmer = 0
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-// Кольцо на странице радио пульсирует по низким частотам
+// Кольцо и комета на странице радио реагируют на звук:
+// бас — пульс кольца, средние частоты — «дыхание» кометы, высокие — мерцание.
 function updateRadioOrbit(frequencyData) {
   const orbit = document.querySelector('.orbit-two')
   if (!orbit) return
   // Orbit is radio-only: ignore library / album / mix playback.
   if (!player?.isRadio || !player.isPlaying) {
     orbitLevel = 0
+    cometEnergy = 0
+    cometShimmer = 0
     orbit.style.setProperty('--beat', '0')
+    orbit.style.setProperty('--comet-energy', '0')
+    orbit.style.setProperty('--comet-shimmer', '0')
     return
   }
   let bass = 0
+  let energy = 0
+  let shimmer = 0
   if (frequencyData && !reducedMotion.matches) {
     for (let index = 1; index <= 4; index++) bass += frequencyData[index]
+    for (let index = 5; index <= 48; index++) energy += frequencyData[index]
+    for (let index = 40; index <= 120; index++) shimmer += frequencyData[index]
     bass = (bass / (4 * 255)) ** 3
+    energy = energy / (44 * 255)
+    shimmer = shimmer / (81 * 255)
   }
   // Растёт сразу, затухает плавно
   orbitLevel = frequencyData ? Math.max(bass, orbitLevel * 0.9) : 0
+  cometEnergy = frequencyData
+    ? Math.max(Math.min(1, energy * 1.35), cometEnergy * 0.93)
+    : 0
+  cometShimmer = frequencyData
+    ? Math.max(Math.min(1, Math.max(0, shimmer - 0.04) * 3.2), cometShimmer * 0.84)
+    : 0
   orbit.style.setProperty('--beat', orbitLevel.toFixed(3))
+  orbit.style.setProperty('--comet-energy', cometEnergy.toFixed(3))
+  orbit.style.setProperty('--comet-shimmer', cometShimmer.toFixed(3))
 }
 
 function updateTrackVisualizer() {
