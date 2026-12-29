@@ -150,3 +150,15 @@
 @keyframes spark-tail{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
 @keyframes spark-head{from{stroke-dashoffset:-5}to{stroke-dashoffset:-105}}
 @media(prefers-reduced-motion:reduce){.hero.is-playing-featured .featured-now-playing>svg.featured-spark{display:none}}
+
+/* Комета на кольце радио: та же, что на индикаторе «Альбома недели» */
+.orbit-spark{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0;transition:opacity .4s}
+.orbit-spark circle{fill:none;stroke-linecap:round}
+.orbit-tail{stroke:#ff9a5c;stroke-width:2;stroke-dasharray:18 82;opacity:.55;filter:drop-shadow(0 0 3px #ff745c)}
+.orbit-head{stroke:#fff3d6;stroke-width:3;stroke-dasharray:2 98;filter:drop-shadow(0 0 3px #ffd166) drop-shadow(0 0 8px #ff745c)}
+.radio-station-card.is-playing-radio .orbit-spark{opacity:1}
+.radio-station-card.is-playing-radio .orbit-tail{animation:orbit-tail 4s linear infinite}
+.radio-station-card.is-playing-radio .orbit-head{animation:orbit-head 4s linear infinite}
+@keyframes orbit-tail{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
+@keyframes orbit-head{from{stroke-dashoffset:-16}to{stroke-dashoffset:-116}}
+@media(prefers-reduced-motion:reduce){.radio-station-card.is-playing-radio .orbit-spark{display:none}}
