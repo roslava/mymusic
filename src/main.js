@@ -218,7 +218,7 @@ document.querySelector('#app').innerHTML = `
     <div class="home-view" id="home-view">
     <section class="hero" data-loading="true">
       <div class="hero-copy"><span class="eyebrow">ALBUM OF THE WEEK</span><h1><button id="featured-album-title" type="button" aria-label="Open featured album"></button></h1><p id="featured-album-artist"></p><div class="hero-actions"><button class="play-hero" id="play-featured-album"><b>${icon('play',16)}</b><span>Play now</span></button></div></div>
-      <div class="hero-art" id="featured-album-art-link" role="link" tabindex="0" aria-label="Open featured album"><div class="sun"></div><div class="landscape l1"></div><div class="landscape l2"></div><div class="vinyl"></div><div class="hero-album-text"></div><div class="featured-now-playing"><svg class="featured-spark" aria-hidden="true"><rect class="spark-tail" pathLength="100"/><rect class="spark-head" pathLength="100"/></svg><span class="mix-equalizer"><i></i><i></i><i></i><i></i></span><span class="featured-current-track"></span><button class="featured-track-heart" type="button">${icon('heart',16)}</button></div></div>
+      <div class="hero-art" id="featured-album-art-link" role="link" tabindex="0" aria-label="Open featured album"><div class="sun"></div><div class="landscape l1"></div><div class="landscape l2"></div><div class="vinyl"></div><div class="hero-album-text"></div><div class="featured-now-playing"><svg class="featured-spark" aria-hidden="true"><defs><radialGradient id="featured-spark-tail-fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"><stop offset="0" stop-color="#fff8e7" stop-opacity=".95"/><stop offset=".07" stop-color="#ffe1a3" stop-opacity=".92"/><stop offset=".18" stop-color="#ffb970" stop-opacity=".8"/><stop offset=".38" stop-color="#ff945c" stop-opacity=".58"/><stop offset=".68" stop-color="#ff7a52" stop-opacity=".28"/><stop offset="1" stop-color="#ff6a45" stop-opacity="0"/></radialGradient><radialGradient id="featured-spark-core-fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"><stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset=".32" stop-color="#fff9ec" stop-opacity=".98"/><stop offset=".62" stop-color="#ffe0a0" stop-opacity=".72"/><stop offset="1" stop-color="#ffc27d" stop-opacity="0"/></radialGradient><radialGradient id="featured-spark-halo-fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"><stop offset="0" stop-color="#fff6e0" stop-opacity=".85"/><stop offset=".28" stop-color="#ffd27a" stop-opacity=".6"/><stop offset=".6" stop-color="#ff9a5c" stop-opacity=".28"/><stop offset="1" stop-color="#ff7a4d" stop-opacity="0"/></radialGradient></defs><g class="spark-comet"><path class="spark-tail" fill="url(#featured-spark-tail-fade)"/><circle class="spark-halo" cx="0" cy="0" r="10" fill="url(#featured-spark-halo-fade)"/><circle class="spark-head" cx="0" cy="0" r="3.8" fill="url(#featured-spark-core-fade)"/></g></svg><span class="mix-equalizer"><i></i><i></i><i></i><i></i></span><span class="featured-current-track"></span><button class="featured-track-heart" type="button">${icon('heart',16)}</button></div></div>
     </section>
 
     <section class="section"><div class="section-head"><div><span class="section-kicker">FROM THE CAFÉ</span><h2>Daily mixes</h2></div><button class="show-all">Show all ${icon('chevron',15)}</button></div>
@@ -1088,6 +1088,113 @@ function updatePlayer() {
 }
 
 
+let trackVisualizerFrame = 0
+let orbitLevel = 0
+let cometEnergy = 0
+let cometShimmer = 0
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+const FEATURED_SPARK_TAIL_LENGTH = 112.5
+const FEATURED_SPARK_TAIL_WIDTH = 9.72
+const FEATURED_SPARK_CORE_RADIUS = 9.36
+const FEATURED_SPARK_HALO_RADIUS = 25.2
+const FEATURED_SPARK_TURN_MS = 4000
+const FEATURED_SPARK_BREATH_MS = 5200
+const FEATURED_SPARK_POINTS = 18
+let featuredSparkGeometry = null
+let featuredSparkTime = 0
+let featuredSparkLastFrame = 0
+
+function featuredSparkPoint(geometry, distance) {
+  const { radius, leftX, rightX, straight, perimeter, inset, height, centerY } = geometry
+  let s = ((distance % perimeter) + perimeter) % perimeter
+  const quarter = radius * Math.PI / 2
+  if (s <= quarter) {
+    const angle = s / radius
+    return {
+      x: rightX + radius * Math.cos(angle),
+      y: centerY - radius * Math.sin(angle),
+      nx: Math.cos(angle),
+      ny: -Math.sin(angle)
+    }
+  }
+  s -= quarter
+  if (s <= straight) {
+    return { x: rightX - s, y: inset, nx: 0, ny: -1 }
+  }
+  s -= straight
+  const half = radius * Math.PI
+  if (s <= half) {
+    const angle = s / radius
+    return {
+      x: leftX - radius * Math.sin(angle),
+      y: centerY - radius * Math.cos(angle),
+      nx: -Math.sin(angle),
+      ny: -Math.cos(angle)
+    }
+  }
+  s -= half
+  if (s <= straight) {
+    return { x: leftX + s, y: height - inset, nx: 0, ny: 1 }
+  }
+  s -= straight
+  const angle = Math.min(s / radius, Math.PI / 2)
+  return {
+    x: rightX + radius * Math.sin(angle),
+    y: centerY + radius * Math.cos(angle),
+    nx: Math.sin(angle),
+    ny: Math.cos(angle)
+  }
+}
+
+function renderFeaturedSpark(time = 0) {
+  const geometry = featuredSparkGeometry
+  if (!geometry || geometry.perimeter <= 0) return
+  const {
+    perimeter, scale, tail, halo, core,
+    tailGradient, coreGradient, haloGradient
+  } = geometry
+  const energy = Math.min(1, Math.max(0, cometEnergy))
+  const wave = 0.5 - 0.5 * Math.cos((time / FEATURED_SPARK_BREATH_MS) * Math.PI * 2)
+  const size = scale * (0.988 + energy * 0.01 + (0.022 + energy * 0.016) * wave)
+  const tailLength = Math.min(perimeter * 0.45, FEATURED_SPARK_TAIL_LENGTH * size)
+  const tailWidth = FEATURED_SPARK_TAIL_WIDTH * size
+  const coreRadius = FEATURED_SPARK_CORE_RADIUS * size
+  const haloRadius = FEATURED_SPARK_HALO_RADIUS * size
+  const headArc = (time / FEATURED_SPARK_TURN_MS) * perimeter
+  const head = featuredSparkPoint(geometry, headArc)
+  const tip = featuredSparkPoint(geometry, headArc - tailLength)
+
+  const outer = []
+  const inner = []
+  for (let index = 0; index <= FEATURED_SPARK_POINTS; index++) {
+    const u = index / FEATURED_SPARK_POINTS
+    const point = featuredSparkPoint(geometry, headArc - tailLength * u)
+    const width = tailWidth * (1 - u) ** 1.55
+    outer.push(`${(point.x + point.nx * width / 2).toFixed(2)} ${(point.y + point.ny * width / 2).toFixed(2)}`)
+    inner.push(`${(point.x - point.nx * width / 2).toFixed(2)} ${(point.y - point.ny * width / 2).toFixed(2)}`)
+  }
+  tail.setAttribute('d', `M ${outer.join(' L ')} L ${inner.reverse().join(' L ')} Z`)
+
+  const reach = Math.max(0.01, Math.hypot(head.x - tip.x, head.y - tip.y))
+  tailGradient.setAttribute('cx', head.x.toFixed(2))
+  tailGradient.setAttribute('cy', head.y.toFixed(2))
+  tailGradient.setAttribute('r', reach.toFixed(2))
+
+  const place = (circle, gradient, radius) => {
+    const x = head.x.toFixed(2)
+    const y = head.y.toFixed(2)
+    const r = radius.toFixed(2)
+    for (const node of [circle, gradient]) {
+      node.setAttribute('cx', x)
+      node.setAttribute('cy', y)
+      node.setAttribute('r', r)
+    }
+  }
+  place(core, coreGradient, coreRadius)
+  place(halo, haloGradient, haloRadius)
+}
+
 function syncFeaturedSparkGeometry() {
   const pill = document.querySelector('.featured-now-playing')
   const svg = pill?.querySelector('svg.featured-spark')
@@ -1095,24 +1202,33 @@ function syncFeaturedSparkGeometry() {
   const width = pill.clientWidth
   const height = pill.clientHeight
   if (width < 2 || height < 2) return
-  // Match CSS border-radius:999px pill: circular caps with r = height/2.
-  // Center the stroke on the 1.5px border midline.
+  // Match the CSS border-radius:999px capsule and keep the comet on the border midline.
   const border = 1.5
   const inset = border / 2
-  const rectWidth = Math.max(0, width - inset * 2)
-  const rectHeight = Math.max(0, height - inset * 2)
-  const radius = rectHeight / 2
+  const radius = Math.max(0, (height - border) / 2)
+  const leftX = inset + radius
+  const rightX = width - inset - radius
+  const straight = Math.max(0, rightX - leftX)
+  const perimeter = 2 * Math.PI * radius + 2 * straight
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`)
   svg.setAttribute('width', String(width))
   svg.setAttribute('height', String(height))
-  for (const rect of svg.querySelectorAll('rect')) {
-    rect.setAttribute('x', String(inset))
-    rect.setAttribute('y', String(inset))
-    rect.setAttribute('width', String(rectWidth))
-    rect.setAttribute('height', String(rectHeight))
-    rect.setAttribute('rx', String(radius))
-    rect.setAttribute('ry', String(radius))
+  const parts = {
+    tail: svg.querySelector('.spark-tail'),
+    halo: svg.querySelector('.spark-halo'),
+    core: svg.querySelector('.spark-head'),
+    tailGradient: svg.querySelector('#featured-spark-tail-fade'),
+    coreGradient: svg.querySelector('#featured-spark-core-fade'),
+    haloGradient: svg.querySelector('#featured-spark-halo-fade')
   }
+  if (!parts.tail || !parts.halo || !parts.core || !parts.tailGradient || !parts.coreGradient || !parts.haloGradient) return
+  featuredSparkGeometry = {
+    width, height, inset, radius, leftX, rightX, straight, perimeter,
+    centerY: height / 2,
+    scale: (height / 38) * 0.4,
+    ...parts
+  }
+  renderFeaturedSpark(featuredSparkTime)
 }
 
 let featuredSparkObserver = null
@@ -1126,60 +1242,79 @@ function observeFeaturedSpark() {
   syncFeaturedSparkGeometry()
 }
 
-let trackVisualizerFrame = 0
-let orbitLevel = 0
-let cometEnergy = 0
-let cometShimmer = 0
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+function updateFeaturedSpark(now) {
+  const hero = document.querySelector('.hero')
+  if (!hero?.classList.contains('is-playing-featured') || reducedMotion.matches) {
+    featuredSparkTime = 0
+    featuredSparkLastFrame = 0
+    return
+  }
+  if (!featuredSparkGeometry) return
+  if (!featuredSparkLastFrame) featuredSparkLastFrame = now
+  const delta = Math.min(100, Math.max(0, now - featuredSparkLastFrame))
+  featuredSparkTime += delta
+  featuredSparkLastFrame = now
+  renderFeaturedSpark(featuredSparkTime)
+}
 
-// Кольцо и комета на странице радио реагируют на звук:
-// бас — пульс кольца, средние частоты — «дыхание» кометы, высокие — мерцание.
+// Кольцо на странице радио пульсирует по низким частотам.
 function updateRadioOrbit(frequencyData) {
   const orbit = document.querySelector('.orbit-two')
   if (!orbit) return
   // Orbit is radio-only: ignore library / album / mix playback.
   if (!player?.isRadio || !player.isPlaying) {
     orbitLevel = 0
-    cometEnergy = 0
-    cometShimmer = 0
     orbit.style.setProperty('--beat', '0')
-    orbit.style.setProperty('--comet-energy', '0')
-    orbit.style.setProperty('--comet-shimmer', '0')
     return
   }
   let bass = 0
-  let energy = 0
-  let shimmer = 0
   if (frequencyData && !reducedMotion.matches) {
     for (let index = 1; index <= 4; index++) bass += frequencyData[index]
-    for (let index = 5; index <= 48; index++) energy += frequencyData[index]
-    for (let index = 40; index <= 120; index++) shimmer += frequencyData[index]
     bass = (bass / (4 * 255)) ** 3
-    energy = energy / (44 * 255)
-    shimmer = shimmer / (81 * 255)
   }
   // Растёт сразу, затухает плавно
   orbitLevel = frequencyData ? Math.max(bass, orbitLevel * 0.9) : 0
+  orbit.style.setProperty('--beat', orbitLevel.toFixed(3))
+}
+
+// Комета мерцает от высоких частот, а её размер «дышит» от средних.
+function updateCometLevels(frequencyData) {
+  let energy = 0
+  let shimmer = 0
+  if (frequencyData && !reducedMotion.matches) {
+    for (let index = 5; index <= 48; index++) energy += frequencyData[index]
+    for (let index = 40; index <= 120; index++) shimmer += frequencyData[index]
+    energy = energy / (44 * 255)
+    shimmer = shimmer / (81 * 255)
+  }
   cometEnergy = frequencyData
     ? Math.max(Math.min(1, energy * 1.35), cometEnergy * 0.93)
     : 0
   cometShimmer = frequencyData
     ? Math.max(Math.min(1, Math.max(0, shimmer - 0.04) * 3.2), cometShimmer * 0.84)
     : 0
-  orbit.style.setProperty('--beat', orbitLevel.toFixed(3))
-  orbit.style.setProperty('--comet-energy', cometEnergy.toFixed(3))
-  orbit.style.setProperty('--comet-shimmer', cometShimmer.toFixed(3))
+  const energyText = cometEnergy.toFixed(3)
+  const shimmerText = cometShimmer.toFixed(3)
+  document.querySelectorAll('.orbit-two,.featured-spark').forEach(node => {
+    node.style.setProperty('--comet-energy', energyText)
+    node.style.setProperty('--comet-shimmer', shimmerText)
+  })
 }
 
-function updateTrackVisualizer() {
+function updateTrackVisualizer(now = performance.now()) {
   trackVisualizerFrame = 0
   if (!player?.isPlaying) {
     updateRadioOrbit(null)
+    updateCometLevels(null)
+    featuredSparkTime = 0
+    featuredSparkLastFrame = 0
     return
   }
 
   const frequencyData = player.getFrequencyData()
   updateRadioOrbit(frequencyData)
+  updateCometLevels(frequencyData)
+  updateFeaturedSpark(now)
   if (frequencyData) {
     document.querySelectorAll('.track-row.is-playing .track-visualizer .audio-spectrum').forEach(spectrum => {
       const bars = spectrum.children

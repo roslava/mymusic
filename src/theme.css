@@ -115,8 +115,8 @@
 :root[data-theme="dark"] .track-details-close{color:#fff}
 #track-details-status{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.75)}
 
-/* Огонёк, бегущий по контуру индикатора трека.
-   Path geometry is set in JS to match the real pill (viewBox + rx = h/2). */
+/* Комета, бегущая по контуру индикатора трека.
+   Геометрия капсулы и положение ядра на ней задаются в JS. */
 .featured-now-playing>svg.featured-spark{
   position:absolute;
   left:0;
@@ -126,29 +126,19 @@
   opacity:0;
   z-index:2;
 }
-.featured-spark rect{
-  fill:none;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
-.spark-tail{
-  stroke:#ff9a5c;
-  stroke-width:2;
-  stroke-dasharray:7 93;
-  opacity:.55;
-  filter:drop-shadow(0 0 5px rgba(255,116,92,.9)) drop-shadow(0 0 12px rgba(255,116,92,.55));
-}
-.spark-head{
-  stroke:#fff8e7;
-  stroke-width:2.75;
-  stroke-dasharray:2.2 97.8;
-  filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ffd166) drop-shadow(0 0 14px rgba(255,116,92,.95));
-}
+.featured-spark .spark-comet{filter:blur(.45px)}
+.featured-spark .spark-tail{filter:blur(.55px)}
+.featured-spark .spark-halo{filter:blur(.45px)}
+.featured-spark .spark-head{filter:blur(.25px) drop-shadow(0 0 1.5px rgba(255,255,255,.55)) drop-shadow(0 0 4px rgba(255,190,110,.55))}
 .hero.is-playing-featured .featured-now-playing>svg.featured-spark{opacity:1}
-.hero.is-playing-featured .spark-tail{animation:spark-tail 3s linear infinite}
-.hero.is-playing-featured .spark-head{animation:spark-head 3s linear infinite}
-@keyframes spark-tail{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
-@keyframes spark-head{from{stroke-dashoffset:-5}to{stroke-dashoffset:-105}}
+.hero.is-playing-featured .featured-spark .spark-comet{animation:featured-spark-flicker 2.8s ease-in-out infinite}
+@keyframes featured-spark-flicker{
+  0%,100%{opacity:1}
+  22%{opacity:calc(.95 - var(--comet-shimmer,0)*.07)}
+  46%{opacity:.985}
+  67%{opacity:calc(.92 - var(--comet-shimmer,0)*.1)}
+  84%{opacity:.97}
+}
 @media(prefers-reduced-motion:reduce){.hero.is-playing-featured .featured-now-playing>svg.featured-spark{display:none}}
 
 /* Комета на кольце радио.
