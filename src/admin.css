@@ -4,6 +4,9 @@
 .search-page{display:none;max-width:820px;margin:36px auto;padding:0 12px}
 .main[data-page="search"] .home-view{display:none}
 .main[data-page="search"] .search-page{display:block}
+.main[data-page="search"] .top-search-wrap{display:none}
+.main[data-page="search"] .top-search-wrap .search-results{display:none}
+
 .liked-page{display:none;max-width:820px;margin:36px auto;padding:0 12px}
 .main[data-page="liked"] .home-view,.main[data-page="liked"] .search-page,.main[data-page="liked"] .radio-page{display:none}
 .main[data-page="liked"] .liked-page{display:block}
