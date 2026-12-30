@@ -50,7 +50,7 @@ export function createTrackRow(track, {
   const liked = document.createElement('button')
   liked.className = 'track-like'
   liked.type = 'button'
-  liked.addEventListener('click', onToggleLike)
+  liked.addEventListener('click', event => onToggleLike(event))
   updateLikeButton(liked, track)
 
   const actions = createTrackActions(track, { icon, onError })
@@ -124,7 +124,7 @@ export function createLibraryPages({
       coverFor,
       formatTime,
       onPlay: () => onPlayTrack(track),
-      onToggleLike: () => onToggleLike(track),
+      onToggleLike: event => onToggleLike(track, event),
       updateLikeButton,
       icon,
       onError
@@ -148,7 +148,7 @@ export function createLibraryPages({
       coverFor,
       formatTime,
       onPlay: () => onPlayTrack(track),
-      onToggleLike: () => onToggleLike(track),
+      onToggleLike: event => onToggleLike(track, event),
       updateLikeButton,
       icon,
       onError
@@ -177,7 +177,7 @@ export function createLibraryPages({
       coverFor,
       formatTime,
       onPlay: () => onPlayAlbum(album, track),
-      onToggleLike: () => onToggleLike(track),
+      onToggleLike: event => onToggleLike(track, event),
       updateLikeButton,
       icon,
       onError

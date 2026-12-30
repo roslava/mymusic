@@ -17,9 +17,11 @@
 .track-details-modal h2{margin:0;font:800 22px 'Inter';letter-spacing:-.4px}
 .track-details-artist{margin:6px 0;color:#777b78;font-size:14px}
 .track-details-meta{display:flex;justify-content:center;gap:12px;margin:12px 0 18px;color:#92968f;font-size:11px}
-.track-details-like{position:absolute;top:12px;left:14px;display:flex;align-items:center;justify-content:center;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;background:#ef5b45;color:white}
-.track-details-like:hover{background:#e34f39}
-.track-details-like.liked svg{fill:white}
+.track-details-like{position:absolute;top:12px;left:14px;display:flex;align-items:center;justify-content:center;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;background:transparent;color:#fff;border:0}
+.track-details-like svg{fill:none;stroke:currentColor}
+.track-details-like:hover{color:#ffd4cc}
+.track-details-like.liked{color:#ef5b45}
+.track-details-like.liked svg{fill:#ef5b45;stroke:#ef5b45}
 .track-details-like:disabled{opacity:.5}
 .track-details-seek{display:block;width:100%;margin:0 0 4px}
 

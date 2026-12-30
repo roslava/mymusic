@@ -171,3 +171,37 @@
 /* «Play now»: прозрачная кнопка с цветной обводкой */
 .hero .play-hero{background:transparent;color:#fff;border:2px solid #fff;padding-left:6px}
 .hero .play-hero:hover{background:rgba(255,255,255,.12)}
+
+/* Like button spark burst */
+.like-spark-layer{
+  position:fixed;
+  left:0;
+  top:0;
+  width:0;
+  height:0;
+  pointer-events:none;
+  z-index:9999;
+}
+.like-spark-layer i{
+  position:absolute;
+  left:0;
+  top:0;
+  width:5px;
+  height:5px;
+  margin:-2.5px 0 0 -2.5px;
+  border-radius:50%;
+  background:#ef5b45;
+  opacity:0;
+  animation:like-spark-fly .55s ease-out forwards;
+  box-shadow:0 0 6px currentColor;
+  color:inherit;
+  background:currentColor;
+}
+.like-spark-layer i:nth-child(odd){width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:1px;transform:rotate(45deg)}
+@keyframes like-spark-fly{
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}
+}
+@media (prefers-reduced-motion:reduce){
+  .like-spark-layer{display:none}
+}

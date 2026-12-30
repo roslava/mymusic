@@ -113,7 +113,7 @@ export function createDiscoveryPages({
       formatTime,
       icon,
       onPlay: () => onTuneRadio(track),
-      onToggleLike: () => onToggleLike(track),
+      onToggleLike: event => onToggleLike(track, event),
       updateLikeButton: (button, item) => updateTrackLikeButton(button, item, getLikedTrackIds(), icon),
       onError
     })))

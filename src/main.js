@@ -583,7 +583,7 @@ function makeTrackRow(track) {
   const liked = document.createElement('button')
   liked.className = 'track-like'
   liked.type = 'button'
-  liked.addEventListener('click', () => toggleLikedTrack(track))
+  liked.addEventListener('click', event => toggleLikedTrack(track, event))
   updateTrackLikeButton(liked, track, likedTrackIds, icon)
 
   const name = document.createElement('div')
@@ -738,9 +738,40 @@ function renderRecentTracks() {
   libraryPages.renderRecent()
 }
 
-async function toggleLikedTrack(track) {
+
+function burstLikeSparks(origin) {
+  if (!origin || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const rect = origin.getBoundingClientRect()
+  const layer = document.createElement('div')
+  layer.className = 'like-spark-layer'
+  layer.style.left = `${rect.left + rect.width / 2}px`
+  layer.style.top = `${rect.top + rect.height / 2}px`
+  const colors = ['#ef5b45', '#ff8a75', '#ffd166', '#fff6e8', '#ffb4a8']
+  for (let index = 0; index < 14; index++) {
+    const spark = document.createElement('i')
+    const angle = (Math.PI * 2 * index) / 14 + (Math.random() - 0.5) * 0.35
+    const distance = 16 + Math.random() * 32
+    spark.style.setProperty('--dx', `${Math.cos(angle) * distance}px`)
+    spark.style.setProperty('--dy', `${Math.sin(angle) * distance}px`)
+    spark.style.color = colors[index % colors.length]
+    spark.style.animationDelay = `${Math.random() * 40}ms`
+    layer.append(spark)
+  }
+  document.body.append(layer)
+  window.setTimeout(() => layer.remove(), 700)
+}
+
+async function toggleLikedTrack(track, event) {
   const previousLikedTrackIds = [...likedTrackIds]
   const wasLiked = likedTrackIds.includes(track.id)
+  if (!wasLiked) {
+    const origin = event?.currentTarget instanceof HTMLElement
+      ? event.currentTarget
+      : event?.target instanceof Element
+        ? event.target.closest('button')
+        : null
+    burstLikeSparks(origin)
+  }
   likedTrackIds = wasLiked
     ? likedTrackIds.filter(id => id !== track.id)
     : [track.id, ...likedTrackIds]
@@ -1768,12 +1799,12 @@ function showHomePage() {
     item.classList.toggle('active', item.dataset.nav === 'Home')
   })
 }
-document.querySelector('.player-heart').addEventListener('click', () => {
-  if (player.currentTrack) toggleLikedTrack(player.currentTrack)
+document.querySelector('.player-heart').addEventListener('click', event => {
+  if (player.currentTrack) toggleLikedTrack(player.currentTrack, event)
 })
 document.querySelector('.featured-track-heart').addEventListener('click', event => {
   event.stopPropagation()
-  if (isFeaturedAlbumActive && player.currentTrack) toggleLikedTrack(player.currentTrack)
+  if (isFeaturedAlbumActive && player.currentTrack) toggleLikedTrack(player.currentTrack, event)
 })
 document.querySelectorAll('.track-row[data-track] .track-play').forEach(button => button.addEventListener('click', () => {
   const track = localTracks.find(item => item.title === button.closest('[data-track]')?.dataset.track)

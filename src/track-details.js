@@ -62,10 +62,10 @@ export function createTrackDetails({ getPlayer, getLikedTrackIds, coverFor, form
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !backdrop.hidden) close()
   })
-  likeButton.addEventListener('click', async () => {
+  likeButton.addEventListener('click', async event => {
     const track = getPlayer().currentTrack
     if (track) {
-      await onToggleLike(track)
+      await onToggleLike(track, event)
       render()
     }
   })

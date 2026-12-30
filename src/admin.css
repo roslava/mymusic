@@ -56,10 +56,10 @@
 .track-row>.track-like{flex:0 0 30px}
 .track-row>.track-actions{flex:0 0 34px}
 .track-row>.track-time{flex:0 0 88px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.track-like{width:28px;height:30px;display:flex;align-items:center;justify-content:center;color:#b5b8b2}
+.track-like{width:28px;height:30px;display:flex;align-items:center;justify-content:center;color:#b5b8b2}.track-like svg{fill:none;stroke:currentColor}
 .track-like:hover,.track-like.liked{color:#ef5b45}
-.track-like.liked svg{fill:#ef5b45}
-.player-heart:disabled{opacity:.35;cursor:not-allowed}
+.track-like.liked svg{fill:#ef5b45;stroke:#ef5b45}
+.player-heart.liked{color:#ef5b45}.player-heart.liked svg{fill:#ef5b45;stroke:#ef5b45}.player-heart:disabled{opacity:.35;cursor:not-allowed}
 .radio-page{display:none;max-width:820px;margin:36px auto;padding:0 12px}
 .main[data-page="radio"] .home-view,.main[data-page="radio"] .search-page{display:none}
 .main[data-page="radio"] .radio-page{display:block}
