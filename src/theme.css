@@ -167,3 +167,7 @@
   84%{opacity:.97}
 }
 @media(prefers-reduced-motion:reduce){.radio-station-card.is-playing-radio .orbit-spark{display:none}}
+
+/* «Play now»: прозрачная кнопка с цветной обводкой */
+.hero .play-hero{background:transparent;color:#fff;border:2px solid #ef5b45;padding-left:6px}
+.hero .play-hero:hover{background:rgba(239,91,69,.18)}
