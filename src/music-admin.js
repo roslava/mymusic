@@ -609,12 +609,17 @@ export function createMusicAdmin({
       option.value === document.querySelector('#featured-album-select').value
     )
     const coverFile = document.querySelector('#featured-cover').files[0]
+    const discCoverFile = document.querySelector('#featured-disc-cover').files[0]
     if (!selectedAlbum) {
       showAlbumMessage('Choose an album or single from the catalog.', true)
       return
     }
     if (coverFile && !coverFile.type.startsWith('image/')) {
       showAlbumMessage('Choose a valid image for the album cover.', true)
+      return
+    }
+    if (discCoverFile && !discCoverFile.type.startsWith('image/')) {
+      showAlbumMessage('Choose a valid image for the vinyl center label.', true)
       return
     }
     const previousAlbum = getFeaturedAlbum()
@@ -624,10 +629,13 @@ export function createMusicAdmin({
         artist: selectedAlbum.artist,
         trackIds: selectedAlbum.tracks.map(track => track.id),
         coverFile: coverFile || null,
-        coverPath: previousAlbum.coverPath
+        coverPath: previousAlbum.coverPath,
+        discCoverFile: discCoverFile || null,
+        discCoverPath: previousAlbum.discCoverPath
       })
       setFeaturedAlbum(album)
       renderFeaturedAlbum()
+      document.querySelector('#featured-disc-cover').value = ''
       showAlbumMessage('Album of the week saved to the project.')
     } catch (error) {
       setFeaturedAlbum(previousAlbum)
@@ -643,6 +651,7 @@ export function createMusicAdmin({
       setFeaturedAlbum(album)
       renderFeaturedAlbum()
       document.querySelector('#featured-cover').value = ''
+      document.querySelector('#featured-disc-cover').value = ''
       showAlbumMessage('Default album saved to the project.')
     } catch (error) {
       setFeaturedAlbum(previousAlbum)

@@ -442,10 +442,11 @@ function localMusicAdmin() {
 
           if (request.method === 'PUT' && route === '/featured-album') {
             const album = await readJson(request)
-            if (!album || typeof album.title !== 'string' || !album.title.trim() ||
+            if (!album || typeof album.title !== 'string' ||
+              (album.trackIds?.length && !album.title.trim()) ||
               typeof album.artist !== 'string' || !album.artist.trim() ||
               !Array.isArray(album.trackIds)) {
-              respond(response, 400, { error: 'Album title, artist, and tracks are required.' })
+              respond(response, 400, { error: 'Album artist and tracks are required; selected tracks need an album title.' })
               return
             }
             const { catalogPath, catalog } = await readCatalog()
@@ -458,20 +459,29 @@ function localMusicAdmin() {
               respond(response, 400, { error: 'Album cover path is invalid.' })
               return
             }
-            if (album.cover) {
-              const coverMatch = /^music\/covers\/([\da-f-]{36})\.([a-z0-9]{1,8})$/i.exec(album.cover)
+            if (album.discCover && typeof album.discCover !== 'string') {
+              respond(response, 400, { error: 'Vinyl center label cover path is invalid.' })
+              return
+            }
+            for (const [assetPath, label] of [
+              [album.cover, 'Album cover'],
+              [album.discCover, 'Vinyl center label cover']
+            ]) {
+              if (!assetPath) continue
+              const coverMatch = /^music\/covers\/([\da-f-]{36})\.([a-z0-9]{1,8})$/i.exec(assetPath)
               if (!coverMatch || !uuidPattern.test(coverMatch[1]) ||
                 !imageExtensions.has(coverMatch[2].toLowerCase())) {
-                respond(response, 400, { error: 'Album cover path is invalid.' })
+                respond(response, 400, { error: `${label} path is invalid.` })
                 return
               }
-              await stat(path.join(root, 'public', ...album.cover.split('/')))
+              await stat(path.join(root, 'public', ...assetPath.split('/')))
             }
             catalog.featuredAlbum = {
               title: album.title.trim(),
               artist: album.artist.trim(),
               trackIds: album.trackIds,
-              ...(album.cover ? { cover: album.cover } : {})
+              ...(album.cover ? { cover: album.cover } : {}),
+              ...(album.discCover ? { discCover: album.discCover } : {})
             }
             await writeCatalog(catalogPath, catalog)
             respond(response, 200, { featuredAlbum: catalog.featuredAlbum })

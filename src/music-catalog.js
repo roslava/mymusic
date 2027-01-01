@@ -127,17 +127,36 @@ export async function updatePublishedTrack(id, { title, album, lyrics, coverFile
   return changes
 }
 
-export async function saveFeaturedAlbumToCatalog({ title, artist, trackIds, coverFile, coverPath }) {
+export async function saveFeaturedAlbumToCatalog({
+  title,
+  artist,
+  trackIds,
+  coverFile,
+  coverPath,
+  discCoverFile,
+  discCoverPath
+}) {
   let uploadedCover
+  let uploadedDiscCover
   try {
     if (coverFile) {
       uploadedCover = await uploadAsset(coverFile, 'cover', createId())
       coverPath = uploadedCover
     }
+    if (discCoverFile) {
+      uploadedDiscCover = await uploadAsset(discCoverFile, 'cover', createId())
+      discCoverPath = uploadedDiscCover
+    }
     const result = await adminRequest('featured-album', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, artist, trackIds, cover: coverPath || null })
+      body: JSON.stringify({
+        title,
+        artist,
+        trackIds,
+        cover: coverPath || null,
+        discCover: discCoverPath || null
+      })
     })
     const baseUrl = new URL(import.meta.env.BASE_URL, window.location.origin)
     return {
@@ -145,10 +164,17 @@ export async function saveFeaturedAlbumToCatalog({ title, artist, trackIds, cove
       coverPath: result.featuredAlbum.cover || null,
       coverUrl: result.featuredAlbum.cover
         ? catalogAssetUrl(result.featuredAlbum.cover, baseUrl)
+        : null,
+      discCoverPath: result.featuredAlbum.discCover || null,
+      discCoverUrl: result.featuredAlbum.discCover
+        ? catalogAssetUrl(result.featuredAlbum.discCover, baseUrl)
         : null
     }
   } catch (error) {
-    if (uploadedCover) await removeUploadedAsset(uploadedCover, 'cover')
+    await Promise.all([
+      uploadedCover && removeUploadedAsset(uploadedCover, 'cover'),
+      uploadedDiscCover && removeUploadedAsset(uploadedDiscCover, 'cover')
+    ].filter(Boolean))
     throw error
   }
 }
@@ -297,6 +323,9 @@ export async function loadPublicCatalog() {
       cover: featured.cover ? catalogAssetUrl(featured.cover, baseUrl) : null,
       coverUrl: featured.cover ? catalogAssetUrl(featured.cover, baseUrl) : null,
       coverPath: featured.cover || null,
+      discCover: featured.discCover ? catalogAssetUrl(featured.discCover, baseUrl) : null,
+      discCoverUrl: featured.discCover ? catalogAssetUrl(featured.discCover, baseUrl) : null,
+      discCoverPath: featured.discCover || null,
       trackIds: featuredTrackIds
     }
   }

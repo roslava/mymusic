@@ -79,7 +79,7 @@
   background:#0a0a0a url('/images/disc_bg.jpg') center / cover no-repeat;
   box-shadow:
     0 18px 50px rgba(0,0,0,.35);
-  overflow:hidden;
+  overflow:visible;
 }
 
 /* Photo already has grooves; hide CSS track texture */
@@ -105,18 +105,12 @@
 .vinyl-ring:hover{
   box-shadow:inset 0 0 0 2px rgba(239,91,69,.55);
 }
-.vinyl-ring.is-active{
-  box-shadow:
-    inset 0 0 0 2px rgba(239,91,69,.85),
-    0 0 12px rgba(239,91,69,.35);
-}
-
 .vinyl-label{
   position:absolute;
   inset:31%;
   border-radius:50%;
   overflow:hidden;
-  background:#1a1a1a;
+  background:transparent;
   box-shadow:
     0 0 0 2px rgba(0,0,0,.65),
     0 0 0 3px rgba(255,255,255,.12);
@@ -128,18 +122,21 @@
   width:100%;
   height:100%;
   object-fit:cover;
+  mix-blend-mode:multiply;
 }
+.vinyl-disc.is-spinning .vinyl-label{animation:vinyl-label-spin 2.4s linear infinite}
+@keyframes vinyl-label-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.vinyl-disc.is-spinning .vinyl-label{animation:none}}
 .vinyl-spindle{
   position:absolute;
   left:50%;
   top:50%;
-  width:14px;
-  height:14px;
-  margin:-7px 0 0 -7px;
-  border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#d8d8d4,#6a6d68 55%,#2a2c2a);
-  box-shadow:0 1px 3px rgba(0,0,0,.5);
+  width:21.6px;
+  height:21.6px;
+  margin:-10.8px 0 0 -10.8px;
+  object-fit:contain;
   z-index:3;
+  pointer-events:none;
 }
 
 /* Tonearm */
@@ -310,17 +307,52 @@
 
 .vinyl-ring.vinyl-gap{
   pointer-events:none;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);
-}
-.vinyl-ring.vinyl-track-hit{
-  /* hit target for the track band; visual ring is subtle */
+  border:1px solid #0b0c0c;
   box-shadow:none;
 }
-.vinyl-ring.vinyl-track-hit:hover{
-  box-shadow:inset 0 0 0 1px rgba(239,91,69,.35);
+.vinyl-ring.vinyl-track-hit{
+  box-shadow:none;
 }
-.vinyl-ring.vinyl-track-hit.is-active{
-  box-shadow:
-    inset 0 0 0 2px rgba(239,91,69,.75),
-    0 0 14px rgba(239,91,69,.3);
+.vinyl-current-marker{
+  position:absolute;
+  z-index:2;
+  left:50%;
+  top:var(--marker-top);
+  width:12px;
+  height:12px;
+  padding:0;
+  border:2px solid #fff;
+  border-radius:50%;
+  background:#ef5b45;
+  box-shadow:0 1px 8px rgba(0,0,0,.65);
+  transform:translate(-50%,-50%);
+  cursor:help;
+}
+.vinyl-current-marker::after{
+  content:attr(data-track-title);
+  position:absolute;
+  left:50%;
+  bottom:calc(100% + 9px);
+  width:max-content;
+  max-width:min(240px,70vw);
+  padding:8px 12px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:999px;
+  background:rgba(20,23,21,.94);
+  box-shadow:0 5px 18px rgba(0,0,0,.28);
+  color:#fff;
+  font:600 11px/1.2 'Inter',sans-serif;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  overflow:hidden;
+  opacity:0;
+  visibility:hidden;
+  transform:translate(-50%,4px);
+  transition:opacity .16s ease,transform .16s ease,visibility .16s;
+  pointer-events:none;
+}
+.vinyl-current-marker:hover::after,.vinyl-current-marker:focus-visible::after{
+  opacity:1;
+  visibility:visible;
+  transform:translate(-50%,0);
 }

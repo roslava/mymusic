@@ -5,7 +5,10 @@ const DB_VERSION = 2
 export const DEFAULT_FEATURED_ALBUM = {
   title: '',
   artist: ARTIST,
-  trackIds: []
+  trackIds: [],
+  discCover: null,
+  discCoverUrl: null,
+  discCoverPath: null
 }
 
 function openMusicDb() {

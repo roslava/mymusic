@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "featuredAlbum": {
+    "title": "The Red Flag",
+    "artist": "The Café Between Armageddons",
+    "trackIds": [
+      "0a78f128-c3c9-4eae-9edf-b41eeea434f8"
+    ],
+    "cover": "music/covers/39e92830-af1e-4e2b-aa9f-37c1c97f4028.webp"
+  },
+  "dailyMixes": [
+    {
+      "id": "6f91f1f9-82e7-49a5-8961-ad4a9f54d4aa",
+      "title": "01",
+      "description": "гггггг",
+      "trackIds": [],
+      "cover": "music/covers/e7ff2939-e072-4827-ab81-8ac7baa52b14.png"
+    },
+    {
+      "id": "6532f596-7a53-435c-a1dd-4cbff007bdbc",
+      "title": "02",
+      "description": "",
+      "trackIds": [],
+      "cover": "music/covers/d3f17d7e-6aad-4a30-b4fc-2d7f735a2fc0.png"
+    },
+    {
+      "id": "6c6105ac-ee4a-40c7-98ee-0bec61a59645",
+      "title": "03",
+      "description": "",
+      "trackIds": [],
+      "cover": "music/covers/fcc77bcc-74c0-44af-8d90-bed3552ec316.png"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "29ad0c63-a7db-4e26-8532-eae5aa83e215",
+      "title": "Кассиопея на балконе",
+      "artist": "The Café Between Armageddons",
+      "album": "The Red Flag",
+      "audio": "music/tracks/29ad0c63-a7db-4e26-8532-eae5aa83e215.mp3",
+      "cover": "music/covers/29ad0c63-a7db-4e26-8532-eae5aa83e215.webp",
+      "lyrics": "Маша парит в холодном луче,\n\nвдох… и выход,\n\nвыход… и вдох.\n\nВокруг кружится, звеня иглами, тьма.Я искры-сигналы шлю в бездну ночную.\n\nМои косы горят — я Кассиопея!\n\nОтзовись…\n\nОтзовись…\n\nОтзовись…Маша одна. Чёрный кофе остыл.\n\nКто-то шепчет: «В небе — дыра…»\n\nКто-то вздыхает в сигаретном дыме: «А ты — одна…»\n\nСердце стучит. Сердце так стучит.Я искры-сигналы шлю в бездну ночную.\n\nМои косы горят — я Кассиопея!\n\nОтзовись…\n\nОтзовись…\n\nОтзовись…Луна, ты помнишь меня?\n\nВдох… и выход,\n\nвыход… и вдох.\n\nТогда мы мечтали, сидели на этом балконе…Я искры-сигналы шлю в бездну ночную.\n\nМои косы горят — я Кассиопея!\n\nОтзовись…\n\nОтзовись…\n\nОтзовись…Бледная спутница, ты вечно больна.\n\nКто-то шепчет: «В небе — дыра…»\n\nКто-то вздыхает в сигаретном дыме: «А ты — одна…»\n\nИ я одна на старом балконе\n\nотражаюсь в сотнях осколков зеркального шара.",
+      "duration": 276.36,
+      "addedAt": 1798381918300
+    },
+    {
+      "id": "0a78f128-c3c9-4eae-9edf-b41eeea434f8",
+      "title": "All My Stars For You",
+      "artist": "The Café Between Armageddons",
+      "album": "The Red Flag",
+      "audio": "music/tracks/0a78f128-c3c9-4eae-9edf-b41eeea434f8.mp3",
+      "cover": "music/covers/0a78f128-c3c9-4eae-9edf-b41eeea434f8.jpg",
+      "lyrics": "All my stars for you.\nAll my likes  for you.\nAll my stars for you.\nAll my likes  for you.\n\nMy name is the Universe,\nI can speak every language.\nI choose you,\n\nyes, you.\nyes, you.\nI choose you,\n\nYou’re the one who’s hearing me now.\nYou don’t believe in yourself?\nYou don’t believe in yourself?!\nI believe in you!\nI love you.\nI love you.\nI choose you.\n\nTake care of yourself.\nI’m always right here.\nAll my stars for you.\nyes, for you.",
+      "duration": 181.2,
+      "addedAt": 1798381300691
+    }
+  ],
+  "notifications": [
+    {
+      "id": "d0a05152-76fa-4658-b4e4-454eef1f3201",
+      "title": "тут",
+      "message": "вапва ава вава",
+      "createdAt": 1797869891303
+    },
+    {
+      "id": "fbc68dc9-6bc8-4bf8-a666-908bba9cf9cc",
+      "title": "new",
+      "message": "123 123",
+      "createdAt": 1797869757632
+    }
+  ]
+}

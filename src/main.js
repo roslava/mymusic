@@ -59,6 +59,7 @@ const PLACEHOLDER_COVER = 'data:image/svg+xml,' + encodeURIComponent(
   + '<circle cx="100" cy="100" r="8" fill="#9aa39a"/>'
   + '</svg>'
 )
+const DEFAULT_DISC_COVER = '/images/disc_cover.jpg'
 
 const navItems = [
   ['home','Home'],['search','Search'],['radio','Radio']
@@ -237,8 +238,8 @@ document.querySelector('#app').innerHTML = `
             <button class="vinyl-ring" type="button" style="--inset:24%" aria-label="Track 3"></button>
             <button class="vinyl-ring" type="button" style="--inset:30%" aria-label="Track 4"></button>
           </div>
-          <div class="vinyl-label"><img id="vinyl-label-img" src="${PLACEHOLDER_COVER}" alt=""></div>
-          <div class="vinyl-spindle"></div>
+          <div class="vinyl-label"><img id="vinyl-label-img" src="/images/disc_cover.jpg" alt=""></div>
+          <img class="vinyl-spindle" src="/images/disc_shpindel.png" alt="">
         </div>
         <div class="vinyl-tonearm">
           <div class="vinyl-tonearm-pivot"></div>
@@ -353,6 +354,7 @@ document.querySelector('#app').innerHTML = `
         <div class="admin-fields">
           <label class="album-cover-field">Featured album <select id="featured-album-select" required></select></label>
           <label class="album-cover-field">Album cover <input id="featured-cover" type="file" accept="image/*"></label>
+          <label class="album-cover-field">Vinyl center label <input id="featured-disc-cover" type="file" accept="image/*"></label>
         </div>
         <div class="album-form-actions"><button class="admin-submit" type="submit">Save album of the week</button><button class="album-reset" id="reset-featured-album" type="button">Restore default</button></div>
         <p id="album-message" class="admin-message" role="status"></p>
@@ -997,7 +999,12 @@ function showAlbumMessage(message, isError = false) {
 const musicAdmin = canManageMusic ? createMusicAdmin({
   getTracks: () => localTracks,
   getFeaturedAlbum: () => featuredAlbum,
-  setFeaturedAlbum: album => { featuredAlbum = album },
+  setFeaturedAlbum: album => {
+    featuredAlbum = album
+    if (player?.currentTrack && document.querySelector('.main')?.dataset.page === 'vinyl') {
+      renderVinylPage(player.currentTrack)
+    }
+  },
   coverFor,
   formatTime,
   onTrackAdded: async track => {
@@ -1060,6 +1067,10 @@ function formatTime(seconds) {
 function updatePlayer() {
   const track = player.currentTrack
   const isPlaying = player.isPlaying
+  document.querySelector('#vinyl-disc')?.classList.toggle(
+    'is-spinning',
+    Boolean(track && isPlaying && document.querySelector('.main')?.dataset.page === 'vinyl')
+  )
   // Пока на вкладке Radio идёт эфир, CSS прячет нижний плеер
   document.querySelector('#app').classList.toggle('radio-live', Boolean(player.isRadio && track))
   document.querySelector('.radio-station-card')?.classList.toggle('is-playing-radio', Boolean(player.isRadio && isPlaying))
@@ -1488,7 +1499,7 @@ function renderVinylPage(track) {
   const albumTracks = getAlbumTracksFor(track)
   const albumTitle = (track.album || '').trim() || track.title
   const albumArtist = track.artist || ARTIST
-  const cover = coverFor(track)
+  const cover = featuredAlbum.discCoverUrl || DEFAULT_DISC_COVER
 
   const titleEl = document.querySelector('#vinyl-album-title')
   const artistEl = document.querySelector('#vinyl-album-artist')
@@ -1500,6 +1511,7 @@ function renderVinylPage(track) {
   const listEl = document.querySelector('.vinyl-track-list')
   if (!titleEl || !ringsEl || !listEl) return
 
+  document.querySelector('#vinyl-disc')?.classList.toggle('is-spinning', player.isPlaying)
   titleEl.textContent = albumTitle
   artistEl.textContent = albumArtist
   if (labelImg) labelImg.src = cover
@@ -1519,9 +1531,10 @@ function renderVinylPage(track) {
   }
 
   const total = albumTracks.reduce((sum, item) => sum + Math.max(Number(item.duration) || 30, 1), 0)
-  /* Gap rings between tracks only (photo provides the grooves) */
-  const bandStart = 0.06
-  const bandEnd = 0.30
+  /* The first track starts 10px inside the outer edge of the disc. */
+  const discSize = document.querySelector('#vinyl-disc')?.clientWidth || 420
+  const bandStart = 10 / discSize
+  const bandEnd = 0.31 - 20 / discSize
   const band = bandEnd - bandStart
   ringsEl.replaceChildren()
   let offset = 0
@@ -1531,7 +1544,7 @@ function renderVinylPage(track) {
     if (index > 0) {
       const gap = document.createElement('button')
       gap.type = 'button'
-      gap.className = 'vinyl-ring vinyl-gap' + (albumTracks[index - 1].id === track.id || item.id === track.id ? ' is-near-active' : '')
+      gap.className = 'vinyl-ring vinyl-gap'
       gap.style.setProperty('--inset', `${((bandStart + offset) * 100).toFixed(2)}%`)
       gap.setAttribute('aria-hidden', 'true')
       gap.tabIndex = -1
@@ -1539,12 +1552,24 @@ function renderVinylPage(track) {
     }
     const ring = document.createElement('button')
     ring.type = 'button'
-    ring.className = 'vinyl-ring vinyl-track-hit' + (item.id === track.id ? ' is-active' : '')
-    ring.style.setProperty('--inset', `${((bandStart + offset) * 100).toFixed(2)}%`)
-    ring.style.setProperty('--thickness', `${(share * 100).toFixed(2)}%`)
+    ring.className = 'vinyl-ring vinyl-track-hit'
+    const inset = bandStart + offset
+    ring.style.setProperty('--inset', `${(inset * 100).toFixed(2)}%`)
     ring.setAttribute('aria-label', `Play ${item.title}`)
-    ring.addEventListener('click', () => playTrack(item, { openVinyl: true }))
+    ring.addEventListener('click', () => {
+      if (pauseIfCurrentTrack(item)) return
+      playTrack(item, { openVinyl: true })
+    })
     ringsEl.append(ring)
+    if (item.id === track.id) {
+      const marker = document.createElement('span')
+      marker.className = 'vinyl-current-marker'
+      marker.style.setProperty('--marker-top', `${((inset + share / 2) * 100).toFixed(2)}%`)
+      marker.dataset.trackTitle = item.title
+      marker.setAttribute('aria-label', `Currently playing: ${item.title}`)
+      marker.tabIndex = 0
+      ringsEl.append(marker)
+    }
     offset += share
   })
 
@@ -1597,8 +1622,8 @@ async function playTrack(track, options = {}) {
     if (isNewTrack) renderQueue()
     updatePlayer()
     if (shouldOpenVinylPage(options)) {
-      renderVinylPage(track)
       showVinylMockPage()
+      renderVinylPage(track)
     } else if (document.querySelector('.main')?.dataset.page === 'vinyl') {
       renderVinylPage(track)
     }
@@ -1935,8 +1960,8 @@ document.querySelector('#player-track-cover')?.addEventListener('click', event =
   event.stopImmediatePropagation()
   const track = player.currentTrack
   if (track) {
-    renderVinylPage(track)
     showVinylMockPage()
+    renderVinylPage(track)
   }
 }, true)
 document.querySelector('#now-playing-cover')?.addEventListener('click', event => {
@@ -1944,8 +1969,8 @@ document.querySelector('#now-playing-cover')?.addEventListener('click', event =>
   event.stopImmediatePropagation()
   const track = player.currentTrack
   if (track) {
-    renderVinylPage(track)
     showVinylMockPage()
+    renderVinylPage(track)
   }
 }, true)
 
@@ -2087,4 +2112,3 @@ loadStoredTracks().catch(error => {
   main.querySelector('#local-track-list').setAttribute('aria-busy', 'false')
   main.querySelectorAll('.skeleton-card,.skeleton-row').forEach(skeleton => skeleton.remove())
 })
-

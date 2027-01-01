@@ -19,9 +19,9 @@ npm run dev
 Open the local URL printed by Vite (normally `http://localhost:5173/`).
 Use the header controls for theme (light/dark) and language (Russian/English).
 
-In development, **Manage music** lets you publish tracks, the album of the week,
-daily mixes, and header notifications into `public/music/`. That admin UI is not
-available in production builds.
+In development, **Manage music** lets you publish tracks, the album of the week
+and its vinyl center-label artwork, daily mixes, and header notifications into
+`public/music/`. That admin UI is not available in production builds.
 
 ## Build and preview
 

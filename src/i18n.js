@@ -93,6 +93,8 @@ const translations = {
   'Select an album or single': 'Выберите альбом или сингл',
   'Add tracks to choose an album': 'Сначала добавьте треки',
   'Album cover': 'Обложка альбома',
+  'Vinyl center label': 'Этикетка в центре винила',
+  'Choose a valid image for the vinyl center label.': 'Выберите корректное изображение для этикетки в центре винила.',
   'Choose an album from your track metadata. Tracks with no album are available as individual singles.': 'Выберите альбом из метаданных треков. Треки без альбома доступны как отдельные синглы.',
   'Save album of the week': 'Сохранить альбом недели',
   'Restore default album': 'Вернуть альбом по умолчанию',
