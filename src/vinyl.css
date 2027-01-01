@@ -12,8 +12,8 @@
 .main[data-page="vinyl"] .recent-page,
 .main[data-page="vinyl"] .albums-page,
 .main[data-page="vinyl"] .radio-page,
-.main[data-page="vinyl"] .playlists-page{display:none}
-.main[data-page="vinyl"] .vinyl-page{display:block}
+.main[data-page="vinyl"] .playlists-page{display:none !important}
+.main[data-page="vinyl"] .vinyl-page{display:block;position:relative;z-index:1}
 .main[data-page="vinyl"] .top-search-wrap{display:none}
 .main[data-page="vinyl"] .header-actions{margin-left:auto}
 

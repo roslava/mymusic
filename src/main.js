@@ -105,7 +105,7 @@ document.querySelector('#app').innerHTML = `
         <div class="top-search">${icon('search',18)}<input id="music-search" type="search" role="combobox" aria-label="Search tracks and albums" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" placeholder="Search tracks and albums..." /></div>
         <div class="search-results" id="search-results" role="listbox" aria-label="Music search results" hidden></div>
       </div>
-      <div class="header-actions">${canManageMusic ? `<button class="admin-shortcut" id="open-admin-header" aria-label="Manage music">${icon('album',17)}<span>Manage music</span></button>` : ''}<div class="notifications-wrap"><button class="bell" id="notifications-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-panel">${icon('bell',20)}<i hidden></i></button><section class="notifications-panel" id="notifications-panel" aria-label="Notifications" hidden><h2>Notifications</h2><div id="notifications-list"></div></section></div></div>
+      <div class="header-actions"><button class="admin-shortcut" id="open-vinyl-mock" type="button" aria-label="Open vinyl mockup"><span>Vinyl mock</span></button>${canManageMusic ? `<button class="admin-shortcut" id="open-admin-header" aria-label="Manage music">${icon('album',17)}<span>Manage music</span></button>` : ''}<div class="notifications-wrap"><button class="bell" id="notifications-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-panel">${icon('bell',20)}<i hidden></i></button><section class="notifications-panel" id="notifications-panel" aria-label="Notifications" hidden><h2>Notifications</h2><div id="notifications-list"></div></section></div></div>
     </header>
 
     <section class="search-page" id="search-page" aria-labelledby="search-page-title">
@@ -1093,8 +1093,8 @@ function updatePlayer() {
     : 'No featured album track playing')
   const playerCoverButton = document.querySelector('#player-track-cover')
   const nowPlayingCoverButton = document.querySelector('#now-playing-cover')
-  playerCoverButton.disabled = !track
-  nowPlayingCoverButton.disabled = !track
+  playerCoverButton.disabled = false
+  nowPlayingCoverButton.disabled = false
   playerCoverButton.setAttribute('aria-label', track ? `Track details: ${track.title}` : 'No track playing')
   nowPlayingCoverButton.setAttribute('aria-label', track ? `Track details: ${track.title}` : 'No track playing')
   document.querySelector('.player-track h3').textContent = track?.title || 'Nothing playing'
@@ -1776,9 +1776,9 @@ function showPlaylistsPage(playlistId = null, focusCreate = false) {
 }
 
 
-window.__openVinylMock = showVinylMockPage
 function showVinylMockPage() {
   const mainEl = document.querySelector('.main')
+  if (!mainEl) return
   mainEl.dataset.page = 'vinyl'
   mainEl.scrollTop = 0
   document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'))
@@ -1786,15 +1786,34 @@ function showVinylMockPage() {
 
 function hideVinylMockPage() {
   const mainEl = document.querySelector('.main')
-  if (mainEl.dataset.page === 'vinyl') {
-    mainEl.dataset.page = 'home'
-    document.querySelectorAll('.nav-item').forEach(item => {
-      item.classList.toggle('active', item.dataset.nav === 'Home')
-    })
-  }
+  if (!mainEl || mainEl.dataset.page !== 'vinyl') return
+  mainEl.dataset.page = 'home'
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.nav === 'Home')
+  })
 }
 
-document.querySelector('#vinyl-back')?.addEventListener('click', hideVinylMockPage)
+window.__openVinylMock = showVinylMockPage
+
+document.querySelector('#vinyl-back')?.addEventListener('click', event => {
+  event.preventDefault()
+  hideVinylMockPage()
+})
+document.querySelector('#open-vinyl-mock')?.addEventListener('click', event => {
+  event.preventDefault()
+  showVinylMockPage()
+})
+// Capture phase so disabled state / other handlers cannot block the mock entry.
+document.querySelector('#player-track-cover')?.addEventListener('click', event => {
+  event.preventDefault()
+  event.stopImmediatePropagation()
+  showVinylMockPage()
+}, true)
+document.querySelector('#now-playing-cover')?.addEventListener('click', event => {
+  event.preventDefault()
+  event.stopImmediatePropagation()
+  showVinylMockPage()
+}, true)
 
 
 function showRadioPage() {
