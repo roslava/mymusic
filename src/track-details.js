@@ -53,8 +53,14 @@ export function createTrackDetails({ getPlayer, getLikedTrackIds, coverFor, form
     backdrop.hidden = true
   }
 
-  document.querySelector('#player-track-cover').addEventListener('click', open)
-  document.querySelector('#now-playing-cover').addEventListener('click', open)
+  document.querySelector('#player-track-cover').addEventListener('click', () => {
+    if (typeof window.__openVinylMock === 'function') window.__openVinylMock()
+    else open()
+  })
+  document.querySelector('#now-playing-cover').addEventListener('click', () => {
+    if (typeof window.__openVinylMock === 'function') window.__openVinylMock()
+    else open()
+  })
   closeButton.addEventListener('click', close)
   backdrop.addEventListener('click', event => {
     if (event.target === backdrop) close()

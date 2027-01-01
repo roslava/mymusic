@@ -1776,6 +1776,7 @@ function showPlaylistsPage(playlistId = null, focusCreate = false) {
 }
 
 
+window.__openVinylMock = showVinylMockPage
 function showVinylMockPage() {
   const mainEl = document.querySelector('.main')
   mainEl.dataset.page = 'vinyl'
@@ -1792,6 +1793,9 @@ function hideVinylMockPage() {
     })
   }
 }
+
+document.querySelector('#vinyl-back')?.addEventListener('click', hideVinylMockPage)
+
 
 function showRadioPage() {
   const main = document.querySelector('.main')
@@ -1931,8 +1935,3 @@ loadStoredTracks().catch(error => {
   main.querySelectorAll('.skeleton-card,.skeleton-row').forEach(skeleton => skeleton.remove())
 })
 
-document.querySelector('#vinyl-back')?.addEventListener('click', hideVinylMockPage)
-document.querySelector('#player-track-cover')?.addEventListener('dblclick', event => {
-  event.preventDefault()
-  showVinylMockPage()
-})
