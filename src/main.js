@@ -3,6 +3,7 @@ import './style.css'
 import './admin.css'
 import './playlist.css'
 import './track-details.css'
+import './vinyl.css'
 import './app-message.css'
 import './track-actions.css'
 import './notifications.css'
@@ -212,6 +213,61 @@ document.querySelector('#app').innerHTML = `
         </div>
         <div id="playlist-track-list" class="track-table playlist-track-list"></div>
         <p id="playlist-detail-empty" class="search-page-empty"></p>
+      </div>
+    </section>
+
+
+    <section class="vinyl-page" id="vinyl-page" aria-labelledby="vinyl-album-title">
+      <button class="vinyl-back" id="vinyl-back" type="button">← Back</button>
+      <div class="vinyl-head">
+        <div class="vinyl-head-copy">
+          <span class="section-kicker">ALBUM</span>
+          <h1 id="vinyl-album-title">Album title</h1>
+          <p id="vinyl-album-artist">Artist</p>
+        </div>
+        <button class="vinyl-like" id="vinyl-like" type="button" aria-label="Like">${icon('heart',20)}</button>
+      </div>
+
+      <div class="vinyl-stage" aria-hidden="true">
+        <div class="vinyl-disc" id="vinyl-disc">
+          <div class="vinyl-grooves"></div>
+          <div class="vinyl-rings" id="vinyl-rings">
+            <button class="vinyl-ring is-active" type="button" style="--inset:8%" aria-label="Track 1"></button>
+            <button class="vinyl-ring" type="button" style="--inset:16%" aria-label="Track 2"></button>
+            <button class="vinyl-ring" type="button" style="--inset:24%" aria-label="Track 3"></button>
+            <button class="vinyl-ring" type="button" style="--inset:30%" aria-label="Track 4"></button>
+          </div>
+          <div class="vinyl-label"><img id="vinyl-label-img" src="${PLACEHOLDER_COVER}" alt=""></div>
+          <div class="vinyl-spindle"></div>
+        </div>
+        <div class="vinyl-tonearm">
+          <div class="vinyl-tonearm-pivot"></div>
+          <div class="vinyl-tonearm-arm"></div>
+          <div class="vinyl-tonearm-head"></div>
+        </div>
+      </div>
+
+      <div class="vinyl-now">
+        <h2 id="vinyl-track-title">Track title</h2>
+        <p id="vinyl-track-meta">Album · 3:42</p>
+        <div class="vinyl-seek-row">
+          <span>0:42</span>
+          <input type="range" min="0" max="1000" value="180" aria-label="Seek" disabled>
+          <span>3:42</span>
+        </div>
+      </div>
+
+      <div class="vinyl-track-list">
+        <h3>Tracks on this side</h3>
+        <button class="vinyl-track-row is-active" type="button"><span class="vinyl-track-num">1</span><span class="vinyl-track-title">Track one</span><span class="vinyl-track-time">3:42</span></button>
+        <button class="vinyl-track-row" type="button"><span class="vinyl-track-num">2</span><span class="vinyl-track-title">Track two</span><span class="vinyl-track-time">2:18</span></button>
+        <button class="vinyl-track-row" type="button"><span class="vinyl-track-num">3</span><span class="vinyl-track-title">Track three</span><span class="vinyl-track-time">4:05</span></button>
+        <button class="vinyl-track-row" type="button"><span class="vinyl-track-num">4</span><span class="vinyl-track-title">Track four</span><span class="vinyl-track-time">1:56</span></button>
+      </div>
+
+      <div class="vinyl-lyrics">
+        <h3>Lyrics</h3>
+        <pre id="vinyl-lyrics-text">Static mockup — lyrics will appear here for the current track.</pre>
       </div>
     </section>
 
@@ -1719,6 +1775,24 @@ function showPlaylistsPage(playlistId = null, focusCreate = false) {
   if (focusCreate) playlistPages.showCreateForm()
 }
 
+
+function showVinylMockPage() {
+  const mainEl = document.querySelector('.main')
+  mainEl.dataset.page = 'vinyl'
+  mainEl.scrollTop = 0
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'))
+}
+
+function hideVinylMockPage() {
+  const mainEl = document.querySelector('.main')
+  if (mainEl.dataset.page === 'vinyl') {
+    mainEl.dataset.page = 'home'
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.classList.toggle('active', item.dataset.nav === 'Home')
+    })
+  }
+}
+
 function showRadioPage() {
   const main = document.querySelector('.main')
   main.dataset.page = 'radio'
@@ -1855,4 +1929,10 @@ loadStoredTracks().catch(error => {
   main.querySelector('#daily-mixes-grid').setAttribute('aria-busy', 'false')
   main.querySelector('#local-track-list').setAttribute('aria-busy', 'false')
   main.querySelectorAll('.skeleton-card,.skeleton-row').forEach(skeleton => skeleton.remove())
+})
+
+document.querySelector('#vinyl-back')?.addEventListener('click', hideVinylMockPage)
+document.querySelector('#player-track-cover')?.addEventListener('dblclick', event => {
+  event.preventDefault()
+  showVinylMockPage()
 })
