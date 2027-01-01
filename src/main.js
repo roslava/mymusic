@@ -1519,22 +1519,33 @@ function renderVinylPage(track) {
   }
 
   const total = albumTracks.reduce((sum, item) => sum + Math.max(Number(item.duration) || 30, 1), 0)
-  const bandStart = 0.07
-  const bandEnd = 0.31
+  /* Gap rings between tracks only (photo provides the grooves) */
+  const bandStart = 0.06
+  const bandEnd = 0.30
   const band = bandEnd - bandStart
   ringsEl.replaceChildren()
   let offset = 0
   albumTracks.forEach((item, index) => {
     const share = (Math.max(Number(item.duration) || 30, 1) / total) * band
-    const inset = bandStart + offset
-    offset += share
+    // Place a gap line at the outer edge of this track's band (between tracks)
+    if (index > 0) {
+      const gap = document.createElement('button')
+      gap.type = 'button'
+      gap.className = 'vinyl-ring vinyl-gap' + (albumTracks[index - 1].id === track.id || item.id === track.id ? ' is-near-active' : '')
+      gap.style.setProperty('--inset', `${((bandStart + offset) * 100).toFixed(2)}%`)
+      gap.setAttribute('aria-hidden', 'true')
+      gap.tabIndex = -1
+      ringsEl.append(gap)
+    }
     const ring = document.createElement('button')
     ring.type = 'button'
-    ring.className = 'vinyl-ring' + (item.id === track.id ? ' is-active' : '')
-    ring.style.setProperty('--inset', `${(inset * 100).toFixed(2)}%`)
+    ring.className = 'vinyl-ring vinyl-track-hit' + (item.id === track.id ? ' is-active' : '')
+    ring.style.setProperty('--inset', `${((bandStart + offset) * 100).toFixed(2)}%`)
+    ring.style.setProperty('--thickness', `${(share * 100).toFixed(2)}%`)
     ring.setAttribute('aria-label', `Play ${item.title}`)
     ring.addEventListener('click', () => playTrack(item, { openVinyl: true }))
     ringsEl.append(ring)
+    offset += share
   })
 
   listEl.querySelectorAll('.vinyl-track-row').forEach(node => node.remove())
