@@ -105,7 +105,7 @@ document.querySelector('#app').innerHTML = `
         <div class="top-search">${icon('search',18)}<input id="music-search" type="search" role="combobox" aria-label="Search tracks and albums" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" placeholder="Search tracks and albums..." /></div>
         <div class="search-results" id="search-results" role="listbox" aria-label="Music search results" hidden></div>
       </div>
-      <div class="header-actions"><button class="admin-shortcut" id="open-vinyl-mock" type="button" aria-label="Open vinyl mockup"><span>Vinyl mock</span></button>${canManageMusic ? `<button class="admin-shortcut" id="open-admin-header" aria-label="Manage music">${icon('album',17)}<span>Manage music</span></button>` : ''}<div class="notifications-wrap"><button class="bell" id="notifications-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-panel">${icon('bell',20)}<i hidden></i></button><section class="notifications-panel" id="notifications-panel" aria-label="Notifications" hidden><h2>Notifications</h2><div id="notifications-list"></div></section></div></div>
+      <div class="header-actions">${canManageMusic ? `<button class="admin-shortcut" id="open-admin-header" aria-label="Manage music">${icon('album',17)}<span>Manage music</span></button>` : ''}<div class="notifications-wrap"><button class="bell" id="notifications-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-panel">${icon('bell',20)}<i hidden></i></button><section class="notifications-panel" id="notifications-panel" aria-label="Notifications" hidden><h2>Notifications</h2><div id="notifications-list"></div></section></div></div>
     </header>
 
     <section class="search-page" id="search-page" aria-labelledby="search-page-title">
@@ -1107,6 +1107,15 @@ function updatePlayer() {
   document.querySelector('.now-playing p').textContent = track?.artist ||
     (canManageMusic ? 'Add music in Manage music' : 'Choose a track from the catalog')
   document.querySelector('.now-playing .equalizer').classList.toggle('visible', isPlaying)
+  if (document.querySelector('.main')?.dataset.page === 'vinyl' && track) {
+    const seekRow = document.querySelector('.vinyl-seek-row')
+    if (seekRow) {
+      const spans = seekRow.querySelectorAll('span')
+      if (spans[0]) spans[0].textContent = formatTime(player.currentTime)
+      if (spans[1]) spans[1].textContent = formatTime(player.duration || track.duration || 0)
+    }
+    document.querySelector('#vinyl-track-title').textContent = track.title
+  }
   document.querySelector('.progress > span:first-child').textContent = formatTime(player.currentTime)
   document.querySelector('.progress > span:last-child').textContent = formatTime(player.duration || track?.duration || 0)
   const seekSlider = document.querySelector('.seek-slider')
@@ -1461,7 +1470,109 @@ function renderQueue() {
   }
 }
 
-async function playTrack(track, options) {
+function getAlbumTracksFor(track) {
+  if (!track) return []
+  const album = (track.album || '').trim()
+  if (!album) return [track]
+  const artist = (track.artist || '').trim().toLocaleLowerCase()
+  const albumKey = album.toLocaleLowerCase()
+  const tracks = localTracks.filter(item =>
+    (item.album || '').trim().toLocaleLowerCase() === albumKey
+    && (item.artist || '').trim().toLocaleLowerCase() === artist
+  )
+  return tracks.length ? tracks : [track]
+}
+
+function renderVinylPage(track) {
+  if (!track) return
+  const albumTracks = getAlbumTracksFor(track)
+  const albumTitle = (track.album || '').trim() || track.title
+  const albumArtist = track.artist || ARTIST
+  const cover = coverFor(track)
+
+  const titleEl = document.querySelector('#vinyl-album-title')
+  const artistEl = document.querySelector('#vinyl-album-artist')
+  const labelImg = document.querySelector('#vinyl-label-img')
+  const trackTitle = document.querySelector('#vinyl-track-title')
+  const trackMeta = document.querySelector('#vinyl-track-meta')
+  const lyricsEl = document.querySelector('#vinyl-lyrics-text')
+  const ringsEl = document.querySelector('#vinyl-rings')
+  const listEl = document.querySelector('.vinyl-track-list')
+  if (!titleEl || !ringsEl || !listEl) return
+
+  titleEl.textContent = albumTitle
+  artistEl.textContent = albumArtist
+  if (labelImg) labelImg.src = cover
+  trackTitle.textContent = track.title
+  trackMeta.textContent = `${albumTitle} · ${formatTime(track.duration || 0)}`
+
+  const lyrics = typeof track.lyrics === 'string' ? track.lyrics.trim() : ''
+  lyricsEl.textContent = lyrics || 'No lyrics for this track yet.'
+
+  const likeBtn = document.querySelector('#vinyl-like')
+  if (likeBtn) {
+    const liked = likedTrackIds.includes(track.id)
+    likeBtn.classList.toggle('liked', liked)
+    likeBtn.setAttribute('aria-pressed', String(liked))
+    likeBtn.innerHTML = icon('heart', 20)
+    likeBtn.onclick = event => toggleLikedTrack(track, event).then(() => renderVinylPage(track))
+  }
+
+  const total = albumTracks.reduce((sum, item) => sum + Math.max(Number(item.duration) || 30, 1), 0)
+  const bandStart = 0.07
+  const bandEnd = 0.31
+  const band = bandEnd - bandStart
+  ringsEl.replaceChildren()
+  let offset = 0
+  albumTracks.forEach((item, index) => {
+    const share = (Math.max(Number(item.duration) || 30, 1) / total) * band
+    const inset = bandStart + offset
+    offset += share
+    const ring = document.createElement('button')
+    ring.type = 'button'
+    ring.className = 'vinyl-ring' + (item.id === track.id ? ' is-active' : '')
+    ring.style.setProperty('--inset', `${(inset * 100).toFixed(2)}%`)
+    ring.setAttribute('aria-label', `Play ${item.title}`)
+    ring.addEventListener('click', () => playTrack(item, { openVinyl: true }))
+    ringsEl.append(ring)
+  })
+
+  listEl.querySelectorAll('.vinyl-track-row').forEach(node => node.remove())
+  let heading = listEl.querySelector('h3')
+  if (!heading) {
+    heading = document.createElement('h3')
+    heading.textContent = 'Tracks on this side'
+    listEl.prepend(heading)
+  }
+  albumTracks.forEach((item, index) => {
+    const row = document.createElement('button')
+    row.type = 'button'
+    row.className = 'vinyl-track-row' + (item.id === track.id ? ' is-active' : '')
+    row.innerHTML = `<span class="vinyl-track-num">${index + 1}</span><span class="vinyl-track-title"></span><span class="vinyl-track-time"></span>`
+    row.querySelector('.vinyl-track-title').textContent = item.title
+    row.querySelector('.vinyl-track-time').textContent = formatTime(item.duration || 0)
+    row.addEventListener('click', () => playTrack(item, { openVinyl: true }))
+    listEl.append(row)
+  })
+
+  const seekRow = document.querySelector('.vinyl-seek-row')
+  if (seekRow) {
+    const spans = seekRow.querySelectorAll('span')
+    if (spans[0]) spans[0].textContent = formatTime(player.currentTime || 0)
+    if (spans[1]) spans[1].textContent = formatTime(track.duration || player.duration || 0)
+  }
+}
+
+function shouldOpenVinylPage(options = {}) {
+  if (player.isRadio) return false
+  if (options.openVinyl === false) return false
+  const mainEl = document.querySelector('.main')
+  const onVinyl = mainEl?.dataset.page === 'vinyl'
+  if (options.fromAutoNext) return onVinyl
+  return true
+}
+
+async function playTrack(track, options = {}) {
   if (!track?.audio && !track?.audioUrl) {
     showAdminMessage(canManageMusic
       ? 'This sample track has no audio file. Add your own audio in Manage music.'
@@ -1474,6 +1585,12 @@ async function playTrack(track, options) {
     await player.play(track, options)
     if (isNewTrack) renderQueue()
     updatePlayer()
+    if (shouldOpenVinylPage(options)) {
+      renderVinylPage(track)
+      showVinylMockPage()
+    } else if (document.querySelector('.main')?.dataset.page === 'vinyl') {
+      renderVinylPage(track)
+    }
   } catch (error) {
     showAdminMessage(`Couldn't play this audio file: ${error.message}`, true)
     if (adminBackdrop) adminBackdrop.hidden = false
@@ -1593,7 +1710,9 @@ async function handleTrackEnded() {
   const nextIndex = document.querySelector('.shuffle-button').classList.contains('enabled')
     ? Math.floor(Math.random() * playlist.length)
     : (currentIndex + 1) % playlist.length
-  if (currentIndex >= 0 && playlist.length > 1 && nextIndex !== currentIndex) await playTrack(playlist[nextIndex])
+  if (currentIndex >= 0 && playlist.length > 1 && nextIndex !== currentIndex) {
+    await playTrack(playlist[nextIndex], { fromAutoNext: true })
+  }
 }
 
 player = createMusicPlayer({
@@ -1799,20 +1918,24 @@ document.querySelector('#vinyl-back')?.addEventListener('click', event => {
   event.preventDefault()
   hideVinylMockPage()
 })
-document.querySelector('#open-vinyl-mock')?.addEventListener('click', event => {
-  event.preventDefault()
-  showVinylMockPage()
-})
 // Capture phase so disabled state / other handlers cannot block the mock entry.
 document.querySelector('#player-track-cover')?.addEventListener('click', event => {
   event.preventDefault()
   event.stopImmediatePropagation()
-  showVinylMockPage()
+  const track = player.currentTrack
+  if (track) {
+    renderVinylPage(track)
+    showVinylMockPage()
+  }
 }, true)
 document.querySelector('#now-playing-cover')?.addEventListener('click', event => {
   event.preventDefault()
   event.stopImmediatePropagation()
-  showVinylMockPage()
+  const track = player.currentTrack
+  if (track) {
+    renderVinylPage(track)
+    showVinylMockPage()
+  }
 }, true)
 
 
