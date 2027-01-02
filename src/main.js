@@ -230,6 +230,7 @@ document.querySelector('#app').innerHTML = `
       </div>
 
       <div class="vinyl-stage" aria-hidden="true">
+        <img class="vinyl-turntable" src="/images/deca.png" alt="">
         <div class="vinyl-disc" id="vinyl-disc">
           <div class="vinyl-grooves"></div>
           <div class="vinyl-rings" id="vinyl-rings">
@@ -245,16 +246,6 @@ document.querySelector('#app').innerHTML = `
           <div class="vinyl-tonearm-pivot"></div>
           <div class="vinyl-tonearm-arm"></div>
           <div class="vinyl-tonearm-head"></div>
-        </div>
-      </div>
-
-      <div class="vinyl-now">
-        <h2 id="vinyl-track-title">Track title</h2>
-        <p id="vinyl-track-meta">Album · 3:42</p>
-        <div class="vinyl-seek-row">
-          <span>0:42</span>
-          <input type="range" min="0" max="1000" value="180" aria-label="Seek" disabled>
-          <span>3:42</span>
         </div>
       </div>
 
@@ -1118,15 +1109,6 @@ function updatePlayer() {
   document.querySelector('.now-playing p').textContent = track?.artist ||
     (canManageMusic ? 'Add music in Manage music' : 'Choose a track from the catalog')
   document.querySelector('.now-playing .equalizer').classList.toggle('visible', isPlaying)
-  if (document.querySelector('.main')?.dataset.page === 'vinyl' && track) {
-    const seekRow = document.querySelector('.vinyl-seek-row')
-    if (seekRow) {
-      const spans = seekRow.querySelectorAll('span')
-      if (spans[0]) spans[0].textContent = formatTime(player.currentTime)
-      if (spans[1]) spans[1].textContent = formatTime(player.duration || track.duration || 0)
-    }
-    document.querySelector('#vinyl-track-title').textContent = track.title
-  }
   document.querySelector('.progress > span:first-child').textContent = formatTime(player.currentTime)
   document.querySelector('.progress > span:last-child').textContent = formatTime(player.duration || track?.duration || 0)
   const seekSlider = document.querySelector('.seek-slider')
@@ -1504,8 +1486,6 @@ function renderVinylPage(track) {
   const titleEl = document.querySelector('#vinyl-album-title')
   const artistEl = document.querySelector('#vinyl-album-artist')
   const labelImg = document.querySelector('#vinyl-label-img')
-  const trackTitle = document.querySelector('#vinyl-track-title')
-  const trackMeta = document.querySelector('#vinyl-track-meta')
   const lyricsEl = document.querySelector('#vinyl-lyrics-text')
   const ringsEl = document.querySelector('#vinyl-rings')
   const listEl = document.querySelector('.vinyl-track-list')
@@ -1515,9 +1495,6 @@ function renderVinylPage(track) {
   titleEl.textContent = albumTitle
   artistEl.textContent = albumArtist
   if (labelImg) labelImg.src = cover
-  trackTitle.textContent = track.title
-  trackMeta.textContent = `${albumTitle} · ${formatTime(track.duration || 0)}`
-
   const lyrics = typeof track.lyrics === 'string' ? track.lyrics.trim() : ''
   lyricsEl.textContent = lyrics || 'No lyrics for this track yet.'
 
@@ -1591,12 +1568,6 @@ function renderVinylPage(track) {
     listEl.append(row)
   })
 
-  const seekRow = document.querySelector('.vinyl-seek-row')
-  if (seekRow) {
-    const spans = seekRow.querySelectorAll('span')
-    if (spans[0]) spans[0].textContent = formatTime(player.currentTime || 0)
-    if (spans[1]) spans[1].textContent = formatTime(track.duration || player.duration || 0)
-  }
 }
 
 function shouldOpenVinylPage(options = {}) {

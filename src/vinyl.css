@@ -64,22 +64,35 @@
 
 .vinyl-stage{
   position:relative;
-  display:grid;
-  place-items:center;
   margin:18px auto 28px;
-  width:min(100%,420px);
-  aspect-ratio:1;
+  width:min(100%,560px);
+  aspect-ratio:1278 / 974;
+}
+.vinyl-turntable{
+  position:absolute;
+  z-index:0;
+  left:50%;
+  top:50%;
+  display:block;
+  width:120%;
+  height:120%;
+  object-fit:contain;
+  transform:translate(-50%,-50%);
 }
 
 .vinyl-disc{
-  position:relative;
-  width:100%;
-  height:100%;
+  position:absolute;
+  z-index:1;
+  left:50%;
+  top:50%;
+  width:75%;
+  aspect-ratio:1;
   border-radius:50%;
   background:#0a0a0a url('/images/disc_bg.jpg') center / cover no-repeat;
   box-shadow:
     0 18px 50px rgba(0,0,0,.35);
   overflow:visible;
+  transform:translate(-50%,-50%);
 }
 
 /* Photo already has grooves; hide CSS track texture */
@@ -142,10 +155,11 @@
 /* Tonearm */
 .vinyl-tonearm{
   position:absolute;
-  right:2%;
-  top:4%;
-  width:48%;
-  height:58%;
+  z-index:4;
+  right:6%;
+  top:10%;
+  width:34%;
+  height:75%;
   transform-origin:88% 12%;
   transform:rotate(-8deg);
   z-index:4;
@@ -194,35 +208,6 @@
   border-radius:1px;
   background:#ef5b45;
   box-shadow:0 0 6px rgba(239,91,69,.6);
-}
-
-.vinyl-now{
-  text-align:center;
-  margin:0 auto 22px;
-  max-width:420px;
-}
-.vinyl-now h2{
-  margin:0;
-  font:700 20px 'Inter',sans-serif;
-  letter-spacing:-.3px;
-}
-.vinyl-now p{
-  margin:6px 0 14px;
-  color:#92968f;
-  font-size:13px;
-}
-.vinyl-seek-row{
-  display:grid;
-  grid-template-columns:40px 1fr 40px;
-  align-items:center;
-  gap:8px;
-  font-size:11px;
-  color:#999;
-  font-variant-numeric:tabular-nums;
-}
-.vinyl-seek-row input[type="range"]{
-  width:100%;
-  accent-color:#ef5b45;
 }
 
 .vinyl-track-list{
@@ -295,14 +280,14 @@
 :root[data-theme="dark"] .vinyl-like{color:#aab1ab}
 
 @media (max-width:760px){
-  .vinyl-stage{width:min(100%,320px);margin:12px auto 20px}
+  .vinyl-stage{width:min(100%,480px);margin:12px auto 20px}
   .vinyl-head h1{font-size:28px}
-  .vinyl-tonearm{width:52%;height:55%}
+  .vinyl-tonearm{right:5%;top:10%;width:35%;height:74%}
 }
 
 /* Background photo never rotates — rotation, if any, would be a separate layer later */
 .vinyl-disc{
-  transform:none;
+  transform:translate(-50%,-50%);
 }
 
 .vinyl-ring.vinyl-gap{
