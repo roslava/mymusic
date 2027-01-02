@@ -1539,7 +1539,9 @@ function renderVinylPage(track) {
     })
     ringsEl.append(ring)
     if (item.id === track.id) {
-      tonearmTrack = { id: item.id, inset, share }
+      // Отступ от линий раздела, чтобы головка целиком стояла на своём кольце
+      const pad = Math.min(8 / discSize, share * 0.25)
+      tonearmTrack = { id: item.id, inset: inset + pad, share: share - pad * 2 }
       const marker = document.createElement('span')
       marker.className = 'vinyl-current-marker'
       marker.style.setProperty('--marker-top', `${((inset + share / 2) * 100).toFixed(2)}%`)
