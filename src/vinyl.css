@@ -167,13 +167,14 @@
 }
 .vinyl-tonearm-pivot{
   position:absolute;
-  right:8%;
-  top:6%;
-  width:22px;
-  height:22px;
+  right:calc(8% - 9px);
+  top:calc(6% - 9px);
+  width:40px;
+  height:40px;
   border-radius:50%;
-  background:linear-gradient(145deg,#c5c8c2,#7a7e78);
-  box-shadow:0 2px 6px rgba(0,0,0,.35);
+  /* 108% прячет тёмные углы исходной картинки */
+  background:url('/images/tonearm_pivot_assembly.jpg') center/108% no-repeat;
+  box-shadow:0 3px 8px rgba(0,0,0,.45);
   z-index:2;
 }
 .vinyl-tonearm-arm{
