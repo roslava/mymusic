@@ -1507,9 +1507,9 @@ function renderVinylPage(track) {
   }
 
   const total = albumTracks.reduce((sum, item) => sum + Math.max(Number(item.duration) || 30, 1), 0)
-  /* The first track starts 10px inside the outer edge of the disc. */
+  /* The first track starts 4px inside the outer edge of the disc. */
   const discSize = document.querySelector('#vinyl-disc')?.clientWidth || 420
-  const bandStart = 10 / discSize
+  const bandStart = 4 / discSize
   const bandEnd = 0.31 - 20 / discSize
   const band = bandEnd - bandStart
   ringsEl.replaceChildren()
