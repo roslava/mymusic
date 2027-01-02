@@ -1517,16 +1517,14 @@ function renderVinylPage(track) {
   let offset = 0
   albumTracks.forEach((item, index) => {
     const share = (Math.max(Number(item.duration) || 30, 1) / total) * band
-    // Place a gap line at the outer edge of this track's band (between tracks)
-    if (index > 0) {
-      const gap = document.createElement('button')
-      gap.type = 'button'
-      gap.className = 'vinyl-ring vinyl-gap'
-      gap.style.setProperty('--inset', `${((bandStart + offset) * 100).toFixed(2)}%`)
-      gap.setAttribute('aria-hidden', 'true')
-      gap.tabIndex = -1
-      ringsEl.append(gap)
-    }
+    // Линия в начале кольца каждого трека, включая первый
+    const gap = document.createElement('button')
+    gap.type = 'button'
+    gap.className = 'vinyl-ring vinyl-gap'
+    gap.style.setProperty('--inset', `${((bandStart + offset) * 100).toFixed(2)}%`)
+    gap.setAttribute('aria-hidden', 'true')
+    gap.tabIndex = -1
+    ringsEl.append(gap)
     const ring = document.createElement('button')
     ring.type = 'button'
     ring.className = 'vinyl-ring vinyl-track-hit'
