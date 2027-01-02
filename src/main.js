@@ -244,8 +244,7 @@ document.querySelector('#app').innerHTML = `
         </div>
         <div class="vinyl-tonearm">
           <div class="vinyl-tonearm-pivot"></div>
-          <div class="vinyl-tonearm-arm"></div>
-          <div class="vinyl-tonearm-head"></div>
+          <img class="vinyl-tonearm-arm" src="/images/Tonearm.png" alt="">
         </div>
       </div>
 
@@ -1514,6 +1513,7 @@ function renderVinylPage(track) {
   const bandEnd = 0.31 - 20 / discSize
   const band = bandEnd - bandStart
   ringsEl.replaceChildren()
+  tonearmTrack = null
   let offset = 0
   albumTracks.forEach((item, index) => {
     const share = (Math.max(Number(item.duration) || 30, 1) / total) * band
@@ -1539,6 +1539,7 @@ function renderVinylPage(track) {
     })
     ringsEl.append(ring)
     if (item.id === track.id) {
+      tonearmTrack = { id: item.id, inset, share }
       const marker = document.createElement('span')
       marker.className = 'vinyl-current-marker'
       marker.style.setProperty('--marker-top', `${((inset + share / 2) * 100).toFixed(2)}%`)
@@ -1549,6 +1550,7 @@ function renderVinylPage(track) {
     }
     offset += share
   })
+  updateTonearm()
 
   listEl.querySelectorAll('.vinyl-track-row').forEach(node => node.remove())
   let heading = listEl.querySelector('h3')
@@ -2083,3 +2085,30 @@ loadStoredTracks().catch(error => {
   main.querySelector('#local-track-list').setAttribute('aria-busy', 'false')
   main.querySelectorAll('.skeleton-card,.skeleton-row').forEach(skeleton => skeleton.remove())
 })
+
+// Тонарм. Все размеры в долях ширины .vinyl-stage.
+// Точки на Tonearm.png (321×1459): ось (183, 335), игла (81, 1445).
+var tonearmTrack = null
+function updateTonearm() {
+  const arm = document.querySelector('.vinyl-tonearm-arm')
+  if (!arm) return
+  const track = player.currentTrack
+  const duration = player.duration || track?.duration || 0
+  let angle = 0 // покой: игла за краем пластинки
+  const started = player.isPlaying || player.currentTime > 0
+  if (tonearmTrack && track?.id === tonearmTrack.id && duration && started) {
+    const progress = Math.min(player.currentTime / duration, 1)
+    // Радиус, на котором сейчас должна быть игла (пластинка занимает 75% ширины)
+    const radius = (0.5 - (tonearmTrack.inset + tonearmTrack.share * progress)) * 0.75
+    const dx = 0.5 - 0.894 // от оси до центра пластинки
+    const dy = 0.381 - 0.129
+    const distance = Math.hypot(dx, dy)
+    const length = 0.5 // от оси до иглы
+    const toCentre = Math.atan2(-dx, dy)
+    const between = Math.acos((distance ** 2 + length ** 2 - radius ** 2) / (2 * distance * length))
+    const imageTilt = Math.atan2(183 - 81, 1445 - 335)
+    angle = (toCentre - between - imageTilt) * 180 / Math.PI
+  }
+  arm.style.transform = `rotate(${angle.toFixed(2)}deg)`
+}
+setInterval(updateTonearm, 250)

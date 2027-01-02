@@ -152,64 +152,32 @@
   pointer-events:none;
 }
 
-/* Tonearm */
-.vinyl-tonearm{
-  position:absolute;
-  z-index:4;
-  right:6%;
-  top:10%;
-  width:34%;
-  height:75%;
-  transform-origin:88% 12%;
-  transform:rotate(-8deg);
-  z-index:4;
-  pointer-events:none;
-}
+/* Tonearm: ось в точке 89.4% ширины и 16.9% высоты сцены */
+.vinyl-tonearm{position:absolute;z-index:4;inset:0;pointer-events:none}
 .vinyl-tonearm-pivot{
   position:absolute;
-  right:calc(8% - 9px);
-  top:calc(6% - 9px);
-  width:40px;
-  height:40px;
+  left:89.4%;
+  top:16.9%;
+  width:8%;
+  aspect-ratio:1;
+  transform:translate(-50%,-50%);
   border-radius:50%;
   /* 108% прячет тёмные углы исходной картинки */
   background:url('/images/tonearm_pivot_assembly.jpg') center/108% no-repeat;
   box-shadow:0 3px 8px rgba(0,0,0,.45);
-  z-index:2;
 }
 .vinyl-tonearm-arm{
   position:absolute;
-  right:12%;
-  top:12%;
-  width:6px;
-  height:78%;
-  border-radius:4px;
-  background:linear-gradient(90deg,#9a9e97,#d0d3cd 40%,#8b8f88);
-  transform:rotate(28deg);
-  transform-origin:top center;
-  box-shadow:1px 2px 4px rgba(0,0,0,.25);
+  left:81.19%;
+  top:-2.8%;
+  width:14.4%;
+  max-width:none;
+  /* ось вращения: точка (183, 335) на картинке */
+  transform-origin:57.01% 22.96%;
+  transition:transform .6s ease;
+  filter:drop-shadow(-3px 5px 5px rgba(0,0,0,.4));
 }
-.vinyl-tonearm-head{
-  position:absolute;
-  left:18%;
-  bottom:8%;
-  width:28px;
-  height:18px;
-  border-radius:3px 6px 6px 3px;
-  background:linear-gradient(180deg,#b8bcb5,#6e726c);
-  box-shadow:0 2px 4px rgba(0,0,0,.3);
-}
-.vinyl-tonearm-head::after{
-  content:"";
-  position:absolute;
-  left:2px;
-  bottom:-4px;
-  width:3px;
-  height:10px;
-  border-radius:1px;
-  background:#ef5b45;
-  box-shadow:0 0 6px rgba(239,91,69,.6);
-}
+@media(prefers-reduced-motion:reduce){.vinyl-tonearm-arm{transition:none}}
 
 .vinyl-track-list{
   margin:28px 0 8px;
@@ -283,7 +251,6 @@
 @media (max-width:760px){
   .vinyl-stage{width:min(100%,480px);margin:12px auto 20px}
   .vinyl-head h1{font-size:28px}
-  .vinyl-tonearm{right:5%;top:10%;width:35%;height:74%}
 }
 
 /* Background photo never rotates — rotation, if any, would be a separate layer later */
